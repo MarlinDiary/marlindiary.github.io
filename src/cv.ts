@@ -61,7 +61,7 @@ export const sections: { heading: string; items: Entry[] }[] = [
         title: 'SOFTENG 325 — Software Architecture',
         href: 'https://study.auckland.ac.nz/ords/r/uoa/catalogue/course?p6_code=SOFTENG+325&p0_catalogue_year=2026&p0_catalogue_term=Two',
         detail: 'Teaching Assistant, University of Auckland.',
-        when: 'Aug 2026 — now',
+        when: 'Aug — Oct 2026',
       },
       {
         title: 'COMPSCI 331 — Large-Scale Software Development',
