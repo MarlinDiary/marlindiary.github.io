@@ -64,11 +64,6 @@ const cvJsonLd = {
     award: sections
       .find((section) => section.heading === 'Awards')
       ?.items.map((item) => item.title),
-    worksFor: {
-      '@type': 'ResearchOrganization',
-      name: 'Robotics Lab, University of Auckland',
-      url: 'https://www.auckland.ac.nz',
-    },
     memberOf: {
       '@type': 'Organization',
       name: 'HASEL',

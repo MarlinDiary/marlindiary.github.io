@@ -42,7 +42,7 @@ export const sections: { heading: string; items: Entry[] }[] = [
       {
         title: 'Robotics Lab, University of Auckland',
         detail: 'Research Assistant.',
-        when: 'Jul 2026 — now',
+        when: 'Jul — Nov 2026',
         where: 'Auckland, New Zealand',
       },
       {
