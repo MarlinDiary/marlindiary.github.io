@@ -1,5 +1,5 @@
 /**
- * External links open in a new tab.
+ * External links and PDFs open in a new tab.
  *
  * Applied at build time rather than by a script that rewrites anchors after
  * load, so the behaviour is in the HTML itself and does not depend on
@@ -24,13 +24,29 @@ export function isExternal(href: string | undefined): boolean {
   }
 }
 
+const PDF = /\.pdf$/i;
+
+/** A PDF, wherever it is hosted, so a self-hosted paper opens like an external one. */
+export function isPdf(href: string | undefined): boolean {
+  if (!href) return false;
+  try {
+    return PDF.test(new URL(href, `https://${SITE_HOST}`).pathname);
+  } catch {
+    return false;
+  }
+}
+
+export function opensNewTab(href: string | undefined): boolean {
+  return isExternal(href) || isPdf(href);
+}
+
 /**
  * Spread onto an anchor: `<a href={href} {...linkAttrs(href)}>`.
- * Returns nothing for internal links and for mailto:, which should hand off to
- * the mail client in place rather than open a blank tab.
+ * Returns nothing for other internal links and for mailto:, which should hand
+ * off to the mail client in place rather than open a blank tab.
  */
 export function linkAttrs(href: string | undefined) {
-  return isExternal(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+  return opensNewTab(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {};
 }
 
 /**
@@ -38,7 +54,7 @@ export function linkAttrs(href: string | undefined) {
  * so its anchors never pass through a component.
  */
 export function externalLinksInHtml(html: string): string {
-  return html.replace(/<a\s+href="(https?:\/\/[^"]+)"/gi, (match, href) =>
-    isExternal(href) ? `${match} target="_blank" rel="noopener noreferrer"` : match
+  return html.replace(/<a\s+href="([^"]+)"/gi, (match, href) =>
+    opensNewTab(href) ? `${match} target="_blank" rel="noopener noreferrer"` : match
   );
 }
