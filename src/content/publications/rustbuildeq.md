@@ -14,6 +14,6 @@ links:
     href: 'https://doi.org/10.1145/3805760.3814930'
     icon: acm
 image: ./rustbuildeq.png
-imageAlt: A crab rendered in plain, unpainted white
+imageAlt: A toy crab floating in a tiled swimming pool
 imageHover: ./rustbuildeq-hover.png
 ---
