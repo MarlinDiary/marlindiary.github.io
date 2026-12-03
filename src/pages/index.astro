@@ -222,11 +222,16 @@ const jsonLd = {
 <script>
   // Auto-blink for devices without hover.
   //
+  // Keyed on `any-hover` rather than `hover`: an iPad with a trackpad still
+  // reports touch as its primary input, so `(hover: none)` stays true there
+  // and the trackpad pointer would never get the hover swap. With any input
+  // able to hover, the portrait behaves as on a desktop instead.
+  //
   // Timings follow a resting human blink: roughly 15–20 a minute, but the gaps
   // between them are irregular rather than metronomic, and blinks cluster —
   // a second often follows the first within a fifth of a second. The closed
   // phase is short; most of a blink is the eyelid travelling.
-  const noHover = matchMedia('(hover: none)');
+  const noHover = matchMedia('(any-hover: none)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
   const FIRST_BLINK_MS = 1000;
@@ -312,7 +317,7 @@ const jsonLd = {
   document.addEventListener('astro:page-load', setup);
   document.addEventListener('astro:page-load', syncScheme);
   document.addEventListener('astro:before-swap', stop);
-  // A tablet switching between touch and a trackpad flips (hover: none).
+  // Attaching or removing a trackpad flips (any-hover: none).
   noHover.addEventListener('change', setup);
   reduced.addEventListener('change', setup);
   dark.addEventListener('change', syncScheme);
@@ -366,7 +371,7 @@ const jsonLd = {
     transition: opacity 0.25s ease;
   }
 
-  @media (hover: hover) {
+  @media (any-hover: hover) {
     .intro__avatar:hover :global(.intro__avatar-hover) {
       opacity: 1;
     }

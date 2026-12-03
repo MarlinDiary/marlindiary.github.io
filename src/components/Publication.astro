@@ -66,7 +66,7 @@ const THUMB_WIDTHS = [191, 382, 573, 800, 1200];
  * could not be displayed under any circumstance — and at mobile sizes, since
  * `sizes` correctly picked the widest candidate for a full-width thumbnail.
  *
- * Declared inside `@media (hover: hover)` instead. A background image in a
+ * Declared inside `@media (any-hover: hover)` instead. A background image in a
  * media query that does not match is never requested, so a phone fetches
  * nothing at all, and a pointer device fetches it on the first hover.
  *
@@ -296,7 +296,14 @@ const hoverSet = hoverImages
    * fade-out is still running, so the frame vanishes rather than dissolving.
    * Only opacity should change between the two states.
    */
-  @media (hover: hover) {
+  /*
+   * `any-hover`, not `hover`. An iPad with a Magic Keyboard or trackpad still
+   * reports touch as its primary input, so `(hover: hover)` never matches there
+   * and the trackpad pointer got no hover frame. `any-hover` matches as soon as
+   * any attached input can hover, and stays `none` on a phone, so phones still
+   * fetch nothing.
+   */
+  @media (any-hover: hover) {
     .pub__thumb::after {
       background-image: var(--pub-hover);
     }
