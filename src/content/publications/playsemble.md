@@ -1,6 +1,6 @@
 ---
 title: 'Playsemble: Learning Low-Level Programming Through Interactive Games'
-authors: [elliottWen, paulDenny, andrewLuxtonReilly, seanMa, bruceSham, me, junSeo, yuYang]
+authors: [elliottWen, paulDenny, andrewLuxtonReilly, seanMa, junSeo, bruceSham, yuYang, me]
 venue: SIGCSE TS
 year: 2027
 publishedYear: 2026
