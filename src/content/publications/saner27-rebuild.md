@@ -9,8 +9,7 @@ blurb: How often a Rust package on crates.io can be rebuilt from its public sour
 paper: https://chenyeni.com/papers/saner27-independent-rebuilding-rust-crates.pdf
 pdf: https://chenyeni.com/papers/saner27-independent-rebuilding-rust-crates.pdf
 dataset: https://github.com/MarlinDiary/rust-release-rebuild-data
-# Images: drop the two photos beside this file, then uncomment.
-# image: ./saner27-rebuild.png
-# imageAlt: TODO
-# imageHover: ./saner27-rebuild-hover.png
+image: ./saner27-rebuild.png
+imageAlt: A purple painted crab striding sideways
+imageHover: ./saner27-rebuild-hover.png
 ---
