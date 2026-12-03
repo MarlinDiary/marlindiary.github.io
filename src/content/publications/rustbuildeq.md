@@ -3,6 +3,7 @@ title: 'RustBuildEq: A Benchmark for Binary Equivalence under Build Variability'
 authors: [elliottWen, me, valerioTerragni, jensDietrich]
 venue: AIware
 year: 2026
+order: 2
 blurb: A labelled corpus of Rust binary pairs for learning when build differences are benign.
 paper: https://doi.org/10.1145/3805760.3814930
 dataset: https://doi.org/10.5281/zenodo.19244908
