@@ -10,6 +10,6 @@ paper: https://chenyeni.com/papers/saner27-independent-rebuilding-rust-crates.pd
 pdf: https://chenyeni.com/papers/saner27-independent-rebuilding-rust-crates.pdf
 dataset: https://github.com/MarlinDiary/rust-release-rebuild-data
 image: ./saner27-rebuild.png
-imageAlt: A purple painted crab striding sideways
+imageAlt: A crab in a rainbow beam of light over a night meadow
 imageHover: ./saner27-rebuild-hover.png
 ---
