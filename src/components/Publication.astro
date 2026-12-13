@@ -22,6 +22,7 @@ const {
   image,
   imageAlt,
   imageHover,
+  imageFocus,
   videoHover,
 } = entry.data;
 
@@ -85,10 +86,17 @@ const hoverImages = imageHover
 const hoverSet = hoverImages
   ? `image-set(${hoverImages.map((img, i) => `url("${img.src}") ${i + 1}x`).join(', ')})`
   : undefined;
+
+// Custom properties for the thumbnail: the hover frame, and where the phone's
+// 16:9 crop is taken from.
+const thumbStyle =
+  [hoverSet && `--pub-hover: ${hoverSet}`, imageFocus && `--pub-focus: ${imageFocus}`]
+    .filter(Boolean)
+    .join('; ') || undefined;
 ---
 
 <article class="pub">
-  <div class="pub__thumb" style={hoverSet && `--pub-hover: ${hoverSet}`}>
+  <div class="pub__thumb" style={thumbStyle}>
     {
       image ? (
         <Image
@@ -379,12 +387,23 @@ const hoverSet = hoverImages
       align-items: stretch;
     }
 
-    /* Full width, cropped to 4:3. A full-width square would take most of the
-       screen height before any text appeared. */
+    /* Full width, cropped to 16:9. A full-width square would take most of the
+       screen height before any text appeared. The pictures are square, so the
+       crop drops the top and bottom; `imageFocus` moves it for a picture whose
+       subject sits off centre, and the hover frame follows it. */
     .pub__thumb {
       flex-basis: auto;
       width: 100%;
-      aspect-ratio: 4 / 3;
+      aspect-ratio: 16 / 9;
+    }
+
+    .pub__thumb :global(img),
+    .pub__video {
+      object-position: var(--pub-focus, center);
+    }
+
+    .pub__thumb::after {
+      background-position: var(--pub-focus, center);
     }
   }
   @media print {

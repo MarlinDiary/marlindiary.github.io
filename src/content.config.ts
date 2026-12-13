@@ -38,6 +38,12 @@ const publications = defineCollection({
        */
       imageHover: image().optional(),
       /**
+       * Where to crop from when the picture is cut to 16:9 on a phone, as a CSS
+       * object-position: '50% 70%' keeps the lower part, '50% 25%' the upper.
+       * Applies to the hover frame too. Leave it out to crop from the centre.
+       */
+      imageFocus: z.string().optional(),
+      /**
        * Video played on hover instead. Lives in public/, referenced by an
        * absolute path, and fetched only when the pointer arrives.
        */
