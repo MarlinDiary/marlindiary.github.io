@@ -491,13 +491,6 @@ img {
   video {
     filter: brightness(0.8);
   }
-
-  /* The publication hover frame is a background image on a pseudo-element
-     rather than an <img>, so it is not caught by the rule above and has to be
-     dimmed on the layer that carries it. */
-  .pub__thumb::after {
-    filter: brightness(0.8);
-  }
 }
 
 /* ── Small parts ───────────────────────────────────────────────────── */

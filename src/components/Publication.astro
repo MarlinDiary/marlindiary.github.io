@@ -1,5 +1,5 @@
 ---
-import { Image, getImage } from 'astro:assets';
+import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import { lookupAuthor, fullName } from '../authors';
 import Icon from './Icon.astro';
@@ -60,47 +60,20 @@ const THUMB_SIZES =
 const THUMB_WIDTHS = [191, 382, 573, 800, 1200];
 
 /*
- * The hover frame, as a CSS image-set rather than a second <img>.
+ * The hover frame is a second <img> with the same widths and `sizes` as the
+ * picture under it, so the browser picks its file the same way: by how wide
+ * the thumbnail really is, not just by screen density. It used to be a CSS
+ * image-set sized for the 191px desktop slot, which a narrow desktop window
+ * (thumbnail full width, 16:9) stretched into a blurry frame.
  *
- * As an <img> it was fetched with the page, on every device. A touch screen
- * never fires hover, so the two hover frames on the homepage were 211kB that
- * could not be displayed under any circumstance — and at mobile sizes, since
- * `sizes` correctly picked the widest candidate for a full-width thumbnail.
- *
- * Declared inside `@media (any-hover: hover)` instead. A background image in a
- * media query that does not match is never requested, so a phone fetches
- * nothing at all, and a pointer device fetches it on the first hover.
- *
- * The same widths as the thumbnail itself, each given as a density of the
- * 191px desktop slot (the hover state exists only where there is a pointer,
- * and there the thumbnail is never wider than that). Stopping at 3x left the
- * hover frame softer than the picture under it on a zoomed-in Retina page,
- * where the <img> had already moved up to 800 or 1200px. The browser still
- * fetches only the one candidate it picks, so 2x screens get the same 382px
- * file as before.
+ * It sits in a <picture> whose first source is a blank pixel for anything
+ * that cannot hover. A touch screen never shows the frame, so a phone takes
+ * the blank and never requests the real files.
  */
-const HOVER_SLOT = 191;
-const hoverWidths = imageHover ? THUMB_WIDTHS.filter((width) => width <= imageHover.width) : [];
-const hoverImages = imageHover
-  ? await Promise.all(
-      hoverWidths.map((width) =>
-        getImage({ src: imageHover, width, format: 'webp', quality: 90 })
-      )
-    )
-  : null;
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 
-const hoverSet = hoverImages
-  ? `image-set(${hoverImages
-      .map((img, i) => `url("${img.src}") ${+(hoverWidths[i] / HOVER_SLOT).toFixed(2)}x`)
-      .join(', ')})`
-  : undefined;
-
-// Custom properties for the thumbnail: the hover frame, and where the phone's
-// 16:9 crop is taken from.
-const thumbStyle =
-  [hoverSet && `--pub-hover: ${hoverSet}`, imageFocus && `--pub-focus: ${imageFocus}`]
-    .filter(Boolean)
-    .join('; ') || undefined;
+// Where the phone's 16:9 crop is taken from, for both frames.
+const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
 ---
 
 <article class="pub">
@@ -117,6 +90,21 @@ const thumbStyle =
         />
       ) : (
         <Placeholder />
+      )
+    }
+    {
+      imageHover && (
+        <picture class="pub__hover" aria-hidden="true">
+          <source media="(any-hover: none)" srcset={BLANK} />
+          <Image
+            draggable={false}
+            src={imageHover}
+            alt=""
+            widths={THUMB_WIDTHS}
+            sizes={THUMB_SIZES}
+            quality={90}
+          />
+        </picture>
       )
     }
     {
@@ -275,63 +263,38 @@ const thumbStyle =
     object-fit: cover;
   }
 
-  /*
-   * The hover frame is a pseudo-element rather than a second <img>, so that the
-   * picture it carries lives inside the media query below and is requested only
-   * where it can actually be shown.
-   */
-  .pub__thumb::after,
+  /* The hover frame, laid over the picture and faded in. */
+  .pub__hover,
   .pub__video {
-    content: '';
     position: absolute;
     inset: 0;
     opacity: 0;
     transition: opacity 0.18s ease;
-    background-size: cover;
-    background-position: center;
+  }
+
+  .pub__hover {
+    display: block;
   }
 
   /*
-   * Gated on a real pointer, for two reasons. A touch device fires :hover on
-   * tap and then keeps it applied until the next tap elsewhere, so the second
-   * frame would stick on after being touched. And a background image declared
-   * only in here is never fetched on a device that fails the query — which is
-   * what keeps 211kB of unusable hover frames off every phone.
-   */
-  /*
-   * Everything about the hover frame lives in here, which is what keeps it off
-   * a touch device: a background image declared only inside a media query that
-   * does not match is never requested. On the homepage that is 211kB of frames
-   * a phone could not display under any circumstance, since a touch screen
-   * never fires hover at all.
+   * Gated on a real pointer: a touch device fires :hover on tap and then keeps
+   * it applied until the next tap elsewhere, so the second frame would stick
+   * on after being touched.
    *
-   * The picture is set on the pseudo-element, not on :hover. Deferring it to
-   * :hover does delay the request until a pointer arrives — worth about 28kB —
-   * but it also takes the picture away the instant the pointer leaves, because
-   * the whole declaration stops matching. The layer empties while its own
-   * fade-out is still running, so the frame vanishes rather than dissolving.
-   * Only opacity should change between the two states.
-   */
-  /*
    * `any-hover`, not `hover`. An iPad with a Magic Keyboard or trackpad still
    * reports touch as its primary input, so `(hover: hover)` never matches there
    * and the trackpad pointer got no hover frame. `any-hover` matches as soon as
-   * any attached input can hover, and stays `none` on a phone, so phones still
-   * fetch nothing.
+   * any attached input can hover, and stays `none` on a phone.
    */
   @media (any-hover: hover) {
-    .pub__thumb::after {
-      background-image: var(--pub-hover);
-    }
-
-    .pub__thumb:hover::after,
+    .pub__thumb:hover .pub__hover,
     .pub__thumb:hover .pub__video {
       opacity: 1;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .pub__thumb::after,
+    .pub__hover,
     .pub__video {
       transition: none;
     }
@@ -398,7 +361,7 @@ const thumbStyle =
     /* Full width, cropped to 16:9. A full-width square would take most of the
        screen height before any text appeared. The pictures are square, so the
        crop drops the top and bottom; `imageFocus` moves it for a picture whose
-       subject sits off centre, and the hover frame follows it. */
+       subject sits off centre. The rule below covers both frames. */
     .pub__thumb {
       flex-basis: auto;
       width: 100%;
@@ -408,10 +371,6 @@ const thumbStyle =
     .pub__thumb :global(img),
     .pub__video {
       object-position: var(--pub-focus, center);
-    }
-
-    .pub__thumb::after {
-      background-position: var(--pub-focus, center);
     }
   }
   @media print {
