@@ -71,20 +71,28 @@ const THUMB_WIDTHS = [191, 382, 573, 800, 1200];
  * media query that does not match is never requested, so a phone fetches
  * nothing at all, and a pointer device fetches it on the first hover.
  *
- * Only three densities, based on 191px: the hover state exists only where
- * there is a pointer, and there the thumbnail is always the 191px desktop
- * slot. The full-width mobile sizes have no hover to serve.
+ * The same widths as the thumbnail itself, each given as a density of the
+ * 191px desktop slot (the hover state exists only where there is a pointer,
+ * and there the thumbnail is never wider than that). Stopping at 3x left the
+ * hover frame softer than the picture under it on a zoomed-in Retina page,
+ * where the <img> had already moved up to 800 or 1200px. The browser still
+ * fetches only the one candidate it picks, so 2x screens get the same 382px
+ * file as before.
  */
+const HOVER_SLOT = 191;
+const hoverWidths = imageHover ? THUMB_WIDTHS.filter((width) => width <= imageHover.width) : [];
 const hoverImages = imageHover
   ? await Promise.all(
-      [191, 382, 573].map((width) =>
+      hoverWidths.map((width) =>
         getImage({ src: imageHover, width, format: 'webp', quality: 90 })
       )
     )
   : null;
 
 const hoverSet = hoverImages
-  ? `image-set(${hoverImages.map((img, i) => `url("${img.src}") ${i + 1}x`).join(', ')})`
+  ? `image-set(${hoverImages
+      .map((img, i) => `url("${img.src}") ${+(hoverWidths[i] / HOVER_SLOT).toFixed(2)}x`)
+      .join(', ')})`
   : undefined;
 
 // Custom properties for the thumbnail: the hover frame, and where the phone's
