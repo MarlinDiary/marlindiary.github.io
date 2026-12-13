@@ -163,10 +163,18 @@ const linkedinProfile = alsoKnownAs.find((href) => href.startsWith('https://www.
       !bare && (
         <div class="wrap">
           <nav class="nav">
+            {/* Prefetched as soon as the page loads rather than on hover. Under
+                ClientRouter a click is a fetch, and nothing on screen changes
+                until it returns; on a site this quiet the Pages edge cache is
+                often cold, and a miss has taken over four seconds. Hover starts
+                too late to cover that, and a phone never hovers. It is three
+                small documents at the lowest priority, which the browser then
+                serves from its cache for the ten minutes Pages allows. */}
             {nav.map((item) => (
               <a
                 href={item.href}
                 data-label={item.label}
+                data-astro-prefetch="load"
                 aria-current={isCurrent(item.href) ? 'page' : undefined}
               >
                 {item.label}
