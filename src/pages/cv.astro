@@ -16,7 +16,7 @@ import { role, sections } from '../cv';
 
 
 const publications = (await getCollection('publications', ({ data }) => !data.draft)).sort(
-  (a, b) => a.data.order - b.data.order || b.data.year - a.data.year
+  (a, b) => b.data.year - a.data.year || a.data.order - b.data.order
 );
 
 /*

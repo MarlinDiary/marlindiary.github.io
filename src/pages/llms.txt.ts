@@ -7,7 +7,7 @@ import { primaryLink, publicationLinks } from '../publications';
 /** Static Markdown, built from the same biography, CV and papers as the pages. */
 export const GET: APIRoute = async ({ site: origin }) => {
   const publications = (await getCollection('publications', ({ data }) => !data.draft))
-    .sort((a, b) => a.data.order - b.data.order || b.data.year - a.data.year);
+    .sort((a, b) => b.data.year - a.data.year || a.data.order - b.data.order);
   const bio = site.bio[0].replace(/<a href="([^"]+)">([^<]+)<\/a>/g, '[$2]($1)');
   const orcid = alsoKnownAs.find((url) => url.startsWith('https://orcid.org/'));
   const link = (label: string, url?: string) => url ? `[${label}](${url})` : label;

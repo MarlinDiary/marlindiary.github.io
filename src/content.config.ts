@@ -73,7 +73,7 @@ const publications = defineCollection({
         .array(z.object({ label: z.string(), href: z.string(), icon: z.string().optional() }))
         .default([]),
 
-      /** Lower sorts first. Ties break by year, descending. */
+      /** Newest year first; within a year, lower sorts first. */
       order: z.number().default(0),
       draft: z.boolean().default(false),
     }),
