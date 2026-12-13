@@ -3,6 +3,7 @@ title: 'Independent Rebuilding of Rust Crates: An Empirical Study'
 authors: [me, valerioTerragni, jensDietrich, elliottWen]
 venue: SANER
 year: 2027
+order: 1
 blurb: Verifying crates.io packages by rebuilding them, which hinges on how each was packaged.
 # Accepted author version, hosted here under IEEE's personal-website policy.
 # Swap `paper` for the IEEE DOI (and add `arxiv:`) once those exist.

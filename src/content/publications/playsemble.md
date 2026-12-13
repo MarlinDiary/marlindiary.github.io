@@ -4,7 +4,7 @@ authors: [elliottWen, paulDenny, andrewLuxtonReilly, seanMa, junSeo, bruceSham, 
 venue: SIGCSE TS
 year: 2027
 publishedYear: 2026
-order: 1
+order: 2
 blurb: Teaching low-level programming through games rather than exercises.
 project: https://asm.protoyard.com/
 arxiv: '2602.20167'
