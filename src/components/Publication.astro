@@ -326,6 +326,12 @@ const hoverSet = hoverImages
     min-width: 0;
   }
 
+  /* Half a pixel under the global h3 (22.5px), so the longest title, Keep Me
+     Updated, fits on one line in the full-width column. */
+  .pub h3 {
+    font-size: 1.2222rem; /* 22px */
+  }
+
   /* No underline, on hover either — the title signals itself by lightening.
      Underlines are reserved for links inside running text. */
   .pub__title {
