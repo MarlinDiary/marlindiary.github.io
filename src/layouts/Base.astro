@@ -49,9 +49,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL('/og.jpg', Astro.site);
 const pageTitle = title ? `${title} · ${site.name}` : site.name;
 
-const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
-const isCurrent = (href: string) =>
-  href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
+// Both sides are compared without a trailing slash: the nav writes /cv/, and
+// the page may know itself as /cv or /cv/.
+const trimSlash = (p: string) => p.replace(/\/+$/, '') || '/';
+const path = trimSlash(Astro.url.pathname);
+const isCurrent = (href: string) => {
+  const target = trimSlash(href);
+  return target === '/' ? path === '/' : path === target || path.startsWith(`${target}/`);
+};
 const linkedinProfile = alsoKnownAs.find((href) => href.startsWith('https://www.linkedin.com/in/'));
 ---
 

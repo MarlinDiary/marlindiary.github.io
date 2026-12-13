@@ -63,11 +63,18 @@ export const site = {
   ] satisfies { label: string; href: string; icon?: string; handle?: string }[],
 };
 
-/** Top navigation. */
+/**
+ * Top navigation.
+ *
+ * Each address ends in a slash because that is where the page lives: the build
+ * writes cv/index.html, and GitHub Pages answers /cv with a 301 to /cv/. Under
+ * ClientRouter a click fetches the page before swapping it in, so the redirect
+ * would be one more round trip, with nothing on screen, on every navigation.
+ */
 export const nav = [
   { label: 'Home', href: '/' },
-  { label: 'CV', href: '/cv' },
-  { label: 'Blog', href: '/blog' },
+  { label: 'CV', href: '/cv/' },
+  { label: 'Blog', href: '/blog/' },
 ];
 
 /**
