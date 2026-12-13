@@ -13,6 +13,9 @@ const publications = (await getCollection('publications', ({ data }) => !data.dr
   (a, b) => b.data.year - a.data.year || a.data.order - b.data.order
 );
 
+/* Years that have a paper, newest first: each one heads its own group. */
+const years = [...new Set(publications.map((entry) => entry.data.year))];
+
 /*
  * Avatar. Drop files into src/assets/ and they are picked up automatically:
  *
@@ -203,12 +206,20 @@ const jsonLd = {
     </div>
   </section>
 
-  <section class="band">
+  {/* Headed by year rather than by a "Publications" title; the label stays
+      for screen readers as the section's name. */}
+  <section class="band" aria-label="Publications">
     <div class="wrap">
-      <h2>Publications</h2>
       {
         publications.length > 0 ? (
-          publications.map((entry) => <Publication entry={entry} />)
+          years.map((year) => (
+            <div class="pub-year">
+              <h2>{year}</h2>
+              {publications
+                .filter((entry) => entry.data.year === year)
+                .map((entry) => <Publication entry={entry} />)}
+            </div>
+          ))
         ) : (
           <p class="note">
             No entries yet — add a .md file under src/content/publications/.
@@ -409,6 +420,13 @@ const jsonLd = {
 
   .intro__text h1 {
     margin-bottom: 1rem;
+  }
+
+  /* One year's papers. The same 72px between two years as between two
+     sections, so a new year reads as a new block rather than one more entry
+     (entries sit 54px apart). */
+  .pub-year + .pub-year {
+    margin-top: 4rem;
   }
 
   /* The last paragraph's bottom margin sits inside this box — .intro__text is a
