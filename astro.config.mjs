@@ -17,6 +17,12 @@ const codeThemeDark = JSON.parse(
 export default defineConfig({
   site: 'https://chenyeni.com',
   integrations: [sitemap(), pruneOriginals()],
+  build: {
+    // The site's own CSS is a few KB, so it goes into each page's <head>
+    // instead of separate files. The first paint then waits on the HTML
+    // alone, not on a second round trip for the stylesheets.
+    inlineStylesheets: 'always',
+  },
   markdown: {
     // Astro 7 defaults to Sätteri, which has no math support, so the pipeline
     // is switched back to remark/rehype. Math is rendered to HTML at build
