@@ -3,6 +3,7 @@ import { ClientRouter } from 'astro:transitions';
 import { site, nav, alsoKnownAs } from '../site';
 import Icon from '../components/Icon.astro';
 import { linkAttrs } from '../links';
+import { isCurrentPage } from '../current-page';
 import { siteUpdated, siteUpdatedLabel } from '../updated';
 import '../styles/global.css';
 
@@ -49,14 +50,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL('/og.jpg', Astro.site);
 const pageTitle = title ? `${title} · ${site.name}` : site.name;
 
-// Both sides are compared without a trailing slash: the nav writes /cv/, and
-// the page may know itself as /cv or /cv/.
-const trimSlash = (p: string) => p.replace(/\/+$/, '') || '/';
-const path = trimSlash(Astro.url.pathname);
-const isCurrent = (href: string) => {
-  const target = trimSlash(href);
-  return target === '/' ? path === '/' : path === target || path.startsWith(`${target}/`);
-};
+const isCurrent = (href: string) => isCurrentPage(href, Astro.url.pathname);
 const linkedinProfile = alsoKnownAs.find((href) => href.startsWith('https://www.linkedin.com/in/'));
 ---
 
@@ -218,6 +212,82 @@ const linkedinProfile = alsoKnownAs.find((href) => href.startsWith('https://www.
       </div>
     </footer>
     )}
+
+    <script>
+      import type { TransitionBeforePreparationEvent } from 'astro:transitions/client';
+      import { isCurrentPage } from '../current-page';
+
+      // A click on a link answers at once, before the page it asked for arrives.
+      //
+      // Under ClientRouter a click is a fetch, and nothing on screen changes
+      // until it returns. Prefetching covers the nav most of the time, but not a
+      // click in the first moment after a page loads, nor a post in the blog
+      // list; on a cold edge cache a fetch has taken four seconds, which reads
+      // as a click that missed. So, from the moment the router starts fetching:
+      //
+      // - The nav's weight moves to the item the click is going to (the rule is
+      //   `.nav a[data-pending]` in global.css). Only the weight moves:
+      //   aria-current stays with the page on screen until the swap brings in
+      //   the new nav.
+      // - A second click on a link already on its way is dropped. The router
+      //   would otherwise abort the fetch in flight and start the same one
+      //   again, so every impatient click pushed the page further back.
+
+      let inFlight: { to: string } | null = null;
+
+      // Two URLs are the same destination when these agree. The trailing slash
+      // is trimmed as it is for the nav: /cv and /cv/ are one page.
+      const destination = (url: URL) =>
+        url.origin + (url.pathname.replace(/\/+$/, '') || '/') + url.search + url.hash;
+
+      function markNav(to: URL | null) {
+        for (const link of document.querySelectorAll<HTMLAnchorElement>('.nav a')) {
+          link.toggleAttribute('data-pending', to !== null && isCurrentPage(link.pathname, to.pathname));
+        }
+      }
+
+      document.addEventListener('astro:before-preparation', (e) => {
+        const event = e as TransitionBeforePreparationEvent;
+        const entry = { to: destination(event.to) };
+        inFlight = entry;
+        markNav(event.to);
+
+        // Aborted when a newer navigation takes over, which then marks its own
+        // destination, and also by a same-page anchor such as the skip link,
+        // which cancels the fetch without starting another. Either way nothing
+        // is on its way any more: the weight goes back to the page on screen,
+        // and the link can be clicked again.
+        event.signal.addEventListener(
+          'abort',
+          () => {
+            if (inFlight !== entry) return;
+            inFlight = null;
+            markNav(null);
+          },
+          { once: true }
+        );
+      });
+
+      // The swap replaces the nav outright, so only the record needs clearing.
+      document.addEventListener('astro:after-swap', () => {
+        inFlight = null;
+      });
+
+      // In the capture phase, so it runs before the router's own listener,
+      // which leaves alone a click whose default has already been prevented.
+      document.addEventListener(
+        'click',
+        (event) => {
+          if (!inFlight || event.defaultPrevented || event.button !== 0) return;
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          const link = event.target instanceof Element ? event.target.closest('a') : null;
+          if (!(link instanceof HTMLAnchorElement) || !link.href) return;
+          if (link.target && link.target !== '_self') return;
+          if (destination(new URL(link.href)) === inFlight.to) event.preventDefault();
+        },
+        { capture: true }
+      );
+    </script>
 
     {/* Cloudflare Web Analytics. No cookies and no identifiers, so the site
         needs no consent banner.

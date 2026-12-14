@@ -348,8 +348,18 @@ a {
 }
 
 /* The current page is marked by weight, not colour. */
-.nav a[aria-current='page'] {
+.nav a[aria-current='page'],
+.nav a[data-pending] {
   font-weight: 700;
+}
+
+/*
+ * While a navigation is on its way, the weight sits on the page it is going
+ * to, not the one being left. `data-pending` comes and goes with the fetch;
+ * the script that sets it, and the reason, are in Base.astro.
+ */
+.nav:has(a[data-pending]) a[aria-current='page']:not([data-pending]) {
+  font-weight: 400;
 }
 
 @media (hover: hover) {
