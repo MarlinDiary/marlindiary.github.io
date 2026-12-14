@@ -70,7 +70,11 @@ const linkedinProfile = alsoKnownAs.find((href) => href.startsWith('https://www.
         another size: iOS composites it onto black, rounds it with its own mask,
         and adds no padding of its own. So it is opaque and full-bleed — an icon
         carrying its own margin renders visibly smaller than every app beside it
-        on the home screen. */}
+        on the home screen.
+
+        /favicon.ico is deliberately not linked: browsers take the PNGs, and the
+        .ico only answers clients that ask for that address by name. It is
+        packed from these same files by scripts/generate-favicon.mjs. */}
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
