@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import { lookupAuthor, fullName } from '../authors';
 import Icon from './Icon.astro';
@@ -72,6 +72,23 @@ const THUMB_WIDTHS = [191, 382, 573, 800, 1200];
  */
 const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 
+/*
+ * Both frames are offered as AVIF first, with the WebP <img> behind as the
+ * fallback for browsers without it (Safari before 16.4, for one). At the
+ * 1200px a phone downloads, the four pictures came to 602KB as WebP at quality
+ * 90 and come to 294KB as AVIF at 60, with nothing to tell them apart at 1:1:
+ * compared on the brushwork in the Playsemble painting and the star field in
+ * the SANER picture, where loss shows first. Quality 50 saved another 90KB
+ * but began to smooth the brushwork.
+ */
+const AVIF_QUALITY = 60;
+const avifSrcSet = async (src: ImageMetadata | undefined) =>
+  src
+    ? (await getImage({ src, widths: THUMB_WIDTHS, format: 'avif', quality: AVIF_QUALITY })).srcSet
+        .attribute
+    : undefined;
+const [imageAvif, imageHoverAvif] = await Promise.all([avifSrcSet(image), avifSrcSet(imageHover)]);
+
 // Where the phone's 16:9 crop is taken from, for both frames.
 const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
 ---
@@ -80,14 +97,17 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
   <div class="pub__thumb" style={thumbStyle}>
     {
       image ? (
-        <Image
-          draggable={false}
-          src={image}
-          alt={imageAlt ?? title}
-          widths={THUMB_WIDTHS}
-          sizes={THUMB_SIZES}
-          quality={90}
-        />
+        <picture class="pub__frame">
+          <source type="image/avif" srcset={imageAvif} sizes={THUMB_SIZES} />
+          <Image
+            draggable={false}
+            src={image}
+            alt={imageAlt ?? title}
+            widths={THUMB_WIDTHS}
+            sizes={THUMB_SIZES}
+            quality={90}
+          />
+        </picture>
       ) : (
         <Placeholder />
       )
@@ -96,6 +116,7 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
       imageHover && (
         <picture class="pub__hover" aria-hidden="true">
           <source media="(any-hover: none)" srcset={BLANK} />
+          <source type="image/avif" srcset={imageHoverAvif} sizes={THUMB_SIZES} />
           <Image
             draggable={false}
             src={imageHover}
@@ -261,6 +282,13 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  /* A <picture> is inline and has no size of its own; as a block filling the
+     thumbnail, it lets the <img> inside fill it too. */
+  .pub__frame {
+    display: block;
+    height: 100%;
   }
 
   /* The hover frame, laid over the picture and faded in. */
