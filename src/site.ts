@@ -6,6 +6,14 @@ export const site = {
   /** Used in <title>, and bolded in publication author lists. */
   name: 'Chenye Ni',
 
+  /**
+   * The name in Chinese. Not shown on the page: it is the Person's
+   * `alternateName` in the structured data of the homepage and CV, and it is
+   * in their search descriptions and in llms.txt, so that a search for it can
+   * lead here.
+   */
+  chineseName: '倪晨烨',
+
   /** Homepage headline. Falls back to `Hello, I'm ${name}` when empty. */
   greeting: "Kia ora, I'm Chenye Ni",
 

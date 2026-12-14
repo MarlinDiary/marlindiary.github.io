@@ -44,6 +44,7 @@ const cvJsonLd = {
     '@type': 'Person',
     '@id': `${origin}/#person`,
     name: site.name,
+    alternateName: site.chineseName,
     url: `${origin}/`,
     jobTitle: role,
     // Degrees, not every line of the section: `alumniOf` means an institution
@@ -87,7 +88,7 @@ const contact = site.links.filter((link) => !isCurrentPage(link.href, Astro.url.
 <Base
   title="CV"
   description="Education, research experience, teaching, publications and awards from Chenye Ni, a Ph.D. student at the University of Auckland."
-  searchDescription="Education, research experience, teaching, publications and awards from Chenye Ni（倪晨烨）, a Ph.D. student at the University of Auckland."
+  searchDescription={`Education, research experience, teaching, publications and awards from ${site.name}（${site.chineseName}）, a Ph.D. student at the University of Auckland.`}
   jsonLd={cvJsonLd}
 >
   <section class="band">

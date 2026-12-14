@@ -15,7 +15,7 @@ export const GET: APIRoute = async ({ site: origin }) => {
   const link = (label: string, url?: string) => url ? `[${label}](${url})` : label;
   const text = [
     `# ${site.name}`,
-    `${site.name}'s Chinese name is 倪晨烨.`,
+    `${site.name}'s Chinese name is ${site.chineseName}.`,
     bio,
     '## Publications',
     publications.map(({ data }) => {
