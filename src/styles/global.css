@@ -400,11 +400,12 @@ a {
   flex: none;
 }
 
-/* Touch targets. A 15.75px link is about 20px tall, well under what a thumb
-   can hit reliably, so on small screens the hit area is grown with a
+/* Touch targets. These links are about 26px tall, well under the 44px a thumb
+   hits reliably, so on touch screens the hit area is grown with a
    pseudo-element — no layout shift, and the row gap opens up enough that
-   neighbouring targets do not overlap. */
-@media screen and (max-width: 767px) {
+   neighbouring targets do not overlap. Keyed to the pointer, as the nav is,
+   rather than the width, so a tablet or a phone held sideways gets it too. */
+@media (any-pointer: coarse) {
   .meta-links {
     row-gap: 1rem;
   }
@@ -462,6 +463,25 @@ a {
   display: block;
   width: 1.5rem; /* 27px */
   height: 1.5rem;
+}
+
+/* Touch targets, grown to 44px as the nav's are. The icons are 27px with
+   22.5px between them, so each area reaches 8.5px past its icon and
+   neighbours still do not overlap. */
+@media (any-pointer: coarse) {
+  .site-footer__links a {
+    position: relative;
+  }
+
+  .site-footer__links a::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    translate: -50% -50%;
+  }
 }
 
 /* ── Images ───────────────────────────────────────────────────────
