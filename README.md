@@ -19,7 +19,8 @@ npm run build    # output in dist/
 | --- | --- |
 | Name, greeting, bio, links | `src/site.ts` |
 | Sharing image | `scripts/generate-og.mjs`, then `npm run generate:og` |
-| Site icon | `public/favicon-32.png` and `favicon-192.png`, then `npm run generate:favicon`; `apple-touch-icon.png` is separate |
+| Site icon | `public/favicon-32.png` and `favicon-192.png`, then `npm run generate:favicon` and `npm run generate:console-art`; `apple-touch-icon.png` is separate |
+| Browser console greeting | `consoleGreeting` in `src/site.ts` |
 | Avatar | drop `avatar.jpg` into `src/assets/` (picked up automatically) |
 | Avatar hover frame | drop `avatar-hover.jpg` alongside it (optional) |
 | Collaborators | `src/authors.ts` |

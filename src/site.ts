@@ -111,3 +111,14 @@ export const alsoKnownAs = [
   // address besides. Verified: the bare URL serves the same page without them.
   'https://www.xiaohongshu.com/user/profile/689d3bd10000000019019d2a',
 ];
+
+/**
+ * Printed in the browser console under an ASCII drawing of the site icon, for
+ * whoever opens the developer tools. One item per line; the first is set in
+ * bold. A separate export rather than part of `site`, so the browser is sent
+ * these lines and nothing else from this file.
+ */
+export const consoleGreeting = [
+  'Kia ora! Thanks for peeking under the hood.',
+  'This site is open source: https://github.com/MarlinDiary/marlindiary.github.io',
+];
