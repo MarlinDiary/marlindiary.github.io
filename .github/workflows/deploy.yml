@@ -24,10 +24,10 @@ jobs:
       - name: Build with Astro
         uses: withastro/action@v6
         with:
-          # Pinned to 22, the version the site is developed and tested
-          # against; the action's own default is now 24. Astro 7.5 needs at
-          # least 22.23.4, which the newest 22.x this resolves to satisfies.
-          node-version: '22'
+          # Pinned to 24, the version the site is developed and tested
+          # against, rather than left to the action's default so the two
+          # cannot drift apart. Node 22 leaves maintenance in April 2027.
+          node-version: '24'
 
   deploy:
     needs: build
