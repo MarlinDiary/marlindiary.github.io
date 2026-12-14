@@ -6,19 +6,27 @@ import sharp from 'sharp';
 // (src/console-greeting.ts), and writes it to src/console-art.txt. Rerun after
 // replacing public/favicon-192.png.
 //
-// The icon is scaled so that each character covers a cell 8 pixels wide and
-// 16 tall: a character in a console is about half as wide as its line is
-// tall, and the cell needs pixels enough to tell which way an edge runs
-// through it. Most cells get a character by how much ink they hold, from ' '
-// through '@'. A cell on an outline gets a stroke instead —
+// Each character stands for a cell of the icon in the proportions it is
+// printed at: src/console-greeting.ts sets it 11px on 15px lines, and a
+// character in a monospace font is 0.6em wide, so a cell is 6.6 by 15. The
+// icon is scaled to make that cell 8 pixels wide (and 18 tall), pixels enough
+// to tell which way an edge runs through it. Most cells get a character by
+// how much ink they hold, from ' ' through '@'. A cell on an outline gets a stroke instead —
 // - \ | / by the direction the line runs — which is what keeps the drawing
 // reading as a drawing rather than a smudge of shades at this size.
 const asset = (relative) => fileURLToPath(new URL(`../${relative}`, import.meta.url));
 
 const COLUMNS = 56;
+// Keep these two in step with src/console-greeting.ts.
+const FONT_SIZE = 11;
+const LINE_HEIGHT = 15;
+const CHAR_WIDTH = 0.6; // em
 const CELL_W = 8;
-const CELL_H = 16;
-const RAMP = ' .:-=+*#%@';
+const CELL_H = Math.round((CELL_W * LINE_HEIGHT) / (CHAR_WIDTH * FONT_SIZE));
+// No '=': that is kept for the mouth. As a shade it landed on the lower edge
+// of the nose, a band of about the same weight just above the lips, and the
+// face read as having two mouths.
+const RAMP = ' .:-+*#%@';
 // Coverage is raised to this power before it picks a character, which keeps
 // the white of the face clear of the specks that antialiasing leaves.
 const GAMMA = 1.3;
@@ -46,7 +54,7 @@ const clamp = (v, max) => Math.min(max, Math.max(0, v));
 
 const icon = await sharp(asset('public/favicon-192.png')).trim().png().toBuffer();
 const { width, height } = await sharp(icon).metadata();
-const rows = Math.round(COLUMNS * (height / width) * 0.5);
+const rows = Math.round(COLUMNS * (height / width) * (CELL_W / CELL_H));
 const W = COLUMNS * CELL_W;
 const H = rows * CELL_H;
 const { data, info } = await sharp(icon)
