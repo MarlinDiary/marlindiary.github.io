@@ -43,3 +43,16 @@ for (const png of images) {
 
 writeFileSync(asset('public/favicon.ico'), Buffer.concat([header, ...entries, ...images]));
 console.log(`public/favicon.ico: ${images.length} sizes, ${offset} bytes`);
+
+// public/icon-512.png, for the web app manifest (src/pages/manifest.webmanifest.ts):
+// Chrome on Android installs a site to the home screen only when its manifest
+// lists a 512px icon as well as a 192. The 192 is the largest drawing there
+// is, so this is it scaled up, a little soft at the edges where Android shows
+// it whole, on the splash screen. A larger original belongs here if one turns
+// up. Transparent like the 192: Android sets such an icon on a white shape of
+// its own choosing.
+await sharp(asset('public/favicon-192.png'))
+  .resize(512, 512, { kernel: 'lanczos3' })
+  .png()
+  .toFile(asset('public/icon-512.png'));
+console.log('public/icon-512.png: 512×512');
