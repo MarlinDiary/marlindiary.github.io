@@ -23,6 +23,12 @@ export default defineConfig({
     // time by KaTeX: pages ship no formula JavaScript and nothing reflows
     // after load. Write $inline$ or $$display$$ in a post; the stylesheet is
     // linked only on posts that actually contain math.
+    //
+    // The markup and the stylesheet have to come from one KaTeX version.
+    // rehype-katex asks for its own older KaTeX, so package.json overrides it
+    // with the `katex` dependency, and public/katex holds that same version's
+    // katex.min.css and fonts. Copy them again from node_modules/katex/dist
+    // whenever `katex` is upgraded.
     processor: unified({
       remarkPlugins: [remarkMath],
       rehypePlugins: [

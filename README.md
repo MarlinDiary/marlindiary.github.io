@@ -5,7 +5,7 @@ Personal academic homepage. Astro, fully static, deployed to
 
 ## Local development
 
-Requires Node 22.12 or newer.
+Requires Node 22.23.4 or newer.
 
 ```bash
 npm install
