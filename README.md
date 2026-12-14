@@ -25,8 +25,7 @@ npm run build    # output in dist/
 | Avatar hover frame | drop `avatar-hover.jpg` alongside it (optional) |
 | Collaborators | `src/authors.ts` |
 | Publications | add a `.md` under `src/content/publications/` |
-| CV | the `role`, `education` and `employment` arrays at the top of `src/pages/cv.astro` |
-| CV PDF | place it at `public/cv.pdf` |
+| CV | `role` and `sections` in `src/cv.ts` |
 | Blog posts | add a `.md` under `src/content/blog/` |
 | Type sizes, greys, spacing | the CSS variables at the top of `src/styles/global.css` |
 

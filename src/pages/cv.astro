@@ -5,6 +5,7 @@ import Icon from '../components/Icon.astro';
 import { lookupAuthor, shortName } from '../authors';
 import { site, alsoKnownAs } from '../site';
 import { linkAttrs } from '../links';
+import { isCurrentPage } from '../current-page';
 import { primaryLink } from '../publications';
 import { role, sections } from '../cv';
 
@@ -76,8 +77,11 @@ const cvJsonLd = {
   },
 };
 
-// The header repeats every link except the one pointing back at this page.
-const contact = site.links.filter((link) => link.href !== '/cv');
+// The header repeats every link except one pointing back at this page, as a CV
+// entry in site.links would (Icon.astro has a `cv` icon for it). Matched by
+// the nav's rule, so /cv and /cv/ both count: comparing with '/cv' alone
+// stopped matching anything once the site's own links gained their slash.
+const contact = site.links.filter((link) => !isCurrentPage(link.href, Astro.url.pathname));
 ---
 
 <Base
