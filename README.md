@@ -26,7 +26,7 @@ npm run build    # output in dist/
 | Collaborators | `src/authors.ts` |
 | Publications | add a `.md` under `src/content/publications/` |
 | CV | `role` and `sections` in `src/cv.ts` |
-| Blog posts | add a `.md` under `src/content/blog/` |
+| Blog posts | add a `.md` under `src/content/blog/`; the Blog tab, the `/blog/` page and the RSS links appear with the first one |
 | Type sizes, greys, spacing | the CSS variables at the top of `src/styles/global.css` |
 
 ## Regenerating the sharing image

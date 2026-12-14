@@ -74,7 +74,8 @@ export const site = {
 export const nav = [
   { label: 'Home', href: '/' },
   { label: 'CV', href: '/cv/' },
-  { label: 'Blog', href: '/blog/' },
+  // Shown only once there is a post to read; see src/blog.ts.
+  { label: 'Blog', href: '/blog/', needsPosts: true },
 ];
 
 /**

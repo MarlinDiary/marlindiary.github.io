@@ -1,6 +1,7 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import { site, nav, alsoKnownAs } from '../site';
+import { getPosts } from '../blog';
 import Icon from '../components/Icon.astro';
 import { linkAttrs } from '../links';
 import { isCurrentPage } from '../current-page';
@@ -51,6 +52,11 @@ const ogImage = new URL('/og.jpg', Astro.site);
 const pageTitle = title ? `${title} · ${site.name}` : site.name;
 
 const isCurrent = (href: string) => isCurrentPage(href, Astro.url.pathname);
+
+// Until there is a post there is no blog to point at (src/blog.ts): no Blog
+// tab, and no link to the feed in the head or the footer.
+const hasPosts = (await getPosts()).length > 0;
+const navItems = nav.filter((item) => hasPosts || !item.needsPosts);
 const linkedinProfile = alsoKnownAs.find((href) => href.startsWith('https://www.linkedin.com/in/'));
 ---
 
@@ -124,12 +130,14 @@ const linkedinProfile = alsoKnownAs.find((href) => href.startsWith('https://www.
     {!noindex && <link rel="canonical" href={canonical} />}
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="describedby" href="/llms.txt" />
-    <link
-      rel="alternate"
-      type="application/rss+xml"
-      title={`${site.name} — Blog`}
-      href="/rss.xml"
-    />
+    {hasPosts && (
+      <link
+        rel="alternate"
+        type="application/rss+xml"
+        title={`${site.name} — Blog`}
+        href="/rss.xml"
+      />
+    )}
 
     {/* 28KB, and the fonts are only fetched for glyphs a formula actually uses. */}
     {math && <link rel="stylesheet" href="/katex/katex.min.css" />}
@@ -174,7 +182,7 @@ const linkedinProfile = alsoKnownAs.find((href) => href.startsWith('https://www.
                 too late to cover that, and a phone never hovers. It is three
                 small documents at the lowest priority, which the browser then
                 serves from its cache for the ten minutes Pages allows. */}
-            {nav.map((item) => (
+            {navItems.map((item) => (
               <a
                 href={item.href}
                 data-label={item.label}
@@ -210,10 +218,13 @@ const linkedinProfile = alsoKnownAs.find((href) => href.startsWith('https://www.
             </a>
           )}
           {/* Deliberately not in site.links: that list is how to reach the
-              person, and it also fills the CV header, where a feed has no place. */}
-          <a href="/rss.xml" aria-label="RSS feed" title="RSS feed">
-            <Icon name="rss" />
-          </a>
+              person, and it also fills the CV header, where a feed has no place.
+              Left out altogether until there is a post to subscribe to. */}
+          {hasPosts && (
+            <a href="/rss.xml" aria-label="RSS feed" title="RSS feed">
+              <Icon name="rss" />
+            </a>
+          )}
         </div>
 
         <p class="site-footer__updated">

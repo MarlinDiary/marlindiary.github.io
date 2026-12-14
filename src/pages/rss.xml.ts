@@ -1,7 +1,8 @@
 import rss from '@astrojs/rss';
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import type { APIContext } from 'astro';
+import { getPosts } from '../blog';
 import { site } from '../site';
 
 /**
@@ -25,9 +26,10 @@ function absolutise(html: string, origin: string): string {
 }
 
 export async function GET(context: APIContext) {
-  const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
-    (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-  );
+  // Still written while there are no posts, as an empty feed: anyone already
+  // subscribed is better served by that than by a 404. Nothing links to it
+  // until the first post (see src/blog.ts).
+  const posts = await getPosts();
 
   // context.site comes from `site` in astro.config.mjs.
   const origin = context.site!.origin;

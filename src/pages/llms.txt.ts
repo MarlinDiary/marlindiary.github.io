@@ -1,5 +1,6 @@
 import { getCollection } from 'astro:content';
 import type { APIRoute } from 'astro';
+import { getPosts } from '../blog';
 import { site, alsoKnownAs } from '../site';
 import { sections } from '../cv';
 import { primaryLink, publicationLinks } from '../publications';
@@ -8,6 +9,7 @@ import { primaryLink, publicationLinks } from '../publications';
 export const GET: APIRoute = async ({ site: origin }) => {
   const publications = (await getCollection('publications', ({ data }) => !data.draft))
     .sort((a, b) => b.data.year - a.data.year || a.data.order - b.data.order);
+  const hasPosts = (await getPosts()).length > 0;
   const bio = site.bio[0].replace(/<a href="([^"]+)">([^<]+)<\/a>/g, '[$2]($1)');
   const orcid = alsoKnownAs.find((url) => url.startsWith('https://orcid.org/'));
   const link = (label: string, url?: string) => url ? `[${label}](${url})` : label;
@@ -31,7 +33,10 @@ export const GET: APIRoute = async ({ site: origin }) => {
     [
       `- [Home](${origin}): biography and publications`,
       `- [CV](${new URL('/cv/', origin)}): education, experience, teaching, awards`,
-      `- [Blog](${new URL('/blog/', origin)}): writing, also available via [RSS](${new URL('/rss.xml', origin)})`,
+      // Listed only once there is a post; until then there is no /blog/ page.
+      ...(hasPosts
+        ? [`- [Blog](${new URL('/blog/', origin)}): writing, also available via [RSS](${new URL('/rss.xml', origin)})`]
+        : []),
     ].join('\n'),
   ].join('\n\n') + '\n';
 
