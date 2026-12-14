@@ -2,7 +2,8 @@ import art from './console-art.txt?raw';
 import { consoleGreeting } from './site';
 
 // A hello for whoever opens the developer tools: the site icon in ASCII, drawn
-// by scripts/generate-console-art.mjs, then the lines of `consoleGreeting`.
+// by scripts/generate-console-art.mjs, then each line of `consoleGreeting` as
+// a message of its own.
 //
 // The drawing sits on a light card of its own, in the site's ink and
 // background, so it reads the same in a dark console; the words after it take
@@ -56,4 +57,5 @@ const style = [
 const [headline, ...lines] = consoleGreeting;
 
 console.log('%c%s', style, card);
-console.log('%c%s%c%s', 'font-weight: bold', headline, '', lines.map((line) => `\n${line}`).join(''));
+console.log('%c%s', 'font-weight: bold', headline);
+for (const line of lines) console.log('%s', line);

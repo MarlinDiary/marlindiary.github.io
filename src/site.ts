@@ -123,9 +123,9 @@ export const alsoKnownAs = [
 
 /**
  * Printed in the browser console under an ASCII drawing of the site icon, for
- * whoever opens the developer tools. One item per line; the first is set in
- * bold. A separate export rather than part of `site`, so the browser is sent
- * these lines and nothing else from this file.
+ * whoever opens the developer tools. Each item is a console message of its
+ * own; the first is set in bold. A separate export rather than part of `site`,
+ * so the browser is sent these lines and nothing else from this file.
  */
 export const consoleGreeting = [
   'Kia ora! Thanks for peeking under the hood.',
