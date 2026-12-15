@@ -138,6 +138,19 @@ const fmt = new Intl.DateTimeFormat('en-US', {
     line-height: 1.7778;
   }
 
+  /*
+   * On a phone the measure falls to about 40 characters, and a short line
+   * needs less leading than a long one: the eye has less distance to travel
+   * back to the start of the next line, so the extra space only stretches the
+   * page. 1.5556 is 31.5px at this size. The breakpoint is the one the rest of
+   * the site uses for phones; paragraph spacing, in em, stays as it is.
+   */
+  @media screen and (max-width: 767px) {
+    .prose {
+      line-height: 1.5556;
+    }
+  }
+
   .prose :global(p) {
     margin: 1.3333em 0;
   }
