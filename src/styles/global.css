@@ -279,6 +279,14 @@ a {
   border-radius: 2px;
 }
 
+/* The skip link's destination. <main> takes focus only so that the next Tab
+   starts inside the content: it is a region, not a control, and a ring round
+   the whole of it drew a rule across the page under the navigation and
+   another above the footer. The first link inside still shows its own. */
+main:focus {
+  outline: none;
+}
+
 /* Present to assistive technology and to a crawler, absent on screen. Clipped
    to a 1px box rather than `display: none`, which would take it out of the
    accessibility tree along with the layout. */
