@@ -1,6 +1,29 @@
 # Response headers, read by Cloudflare when it serves the site; this file is
-# not itself served.
+# not itself served. Every block whose path matches applies, so a file under
+# /_astro/ gets both.
+
+# Security headers, on every response.
 #
+#   Strict-Transport-Security  for a year, browsers go straight to https://
+#                              instead of trying http:// first. Subdomains are
+#                              left out, so a future one without HTTPS is not
+#                              locked out with them.
+#   X-Content-Type-Options     a file is only ever treated as the type the
+#                              server declares, never one a browser guesses.
+#   Referrer-Policy            another site can see that a visitor came from
+#                              chenyeni.com, but not from which page.
+#   Permissions-Policy         camera, microphone and location are switched
+#                              off; nothing here uses them.
+#
+# Left out on purpose: X-Frame-Options and frame-ancestors, because other
+# sites may embed these pages; and Content-Security-Policy, the one header that
+# could stop the site working, which wants testing of its own.
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
 # Everything under /_astro/ carries a hash of its contents in its name, so a
 # changed file arrives at a new address: these can be kept for a year without
 # ever going stale. Everything else keeps Cloudflare's default, which has the
