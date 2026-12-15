@@ -90,6 +90,7 @@ const contact = site.links.filter((link) => !isCurrentPage(link.href, Astro.url.
   description="Education, research experience, teaching, publications and awards from Chenye Ni, a Ph.D. student at the University of Auckland."
   searchDescription={`Education, research experience, teaching, publications and awards from ${site.name}（${site.chineseName}）, a Ph.D. student at the University of Auckland.`}
   jsonLd={cvJsonLd}
+  image={{ src: '/og/cv.jpg', alt: site.shareCards.cv.title }}
 >
   <section class="band">
     <div class="wrap">

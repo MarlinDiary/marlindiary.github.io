@@ -49,6 +49,17 @@ class SiteChecks(unittest.TestCase):
     def test_missing_fragment(self):
         self.reject(self.html.replace('href="#name"', 'href="#missing"'), 'missing fragment')
 
+    def test_missing_share_image(self):
+        tags = ('<meta property="og:image" content="https://example.com/og/missing.jpg">'
+                '<meta name="twitter:image" content="https://example.com/og/missing.jpg"></head>')
+        self.reject(self.html.replace('</head>', tags), 'share image is not a file')
+
+    def test_share_images_differ(self):
+        self.write('og.jpg', '')
+        tags = ('<meta property="og:image" content="https://example.com/og.jpg">'
+                '<meta name="twitter:image" content="https://example.com/other.jpg"></head>')
+        self.reject(self.html.replace('</head>', tags), 'twitter:image differ')
+
     def test_duplicate_id(self):
         self.reject(self.html.replace('<a href=', '<a id="name" href='), 'duplicate id')
 

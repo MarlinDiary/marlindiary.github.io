@@ -12,7 +12,6 @@
     "check:site": "python3 -B -m unittest discover -s scripts -p test_site.py && python3 -B scripts/check_site.py",
     "preview": "astro preview",
     "astro": "astro",
-    "generate:og": "node scripts/generate-og.mjs",
     "generate:favicon": "node scripts/generate-favicon.mjs",
     "generate:console-art": "node scripts/generate-console-art.mjs"
   },

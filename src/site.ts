@@ -21,6 +21,20 @@ export const site = {
   description:
     'Ph.D. student at the University of Auckland, working on software supply chain security.',
 
+  /**
+   * What the share cards of the homepage, CV and blog say: the picture a link
+   * to one of those pages shows in a chat or a feed, drawn at build time by
+   * src/share-card.mjs. The CV's and the blog's are a title alone, centred, as
+   * each post's card is with the post's own title. The homepage's has the
+   * drawn portrait (src/assets/drawn-portrait.png) standing beside the name,
+   * and the line under the name.
+   */
+  shareCards: {
+    home: { title: 'Chenye Ni', subtitle: 'Ph.D. student, University of Auckland', figure: true },
+    cv: { title: 'Curriculum Vitae' },
+    blog: { title: 'Blog' },
+  },
+
   // The avatar is not configured here: drop a file named avatar.jpg into
   // src/assets/ and it is picked up automatically.
 

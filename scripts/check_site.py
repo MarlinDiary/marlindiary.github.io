@@ -120,6 +120,13 @@ def check_site(root, source=None):
             indexable.add(url)
             require([a.get('href') for a in canonicals] == [url], f'{url}: incorrect canonical')
         require(page.find('link', rel='describedby', href='/llms.txt'), f'{url}: missing llms link')
+        # A share image is a file this build wrote, the same for both cards.
+        shared = [a.get('content', '') for a in page.find('meta', property='og:image')]
+        if shared:
+            require(shared == [a.get('content', '') for a in page.find('meta', name='twitter:image')],
+                    f'{url}: og:image and twitter:image differ')
+            path, _ = resolve(shared[0], url)
+            require(path is not None and path.is_file(), f'{url}: share image is not a file on this site: {shared[0]}')
         ids = [a['id'] for _, a in page.tags if 'id' in a]
         require(len(ids) == len(set(ids)), f'{url}: duplicate id')
         for tag, attrs in page.tags:

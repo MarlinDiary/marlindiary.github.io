@@ -18,7 +18,7 @@ npm run build    # output in dist/
 | To change | Edit |
 | --- | --- |
 | Name, greeting, bio, links | `src/site.ts` |
-| Sharing image | `scripts/generate-og.mjs`, then `npm run generate:og` |
+| Share cards | `shareCards` in `src/site.ts`, and `src/assets/drawn-portrait.png` for the homepage's; a post's card takes its title |
 | Site icon | `public/favicon-32.png` and `favicon-192.png`, then `npm run generate:favicon` (favicon.ico and the 512px app icon) and `npm run generate:console-art`; `apple-touch-icon.png` is separate |
 | Browser console greeting | `consoleGreeting` in `src/site.ts` |
 | Avatar | drop `avatar.jpg` into `src/assets/` (picked up automatically) |
@@ -29,14 +29,18 @@ npm run build    # output in dist/
 | Blog posts | add a `.md` under `src/content/blog/`; the Blog tab, the `/blog/` page and the RSS links appear with the first one |
 | Type sizes, greys, spacing | the CSS variables at the top of `src/styles/global.css` |
 
-## Regenerating the sharing image
+## Share cards
 
-After `npm ci`, run `npm run generate:og` to rebuild the 1200×630 `public/og.jpg`
-used by both Open Graph and Twitter. Edit the wording at the top of
-`scripts/generate-og.mjs`; layout is in the same file. The portrait source is
-`scripts/assets/og-portrait.png`, and fonts come from `public/fonts/`.
-Generation works offline even when `og.jpg` is missing; no AI or installed
-system fonts are needed. Run it explicitly before `npm run build` when changing the card.
+Every page has a 1200×630 share card, the picture a link shows in a chat or a
+feed, used by both Open Graph and X. `npm run build` draws them into `/og/` with
+`src/share-card.mjs`, from the site's own fonts, so there is nothing to
+regenerate by hand. The CV, blog and post cards are the page's title alone,
+centred: a post's own title, or what `shareCards` in `src/site.ts` gives the CV
+and blog. The homepage's has the drawn portrait, `src/assets/drawn-portrait.png`,
+standing in the bottom-left corner, with the name and a line under it to its
+right; the drawing's flat grey ground is taken out as the card is drawn, so a
+new drawing needs the same: one flat colour around the figure. Layout is in
+`src/share-card.mjs`.
 
 ## Adding a publication
 

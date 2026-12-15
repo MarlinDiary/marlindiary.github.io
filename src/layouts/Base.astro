@@ -35,6 +35,12 @@ interface Props {
    * nav bar and a row of contact icons would dress an error up as a page.
    */
   bare?: boolean;
+  /**
+   * The picture a link to this page shows when shared: a 1200×630 file on this
+   * site and the words that stand in for it. The CV, the blog and each post
+   * pass their own card (src/pages/og/); any other page shows the homepage's.
+   */
+  image?: { src: string; alt: string };
 }
 
 const {
@@ -45,10 +51,11 @@ const {
   jsonLd,
   noindex = false,
   bare = false,
+  image = { src: '/og/home.jpg', alt: `${site.shareCards.home.title}, ${site.shareCards.home.subtitle}` },
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL('/og.jpg', Astro.site);
+const ogImage = new URL(image.src, Astro.site);
 
 // The font files go through the build, which names each after a hash of its
 // contents (see src/styles/fonts.css). A preload has to ask for exactly the
@@ -115,7 +122,7 @@ const linkedinProfile = alsoKnownAs.find((href) => href.startsWith('https://www.
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={site.name} />
+    <meta property="og:image:alt" content={image.alt} />
 
     {/* 1200×630 is the 1.91:1 ratio `summary_large_image` expects, so the card
         renders full width instead of as a small square thumbnail. */}
