@@ -155,8 +155,20 @@ const fmt = new Intl.DateTimeFormat('en-US', {
    * travel back on a phone's line than on a desktop's: 1.5556 is 28px at this
    * size. The breakpoint is the one the rest of the site uses for phones;
    * paragraph spacing, in em, follows the type size down.
+   *
+   * The column comes down with the type, to 29.3333rem (528px): the same
+   * 29⅓em the 594px column holds at 20.25px, so a line keeps the desktop's
+   * 70 or so characters. Without it, a screen under the breakpoint but wider
+   * than a phone (an iPhone Duo opened upright, an iPad mini upright) set the
+   * smaller type in the full 594px: 80 characters a line on average and up
+   * to 87, past the ceiling the column is there to hold. A phone is narrower
+   * than either width, so on a phone nothing changes.
    */
   @media screen and (max-width: 767px) {
+    .post {
+      max-width: 29.3333rem;
+    }
+
     .prose {
       font-size: 1rem;
       line-height: 1.5556;
