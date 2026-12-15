@@ -1,6 +1,8 @@
 ---
 title: Notes on 2026
 date: 2026-12-15
+description: A few things I would like to remember about 2026.
+tags: [personal]
 ---
 
 In April, I bought a Tesla, largely because I am such a bad driver that my only hope was a car that could drive itself.
