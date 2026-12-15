@@ -34,6 +34,11 @@ const byline = authors.map((id) => lookupAuthor(id, `${entry.id}.md`));
 const links = publicationLinks(entry.data);
 const titleHref = primaryLink(entry.data);
 
+// The title split so that every hyphenated word can be kept whole: on a phone,
+// where the heading wraps and balances its lines, it would otherwise break
+// "Third-Party" into "Third-" and "Party". Odd entries are those words.
+const titleParts = title.split(/(\S*\w-\w\S*)/);
+
 /*
  * How wide the thumbnail actually renders, so the browser can pick a candidate
  * instead of always taking the largest. The arithmetic follows the layout:
@@ -149,7 +154,7 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
   <div class="pub__body">
     {/* The tooltip carries the whole title where the line ends in an ellipsis. */}
     <h3 title={title}>
-      {titleHref ? <a class="pub__title" href={titleHref} {...linkAttrs(titleHref)}>{title}</a> : title}
+      {titleHref ? <a class="pub__title" href={titleHref} {...linkAttrs(titleHref)}>{titleParts.map((part, index) => (index % 2 ? <span class="pub__word">{part}</span> : part))}</a> : titleParts.map((part, index) => (index % 2 ? <span class="pub__word">{part}</span> : part))}
     </h3>
 
     <p class="pub__authors">
@@ -369,6 +374,10 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
       text-overflow: ellipsis;
       vertical-align: top;
     }
+  }
+
+  .pub__word {
+    white-space: nowrap;
   }
 
   /* Below 1000px, 20% of the column is too small a square for the text beside

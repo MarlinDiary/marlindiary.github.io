@@ -161,6 +161,26 @@ p {
   margin: 0 0 1.25rem;
 }
 
+/* Line breaking. Running text avoids ending on a single word, and a heading
+   that wraps splits into lines of similar length instead of leaving one word
+   behind. Both are hints, so a browser that lacks them wraps as before. Set
+   through the longhand because the `text-wrap` shorthand would also switch
+   anything set to `white-space: nowrap` back to wrapping. */
+p,
+li,
+blockquote,
+figcaption,
+dd {
+  text-wrap-style: pretty;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  text-wrap-style: balance;
+}
+
 /* ── Touch feedback ────────────────────────────────────────────────
    iOS paints a grey rectangle over whatever was tapped. It ignores
    border-radius, so it squares off the rounded thumbnails and the inline code

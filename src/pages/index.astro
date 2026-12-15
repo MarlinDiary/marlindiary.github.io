@@ -84,6 +84,11 @@ const [portraitLarge, ...thumbLarge] = await Promise.all([
 
 const greeting = site.greeting || `Hello, I'm ${site.name}`;
 
+// An em dash stays at the end of a line with the word before it and never
+// opens the next one: "work—" may break before "though", but "work" may not
+// break before "—though", which browsers otherwise allow.
+const keepDashes = (html: string) => html.replace(/(\w+)—/g, '<span class="nobreak">$1—</span>');
+
 // The identity anchor for the whole site: `sameAs` is what lets a search engine
 // or an AI system tie this page to the Scholar, GitHub and X profiles and treat
 // them as one person rather than three unrelated accounts.
@@ -204,7 +209,7 @@ const jsonLd = {
 
       <div class="intro__text">
         <h1><span class="screen-only">{greeting}</span><span class="print-only">{site.name}</span></h1>
-        {site.bio.map((para) => <p set:html={externalLinksInHtml(para)} />)}
+        {site.bio.map((para) => <p set:html={keepDashes(externalLinksInHtml(para))} />)}
       </div>
     </div>
   </section>
@@ -423,6 +428,10 @@ const jsonLd = {
 
   .intro__text h1 {
     margin-bottom: 1rem;
+  }
+
+  .intro__text :global(.nobreak) {
+    white-space: nowrap;
   }
 
   /* One year's papers. The same 72px between two years as between two
