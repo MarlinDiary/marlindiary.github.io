@@ -6,6 +6,7 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import rehypeExternalLinks from 'rehype-external-links';
 import pruneOriginals from './src/prune-originals';
+import permanentRedirects from './src/permanent-redirects';
 
 const codeThemeLight = JSON.parse(
   readFileSync(new URL('./src/code-theme-light.json', import.meta.url), 'utf8')
@@ -16,7 +17,7 @@ const codeThemeDark = JSON.parse(
 
 export default defineConfig({
   site: 'https://chenyeni.com',
-  integrations: [sitemap(), pruneOriginals()],
+  integrations: [sitemap(), pruneOriginals(), permanentRedirects()],
   markdown: {
     // Astro 7 defaults to Sätteri, which has no math support, so the pipeline
     // is switched back to remark/rehype. Math is rendered to HTML at build

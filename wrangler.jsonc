@@ -9,7 +9,10 @@
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",
-    // The build writes cv/index.html, so /cv is redirected to /cv/.
+    // The build writes cv/index.html, so /cv is redirected to /cv/. That
+    // redirect is a 307; the _redirects file the build writes
+    // (src/permanent-redirects.ts) runs first and makes it a 301 for every
+    // page, leaving this to catch only what it misses.
     "html_handling": "auto-trailing-slash",
     // dist/404.html, with a 404 status, for any address that matches no file.
     "not_found_handling": "404-page"
