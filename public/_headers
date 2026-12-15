@@ -16,9 +16,7 @@
 #                              off; nothing here uses them.
 #   Content-Security-Policy    what the pages may load and run. src/csp.ts
 #                              writes it in place of the placeholder at build
-#                              time, with a hash for each inline script. For
-#                              now it is report-only: a browser logs what the
-#                              policy would block, and blocks nothing.
+#                              time, with a hash for each inline script.
 #
 # Left out on purpose: X-Frame-Options, and frame-ancestors in the policy,
 # because other sites may embed these pages.
@@ -27,7 +25,7 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Content-Security-Policy-Report-Only: %CSP%
+  Content-Security-Policy: %CSP%
 
 # Everything under /_astro/ carries a hash of its contents in its name, so a
 # changed file arrives at a new address: these can be kept for a year without

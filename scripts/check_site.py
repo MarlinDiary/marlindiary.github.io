@@ -1,4 +1,6 @@
 """Offline checks for Astro's generated site. Python 3 standard library only."""
+import base64
+import hashlib
 import json
 import re
 import sys
@@ -12,7 +14,7 @@ from xml.etree import ElementTree as ET
 class Page(HTMLParser):
     def __init__(self, html):
         super().__init__(convert_charrefs=True)
-        self.tags, self.structured, self.visible = [], [], []
+        self.tags, self.scripts, self.visible = [], [], []
         self.body = False
         self.hidden = None
         self.script = None
@@ -25,7 +27,8 @@ class Page(HTMLParser):
             self.body = True
         if tag in ('script', 'style'):
             self.hidden = tag
-        if tag == 'script' and attrs.get('type') == 'application/ld+json':
+        if tag == 'script' and 'src' not in attrs:
+            self.script_type = (attrs.get('type') or '').strip().lower()
             self.script = ''
 
     def handle_data(self, text):
@@ -36,7 +39,7 @@ class Page(HTMLParser):
 
     def handle_endtag(self, tag):
         if tag == 'script' and self.script is not None:
-            self.structured.append(self.script)
+            self.scripts.append((self.script_type, self.script))
             self.script = None
         if tag == self.hidden:
             self.hidden = None
@@ -45,6 +48,10 @@ class Page(HTMLParser):
 
     def find(self, tag, **attrs):
         return [a for t, a in self.tags if t == tag and all(a.get(k) == v for k, v in attrs.items())]
+
+    @property
+    def structured(self):
+        return [text for kind, text in self.scripts if kind == 'application/ld+json']
 
     @property
     def noindex(self):
@@ -72,6 +79,15 @@ def check_site(root, source=None):
 
     origin = 'https://' + (root / 'CNAME').read_text().strip()
     llms = (root / 'llms.txt').read_text()
+    # src/csp.ts writes the policy, with a hash for each inline script, once
+    # the pages are built. Anything that changes a page after that leaves the
+    # browser blocking the script, so check the hashes against the pages as
+    # they will ship.
+    policies = re.findall(r'^\s*Content-Security-Policy(?:-Report-Only)?:(.*)$',
+                          (root / '_headers').read_text(), re.M)
+    require(len(policies) == 1, '_headers: expected one Content-Security-Policy')
+    script_src = next((d.split() for d in (policies or [''])[0].split(';')
+                       if d.split()[:1] == ['script-src']), [])
     pages = {}
     for file in root.rglob('*.html'):
         html = file.read_text()
@@ -129,6 +145,12 @@ def check_site(root, source=None):
             if attrs.get('srcset') and not attrs['srcset'].startswith('data:'):
                 for candidate in attrs['srcset'].split(','):
                     check_link(candidate.strip().split()[0], url)
+        for kind, text in page.scripts:
+            # The script types src/csp.ts hashes: those a browser runs.
+            if kind in ('', 'module', 'text/javascript', 'application/javascript'):
+                digest = base64.b64encode(hashlib.sha256(text.encode()).digest()).decode()
+                require(f"'sha256-{digest}'" in script_src,
+                        f'{url}: inline script missing from the Content-Security-Policy')
         for raw in page.structured:
             try:
                 data = json.loads(raw)
@@ -192,5 +214,6 @@ if __name__ == '__main__':
     for error in errors:
         print('FAIL:', error)
     if not errors:
-        print(f'PASS: {count} HTML pages; metadata, canonical, local links, JSON-LD, sitemap/RSS and llms.txt')
+        print(f'PASS: {count} HTML pages; metadata, canonical, local links, JSON-LD, '
+              'inline scripts in the CSP, sitemap/RSS and llms.txt')
     sys.exit(bool(errors))
