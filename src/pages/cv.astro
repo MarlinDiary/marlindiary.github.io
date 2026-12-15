@@ -276,6 +276,21 @@ const contact = site.links.filter((link) => !isCurrentPage(link.href, Astro.url.
     }
   }
 
+  /* Touch targets, grown on touch screens as the meta links' are. A title link
+     is about 20px tall and rows sit 18px apart, so 0.6rem above and below
+     brings it to about 42px and still keeps neighbouring rows' areas apart. */
+  @media (any-pointer: coarse) {
+    .row__title a {
+      position: relative;
+    }
+
+    .row__title a::after {
+      content: '';
+      position: absolute;
+      inset: -0.6rem -0.35rem;
+    }
+  }
+
   /* Leading drops to 1.43 here. This is the single biggest reason a CV reads
      as a document rather than a web page. */
   .row__byline,

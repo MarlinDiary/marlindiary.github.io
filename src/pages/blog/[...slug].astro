@@ -456,6 +456,21 @@ const fmt = new Intl.DateTimeFormat('en-US', {
   .post-foot a {
     text-decoration: none;
   }
+
+  /* About 22px tall, so on touch screens the hit area is grown to about 44px
+     with a pseudo-element, as the nav's is. Nothing else is near it. */
+  @media (any-pointer: coarse) {
+    .post-foot a {
+      position: relative;
+    }
+
+    .post-foot a::after {
+      content: '';
+      position: absolute;
+      inset: -0.6rem -0.35rem;
+    }
+  }
+
   @media print {
     .post {
       max-width: none;
