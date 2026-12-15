@@ -295,17 +295,17 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
 
 <style>
   /*
-   * Every entry is exactly as tall as its square thumbnail, with the text set
-   * against the thumbnail's top edge. The thumbnail is sized to hold the text
-   * beside it (the title kept to one line below, and a larger square between
-   * 768 and 999px), so the entries come out the same height and no thumbnail
-   * ends short of its text, as a centred one did, floating beside a taller
-   * column. Not the default `stretch`: that would pull the thumbnail out of
-   * square whenever the text ran taller.
+   * Every entry is exactly as tall as its square thumbnail, with the text
+   * centred against it. The thumbnail is sized to hold the text beside it (the
+   * title kept to one line below, and a larger square between 768 and 999px),
+   * so the entries come out the same height and the thumbnail never ends short
+   * of its text, as it once did, floating beside a taller column. Not the
+   * default `stretch`: that would pull the thumbnail out of square whenever
+   * the text ran taller.
    */
   .pub {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 1.5rem; /* 27px */
     padding: 1.5rem 0;
   }
