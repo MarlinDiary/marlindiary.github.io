@@ -282,10 +282,34 @@ const fmt = new Intl.DateTimeFormat('en-US', {
     border-radius: 0.5rem;
   }
 
+  /*
+   * A section break, set the way books and magazines set one: three spaced
+   * asterisks on the centre line instead of a rule. A rule across the measure
+   * reads as the edge of a new section of a web page; in an essay the break is
+   * a pause between movements of one piece, and the asterisks read as a pause.
+   *
+   * Default <hr> styles differ between browsers, and some hide the element's
+   * overflow, so height and overflow are reset for the asterisks to take up a
+   * line of their own.
+   *
+   * `content` is written twice. The second gives the asterisks empty
+   * alternative text, so a screen reader announces the separator the element
+   * already is rather than reading out three asterisks; a browser that does
+   * not know that syntax drops it and keeps the first.
+   */
   .prose :global(hr) {
-    margin: 3.1111em 0;
+    height: auto;
+    margin: 2.2222em 0;
+    overflow: visible;
     border: 0;
-    border-top: 1px solid var(--hair);
+    color: var(--muted);
+    line-height: 1;
+    text-align: center;
+  }
+
+  .prose :global(hr)::before {
+    content: '*\2003*\2003*';
+    content: '*\2003*\2003*' / '';
   }
 
   /*
