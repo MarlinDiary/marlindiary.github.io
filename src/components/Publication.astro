@@ -40,7 +40,8 @@ const titleHref = primaryLink(entry.data);
  *
  *   .wrap  content is 954px, with 27px of padding either side
  *   < 768  the thumbnail is the full content column   -> 100vw - 54px
- *   >= 768 it is `flex: 0 0 20%` of that column       -> (100vw - 54px) * 0.2,
+ *   768–999 it is a fixed 13rem square (see the CSS)  -> 234px
+ *   >= 1000 it is `flex: 0 0 20%` of that column      -> (100vw - 54px) * 0.2,
  *          settling at 191px once the column stops growing at 1008px
  *
  * Written in px rather than rem: `sizes` is evaluated before styles are
@@ -48,7 +49,7 @@ const titleHref = primaryLink(entry.data);
  * root size and not the 18px this site sets.
  */
 const THUMB_SIZES =
-  '(max-width: 767px) calc(100vw - 54px), (max-width: 1008px) calc((100vw - 54px) * 0.2), 191px';
+  '(max-width: 767px) calc(100vw - 54px), (max-width: 999px) 234px, (max-width: 1008px) calc((100vw - 54px) * 0.2), 191px';
 
 /*
  * A fixed 382px was enough for the 191px desktop slot at 2x and nothing else.
@@ -146,7 +147,8 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
   </div>
 
   <div class="pub__body">
-    <h3>
+    {/* The tooltip carries the whole title where the line ends in an ellipsis. */}
+    <h3 title={title}>
       {titleHref ? <a class="pub__title" href={titleHref} {...linkAttrs(titleHref)}>{title}</a> : title}
     </h3>
 
@@ -292,16 +294,18 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
 </script>
 
 <style>
-  /* align-items must be set: the default stretch would override the
-     thumbnail's aspect-ratio and pull it out of square whenever the text
-     column is taller. Top-aligned rather than centred, so every entry in the
-     list shares one top edge regardless of how long its text runs. */
-  /* Thumbnail centred against the text block, not hung from its top edge.
-     Anything but the default `stretch` will do — stretch overrides the
-     thumbnail's aspect-ratio and it stops being square. */
+  /*
+   * Every entry is exactly as tall as its square thumbnail, with the text set
+   * against the thumbnail's top edge. The thumbnail is sized to hold the text
+   * beside it (the title kept to one line below, and a larger square between
+   * 768 and 999px), so the entries come out the same height and no thumbnail
+   * ends short of its text, as a centred one did, floating beside a taller
+   * column. Not the default `stretch`: that would pull the thumbnail out of
+   * square whenever the text ran taller.
+   */
   .pub {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 1.5rem; /* 27px */
     padding: 1.5rem 0;
   }
@@ -335,6 +339,46 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
     overflow: hidden;
     border-radius: 0.5rem; /* 9px */
     background: var(--fill);
+  }
+
+  @media screen and (min-width: 768px) {
+    /* Beside the thumbnail a title keeps to one line and ends in an ellipsis
+       when it runs out of room; the h3's tooltip has it whole, and on a phone,
+       stacked, it wraps in full. Two lines made an entry taller than its
+       thumbnail, and often left one word alone on the second. */
+    .pub h3 {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      /* Room for the keyboard focus ring, 2px drawn 3px out, which the
+         clipping would otherwise cut off; the margin takes it back out of
+         the layout. */
+      padding: 5px;
+      margin: -5px;
+    }
+
+    /* The link cuts itself off rather than being cut by the heading, so its
+       focus ring goes round the part that shows: left at full length, the
+       ring's right side fell beyond the heading's edge, clipped away. Top
+       aligned, or the clipped box would sit on the baseline and grow the
+       line. */
+    .pub__title {
+      display: inline-block;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      vertical-align: top;
+    }
+  }
+
+  /* Below 1000px, 20% of the column is too small a square for the text beside
+     it: with the title on one line, the authors and the blurb still wrap to
+     two lines each, and the tallest entry measured 231px at 768px against a
+     154px thumbnail. 13rem (234px) holds it, at every width up to 999px. */
+  @media screen and (min-width: 768px) and (max-width: 999px) {
+    .pub__thumb {
+      flex-basis: 13rem;
+    }
   }
 
   .pub__thumb :global(img),
