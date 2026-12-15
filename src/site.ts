@@ -75,7 +75,7 @@ export const site = {
  * Top navigation.
  *
  * Each address ends in a slash because that is where the page lives: the build
- * writes cv/index.html, and GitHub Pages answers /cv with a 301 to /cv/. Under
+ * writes cv/index.html, and the host answers /cv with a redirect to /cv/. Under
  * ClientRouter a click fetches the page before swapping it in, so the redirect
  * would be one more round trip, with nothing on screen, on every navigation.
  */

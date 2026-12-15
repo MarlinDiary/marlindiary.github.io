@@ -1,0 +1,9 @@
+# Response headers, read by Cloudflare when it serves the site; this file is
+# not itself served.
+#
+# Everything under /_astro/ carries a hash of its contents in its name, so a
+# changed file arrives at a new address: these can be kept for a year without
+# ever going stale. Everything else keeps Cloudflare's default, which has the
+# browser check back on each visit, so an edit is live as soon as it deploys.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

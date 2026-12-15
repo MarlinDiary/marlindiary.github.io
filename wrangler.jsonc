@@ -1,0 +1,24 @@
+// Hosting on Cloudflare. The built site is served as static assets, with no
+// Worker code in front of it; .github/workflows/deploy.yml deploys it on every
+// push to main.
+{
+  "name": "chenyeni",
+  // Names the account rather than granting access to it, so it is not a
+  // secret. The API token that does grant access is a repository secret.
+  "account_id": "ea4c1993858dbf893bd3db78d07def85",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // The build writes cv/index.html, so /cv is redirected to /cv/.
+    "html_handling": "auto-trailing-slash",
+    // dist/404.html, with a 404 status, for any address that matches no file.
+    "not_found_handling": "404-page"
+  },
+  // www.chenyeni.com is not routed here: a redirect rule on the zone sends it
+  // to chenyeni.com before it reaches the Worker.
+  "routes": [{ "pattern": "chenyeni.com", "custom_domain": true }],
+  // Served at chenyeni.com alone. A second public copy on workers.dev would
+  // only compete with it in search results.
+  "workers_dev": false,
+  "preview_urls": false
+}

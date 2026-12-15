@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: Deploy to Cloudflare
 
 on:
   push:
@@ -7,35 +7,45 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # One deploy at a time; never cancel one already in flight.
 concurrency:
-  group: pages
+  group: deploy
   cancel-in-progress: false
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://chenyeni.com
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-      - name: Build with Astro
-        uses: withastro/action@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
         with:
           # Pinned to 24, the version the site is developed and tested
-          # against, rather than left to the action's default so the two
-          # cannot drift apart. Node 22 leaves maintenance in April 2027.
+          # against, rather than left to a default so the two cannot drift
+          # apart. Node 22 leaves maintenance in April 2027.
           node-version: '24'
+          cache: npm
 
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
+      - name: Install
+        run: npm ci
+
+      # astro build, then the checks in scripts/. A failing check stops the
+      # job here, before anything is deployed.
+      - name: Build and check
+        run: npm run build
+
+      # Uploads dist/ as the Worker's static assets, per wrangler.jsonc. The
+      # token lives in the repository's secrets; the account it deploys to is
+      # named in wrangler.jsonc.
+      - name: Deploy
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          wranglerVersion: '4.173.1'
+          command: deploy
