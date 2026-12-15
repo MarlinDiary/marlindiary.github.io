@@ -46,13 +46,13 @@ const avatarDark = pickAvatar('avatar-dark');
 const avatarHoverDark = pickAvatar('avatar-hover-dark');
 
 /*
- * The box is 14rem (252px) wide at its largest, so 252 is the 1x width and the
- * 2x/3x steps cover retina laptops and phones. Quality is raised above the
+ * The box is 13.5rem (243px) wide at its largest, so 243 is the 1x width and
+ * the 2x/3x steps cover retina laptops and phones. Quality is raised above the
  * default: this is a photograph of a face at a size where the eyes are only a
  * few dozen pixels across, and default WebP leaves visible mottling in the skin.
  */
 const renderAvatar = (image: ImageMetadata) =>
-  getImage({ src: image, width: 252, densities: [2, 3], format: 'webp', quality: 90 });
+  getImage({ src: image, width: 243, densities: [2, 3], format: 'webp', quality: 90 });
 
 const [restLight, restDark, hoverLight, hoverDark] = await Promise.all([
   avatar && renderAvatar(avatar),
@@ -68,7 +68,7 @@ const [restLight, restDark, hoverLight, hoverDark] = await Promise.all([
  * Google picks the thumbnail beside a search result from `image` in the
  * structured data, not from og:image — that one only ever reaches social
  * cards. It wants something large, so these are generated at the source's full
- * size rather than reusing the 252px avatar the page renders.
+ * size rather than reusing the 243px avatar the page renders.
  *
  * The resting frame, eyes shut — the same one the page opens with. It is the
  * portrait this site is recognised by, so it is the one to hand a search engine.
@@ -151,16 +151,16 @@ const jsonLd = {
                 <source
                   media="screen and (prefers-color-scheme: dark)"
                   srcset={`${restDark.src} 1x, ${restDark.srcSet.attribute}`}
-                  width={252}
-                  height={252}
+                  width={243}
+                  height={243}
                 />
               )}
               <img
                 src={restLight.src}
                 srcset={restLight.srcSet.attribute}
                 alt={site.name}
-                width={252}
-                height={252}
+                width={243}
+                height={243}
                 draggable={false}
                 fetchpriority="high"
                 data-dark-native
@@ -177,8 +177,8 @@ const jsonLd = {
                 <source
                   media="screen and (prefers-color-scheme: dark)"
                   srcset={`${hoverDark.src} 1x, ${hoverDark.srcSet.attribute}`}
-                  width={252}
-                  height={252}
+                  width={243}
+                  height={243}
                 />
               )}
               <img
@@ -186,8 +186,8 @@ const jsonLd = {
                 srcset={hoverLight.srcSet.attribute}
                 alt=""
                 aria-hidden="true"
-                width={252}
-                height={252}
+                width={243}
+                height={243}
                 draggable={false}
                 fetchpriority="high"
                 data-dark-native
@@ -199,7 +199,7 @@ const jsonLd = {
             printing from dark mode. Light-mode visits reuse the same asset. */}
         {restLight && <img class="intro__avatar-print" src={restLight.src}
           srcset={restLight.srcSet.attribute} alt={site.name}
-          width={252} height={252} data-dark-native />}
+          width={243} height={243} data-dark-native />}
       </div>
 
       <div class="intro__text">
@@ -338,8 +338,9 @@ const jsonLd = {
 </script>
 
 <style>
-  /* Mobile stacks and centres everything; from md up it becomes a row and
-     falls back to left alignment. */
+  /* Below 900px (phones, and tablets held upright) everything stacks and
+     centres; from 900px it becomes a row and falls back to left alignment.
+     Why 900 rather than the usual 768 is set out at that media query. */
   .intro {
     display: flex;
     flex-direction: column;
@@ -348,7 +349,7 @@ const jsonLd = {
     gap: 2rem; /* 36px */
   }
 
-  /* Square, sharp-cornered, 12rem on mobile and 14rem from md up. */
+  /* Square and sharp-cornered: 12rem while stacked, 13.5rem beside the text. */
   .intro__avatar {
     position: relative;
     flex: 0 0 12rem;
@@ -442,19 +443,31 @@ const jsonLd = {
   }
 
   /* Capped at a comfortable measure rather than filling the full 954px column.
-     Centred along with the rest of the block on mobile; the media query below
-     returns it to the left from md up. */
+     Centred along with the rest of the block while it stacks; the media query
+     below returns it to the left once the block is a row. */
   .intro__text p {
     max-width: var(--line-length);
     margin-inline: auto;
   }
 
-  @media (min-width: 768px) {
-    /* Portrait centred on the text block's midline. Worth knowing the
-       trade-off: the name no longer sits level with the top of the photo, and
-       if the bio grows much longer the photo ends up floating in the middle of
-       a tall column. At two paragraphs the two blocks are close enough in
-       height that centring reads as deliberate. */
+  /*
+   * Side by side only where the portrait and the text can be exactly the same
+   * height. 13.5rem (243px) is the height of the text as it reads, from the top
+   * of the heading's capitals to the baseline of the last line: the text box is
+   * 261px, with 9.7px of it above the capitals and 9.3px below that baseline.
+   * Centred on the box, the square's edges meet both lines to within a pixel.
+   *
+   * That holds only while each paragraph sets in three lines, which takes a text
+   * column about 545px wide, or a window of about 880px. Any narrower and the
+   * paragraphs wrap to a fourth line, the text outgrows the photo, and the photo
+   * is not to be cropped to keep up, so the block stacks as on phones instead;
+   * tablets held upright (820-834px) get that layout. 900px leaves room for
+   * browsers that break lines a little differently.
+   *
+   * A longer or shorter bio (site.bio) moves every one of these numbers, so
+   * measure them again whenever it changes.
+   */
+  @media (min-width: 900px) {
     .intro {
       flex-direction: row;
       align-items: center;
@@ -462,8 +475,8 @@ const jsonLd = {
     }
 
     .intro__avatar {
-      flex-basis: 14rem;
-      width: 14rem;
+      flex-basis: 13.5rem;
+      width: 13.5rem;
     }
 
     .intro__text p {
