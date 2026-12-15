@@ -574,6 +574,14 @@ img {
     font-size: 1.875rem;
     line-height: 2.125rem;
   }
+
+  /* On a phone the side margins come in from 27px to 20px. At 27px a side, a
+     390px screen gave a seventh of its width to margins; the column gains
+     14px, about two characters a line, and 20px still keeps the text well
+     clear of the screen's edge. */
+  .wrap {
+    padding: 0 1.125rem;
+  }
 }
 
 /* Print-only metadata never changes the screen layout. */

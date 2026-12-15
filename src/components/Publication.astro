@@ -43,8 +43,8 @@ const titleParts = title.split(/(\S*\w-\w\S*)/);
  * How wide the thumbnail actually renders, so the browser can pick a candidate
  * instead of always taking the largest. The arithmetic follows the layout:
  *
- *   .wrap  content is 954px, with 27px of padding either side
- *   < 768  the thumbnail is the full content column   -> 100vw - 54px
+ *   .wrap  content is 954px, with 27px of padding either side (20px on a phone)
+ *   < 768  the thumbnail is the full content column   -> 100vw - 40px
  *   768–999 it is a fixed 13rem square (see the CSS)  -> 234px
  *   >= 1000 it is `flex: 0 0 20%` of that column      -> (100vw - 54px) * 0.2,
  *          settling at 191px once the column stops growing at 1008px
@@ -54,7 +54,7 @@ const titleParts = title.split(/(\S*\w-\w\S*)/);
  * root size and not the 18px this site sets.
  */
 const THUMB_SIZES =
-  '(max-width: 767px) calc(100vw - 54px), (max-width: 999px) 234px, (max-width: 1008px) calc((100vw - 54px) * 0.2), 191px';
+  '(max-width: 767px) calc(100vw - 40px), (max-width: 999px) 234px, (max-width: 1008px) calc((100vw - 54px) * 0.2), 191px';
 
 /*
  * A fixed 382px was enough for the 191px desktop slot at 2x and nothing else.

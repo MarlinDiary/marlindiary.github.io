@@ -136,9 +136,10 @@ const fmt = new Intl.DateTimeFormat('en-US', {
   }
 
   /*
-   * Long-form body copy runs one step larger than the rest of the site
-   * (1.125rem / 20.25px at line-height 1.778) and every margin below is
-   * expressed in em against that size, so the whole block scales as one.
+   * Long-form body copy runs one step larger than the rest of the site on a
+   * wider screen (1.125rem / 20.25px at line-height 1.778) and every margin
+   * below is expressed in em against that size, so the whole block scales as
+   * one.
    */
   .prose {
     font-size: 1.125rem;
@@ -146,14 +147,18 @@ const fmt = new Intl.DateTimeFormat('en-US', {
   }
 
   /*
-   * On a phone the measure falls to about 40 characters, and a short line
-   * needs less leading than a long one: the eye has less distance to travel
-   * back to the start of the next line, so the extra space only stretches the
-   * page. 1.5556 is 31.5px at this size. The breakpoint is the one the rest of
-   * the site uses for phones; paragraph spacing, in em, stays as it is.
+   * On a phone the copy comes down to the site's own 18px. At 20.25px a line
+   * held about 42 characters on a 390px iPhone and 34 on the narrowest
+   * phones, large print rather than a page; at 18px, with the 20px margins
+   * phones get (global.css), it holds about 50 and 40, and the post is a
+   * fifth shorter. Leading tightens as well, since the eye has less far to
+   * travel back on a phone's line than on a desktop's: 1.5556 is 28px at this
+   * size. The breakpoint is the one the rest of the site uses for phones;
+   * paragraph spacing, in em, follows the type size down.
    */
   @media screen and (max-width: 767px) {
     .prose {
+      font-size: 1rem;
       line-height: 1.5556;
     }
   }
