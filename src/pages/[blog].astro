@@ -63,8 +63,14 @@ const fmt = new Intl.DateTimeFormat('en-US', {
 </Base>
 
 <style>
+  /* In the post's own column (--column, global.css), centred as the post is,
+     so that a title stays exactly where it is when it is clicked and only
+     grows. Across the full 954px the list sat at the left, under a nav and
+     above a footer that are both centred, and a click moved its title 180px
+     to the right. */
   .post-list {
-    margin: 0;
+    max-width: var(--column);
+    margin: 0 auto;
     padding: 0;
     list-style: none;
   }
@@ -135,6 +141,10 @@ const fmt = new Intl.DateTimeFormat('en-US', {
     max-width: var(--line-length);
   }
   @media print {
+    .post-list {
+      max-width: none;
+    }
+
     .blog-title {
       position: static;
       width: auto;

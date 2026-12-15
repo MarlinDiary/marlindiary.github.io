@@ -31,6 +31,12 @@
 
   --measure: 53rem; /* 954px */
 
+  /* The reading column, centred inside --measure: a post, and the blog's list
+     of posts, so that a title stays where it is when it is clicked. 594px; on
+     a phone it narrows with the post's type (below). Why this width, in
+     src/pages/blog/[...slug].astro. */
+  --column: 33rem;
+
   /* Tells the browser to render form controls, scrollbars and the like in the
      matching scheme. Without it they stay light on a dark page. */
   color-scheme: light dark;
@@ -589,6 +595,13 @@ img {
      clear of the screen's edge. */
   .wrap {
     padding: 0 1.125rem;
+  }
+
+  /* The post's type comes down from 20.25px to 18px here, and the reading
+     column with it: 528px is the same 29⅓em that 594px is at 20.25px, so a
+     line keeps its 70 or so characters. */
+  :root {
+    --column: 29.3333rem;
   }
 }
 

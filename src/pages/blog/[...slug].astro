@@ -87,17 +87,19 @@ const fmt = new Intl.DateTimeFormat('en-US', {
    * a full-width title above left-aligned text and a ragged gap down the
    * right-hand side.
    *
-   * 33rem = 594px, which is about 72 characters at the 20.25px prose size.
-   * That keeps long-form reading inside the 45–75 character range, and under
-   * the 80-character ceiling WCAG 1.4.8 sets. Deliberately scoped to the post
-   * body: this is the only surface on the site where someone reads paragraph
-   * after paragraph, so it is the only one where the measure has to hold.
+   * --column (global.css) is 33rem = 594px, which is about 72 characters at
+   * the 20.25px prose size. That keeps long-form reading inside the 45–75
+   * character range, and under the 80-character ceiling WCAG 1.4.8 sets. The
+   * width is the post body's: this is the only surface on the site where
+   * someone reads paragraph after paragraph, so it is the only one where the
+   * measure has to hold. The blog's list of posts shares the column only so
+   * that a title stays where it is when it is clicked.
    *
    * Not expressed in `ch`: 1ch is the width of "0", which in Crimson Pro runs
    * 1.4× the average character, so a ch-based cap reads far wider than it looks.
    */
   .post {
-    max-width: 33rem;
+    max-width: var(--column);
     margin-inline: auto;
   }
 
@@ -156,19 +158,16 @@ const fmt = new Intl.DateTimeFormat('en-US', {
    * size. The breakpoint is the one the rest of the site uses for phones;
    * paragraph spacing, in em, follows the type size down.
    *
-   * The column comes down with the type, to 29.3333rem (528px): the same
-   * 29⅓em the 594px column holds at 20.25px, so a line keeps the desktop's
-   * 70 or so characters. Without it, a screen under the breakpoint but wider
-   * than a phone (an iPhone Duo opened upright, an iPad mini upright) set the
-   * smaller type in the full 594px: 80 characters a line on average and up
-   * to 87, past the ceiling the column is there to hold. A phone is narrower
-   * than either width, so on a phone nothing changes.
+   * The column comes down with the type, to 29.3333rem (528px, set on
+   * --column in global.css): the same 29⅓em the 594px column holds at
+   * 20.25px, so a line keeps the desktop's 70 or so characters. Without it, a
+   * screen under the breakpoint but wider than a phone (an iPhone Duo opened
+   * upright, an iPad mini upright) set the smaller type in the full 594px: 80
+   * characters a line on average and up to 87, past the ceiling the column is
+   * there to hold. A phone is narrower than either width, so on a phone
+   * nothing changes.
    */
   @media screen and (max-width: 767px) {
-    .post {
-      max-width: 29.3333rem;
-    }
-
     .prose {
       font-size: 1rem;
       line-height: 1.5556;
