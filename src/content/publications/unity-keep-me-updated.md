@@ -1,13 +1,12 @@
 ---
 title: 'Keep Me Updated: A Study of Third-Party Dependencies in Unity Games'
 authors: [me, jensDietrich, elliottWen]
-venue: Preprint
+venue: arXiv preprint
 year: 2026
 blurb: Unity games ship outdated third-party code, and with it flaws that were already fixed.
 # Title shortened from the paper's ("An Empirical Study") so it fits one line.
-# Under double-blind review, so the venue is left off until a decision.
-paper: https://chenyeni.com/papers/keep-me-updated-unity-games.pdf
-pdf: https://chenyeni.com/papers/keep-me-updated-unity-games.pdf
+# Under double-blind review, so the conference is left off until a decision.
+# Title and PDF link to arXiv, like Playsemble; the PDF also stays in public/papers/.
 arxiv: '2612.21120'
 # The artifact's Zenodo record is still a draft; this is its view-only review link.
 # Swap it for the record's DOI once it is published.

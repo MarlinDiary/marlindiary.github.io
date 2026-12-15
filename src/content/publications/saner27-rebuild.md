@@ -5,10 +5,8 @@ venue: SANER
 year: 2027
 order: 1
 blurb: Verifying crates.io packages by rebuilding them, which hinges on how each was packaged.
-# Accepted author version, hosted here under IEEE's personal-website policy.
-# Swap `paper` for the IEEE DOI once it exists.
-paper: https://chenyeni.com/papers/saner27-independent-rebuilding-rust-crates.pdf
-pdf: https://chenyeni.com/papers/saner27-independent-rebuilding-rust-crates.pdf
+# Title and PDF link to arXiv, like Playsemble. The accepted author version
+# also stays in public/papers/. Add `paper:` with the IEEE DOI once it exists.
 arxiv: '2612.21103'
 dataset: https://github.com/MarlinDiary/rust-release-rebuild-data
 image: ./saner27-rebuild.png
