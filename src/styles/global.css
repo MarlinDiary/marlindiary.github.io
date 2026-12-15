@@ -6,8 +6,16 @@
    ───────────────────────────────────────────────────────────── */
 
 :root {
-  --display: 'Cormorant Garamond', 'Cormorant Fallback', Georgia, serif;
-  --serif: 'Crimson Pro', 'Crimson Pro Fallback', Georgia, Cambria, serif;
+  /* Each real face, then its stand-ins (src/styles/fonts.css): Apple's, then
+     Windows', each skipped where the system lacks it. Never Georgia. */
+  --display: 'Cormorant Garamond', 'Cormorant Fallback Hoefler', 'Cormorant Fallback Palatino', serif;
+  --serif: 'Crimson Pro', 'Crimson Pro Fallback Iowan', 'Crimson Pro Fallback Palatino', serif;
+
+  /* A comfortable line: 65 characters of Crimson Pro, whose 0 is 579/1024em
+     wide. Not written as 65ch: ch is measured on whichever font is showing, so
+     a stand-in with a narrower 0 narrowed every such column while the real
+     font loaded, and the text re-wrapped when it arrived. */
+  --line-length: calc(65em * 579 / 1024);
   --sans: 'Source Sans 3', system-ui, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 

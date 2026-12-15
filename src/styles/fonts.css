@@ -11,9 +11,10 @@
  * can lock a cold page into fallback for the entire visit, even after a
  * preloaded font finishes downloading.
  *
- * The Fallback families below use Georgia with adjusted metrics to reduce
- * layout movement. They approximate the intended fonts rather than matching
- * every glyph width or line break exactly.
+ * The Fallback families below are local fonts with adjusted metrics to reduce
+ * layout movement: Hoefler Text and Iowan Old Style on Apple devices, Palatino
+ * Linotype on Windows. They approximate the intended fonts rather than
+ * matching every glyph width or line break exactly.
  *
  * size-adjust is the ratio of rendered advance widths, measured by setting a
  * frequency-weighted sample in both faces and comparing. Deliberately NOT the
@@ -24,12 +25,24 @@
  * paragraph. ascent/descent are the target's own hhea values divided by that
  * size-adjust, since the overrides are read against the adjusted em.
  *
- * Crimson Pro sets about 11% narrower than Georgia and Cormorant Garamond 22%,
- * which is why an unadjusted fallback re-wraps whole paragraphs.
+ * Crimson Pro and Cormorant Garamond set 7 to 15% narrower than the system
+ * serifs that stand in for them (the size-adjust values below), which is why
+ * an unadjusted fallback re-wraps whole paragraphs.
  *
  * Only the latin and latin-ext subsets are shipped — latin-ext is not optional,
  * it carries the macron in "Tūwhana" on the CV. The unicode-range on each face
  * is kept, so a visitor still downloads only the subsets their text needs.
+ *
+ * The files sit in src/assets/fonts and go through the build, which names each
+ * after a hash of its contents and serves it from /_astro/, cached for a year
+ * (public/_headers). Served from public/ they carried Cloudflare's default,
+ * which has the browser ask about every file on every visit: until each answer
+ * came back the page drew in the stand-ins below, then jumped as each font
+ * took over. A changed font gets a new name, so no one keeps an old one.
+ *
+ * Crimson Pro and Source Sans 3 are variable fonts, one file to every weight.
+ * Their 400 and 600 (or 700) rules point at the same file, so it downloads
+ * once; each rule still declares its own weight, so text sets as before.
  */
 
 /* Cormorant Garamond 600 — latin-ext */
@@ -38,7 +51,7 @@
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url('/fonts/cormorant-garamond-600-latin-ext.woff2') format('woff2');
+  src: url('../assets/fonts/cormorant-garamond-600-latin-ext.woff2') format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
@@ -48,7 +61,7 @@
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url('/fonts/cormorant-garamond-600-latin.woff2') format('woff2');
+  src: url('../assets/fonts/cormorant-garamond-600-latin.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -58,7 +71,7 @@
   font-style: italic;
   font-weight: 400;
   font-display: swap;
-  src: url('/fonts/crimson-pro-400-italic-latin-ext.woff2') format('woff2');
+  src: url('../assets/fonts/crimson-pro-400-italic-latin-ext.woff2') format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
@@ -68,7 +81,7 @@
   font-style: italic;
   font-weight: 400;
   font-display: swap;
-  src: url('/fonts/crimson-pro-400-italic-latin.woff2') format('woff2');
+  src: url('../assets/fonts/crimson-pro-400-italic-latin.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -78,7 +91,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/fonts/crimson-pro-400-latin-ext.woff2') format('woff2');
+  src: url('../assets/fonts/crimson-pro-latin-ext.woff2') format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
@@ -88,7 +101,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/fonts/crimson-pro-400-latin.woff2') format('woff2');
+  src: url('../assets/fonts/crimson-pro-latin.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -98,7 +111,7 @@
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url('/fonts/crimson-pro-600-latin-ext.woff2') format('woff2');
+  src: url('../assets/fonts/crimson-pro-latin-ext.woff2') format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
@@ -108,7 +121,7 @@
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url('/fonts/crimson-pro-600-latin.woff2') format('woff2');
+  src: url('../assets/fonts/crimson-pro-latin.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -118,7 +131,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/fonts/source-sans-3-400-latin-ext.woff2') format('woff2');
+  src: url('../assets/fonts/source-sans-3-latin-ext.woff2') format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
@@ -128,7 +141,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/fonts/source-sans-3-400-latin.woff2') format('woff2');
+  src: url('../assets/fonts/source-sans-3-latin.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -138,7 +151,7 @@
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url('/fonts/source-sans-3-700-latin-ext.woff2') format('woff2');
+  src: url('../assets/fonts/source-sans-3-latin-ext.woff2') format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
@@ -148,51 +161,96 @@
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url('/fonts/source-sans-3-700-latin.woff2') format('woff2');
+  src: url('../assets/fonts/source-sans-3-latin.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 /*
- * Georgia, re-proportioned to stand in for the two serif faces. Never used
- * when the real font arrives. `local()` only: no download, and on a system
- * without Georgia the face simply fails and the stack moves on.
+ * Stand-ins, shown only until the real fonts arrive and never once they have.
+ * `local()` only: nothing is downloaded, and on a system without the font the
+ * face simply fails and the stack moves on to the next one.
  *
- * Declared per weight, each against the Georgia cut it will actually resolve
- * to. A single unweighted face resolves to Georgia Regular, so a bold heading
- * got Regular scaled by a ratio measured from Bold — 47px too narrow on the
- * homepage h1. The weights have to be matched separately because Georgia Bold
- * is not a uniform widening of Georgia Regular.
+ * Apple devices get Hoefler Text for Cormorant Garamond and Iowan Old Style for
+ * Crimson Pro; both ship with iOS and macOS. Hoefler Text is a Garamond, as
+ * Cormorant is, so a heading keeps its shape and weight while it waits. Windows
+ * gets Palatino Linotype, which every copy has. Georgia is ruled out: it is on
+ * nearly every system, but it is not how this site should look, even for a
+ * moment. Elsewhere, Android for one, the browser's own serif fills in.
+ *
+ * Each local() names the exact face by its PostScript name first. Safari reads
+ * a name like 'Hoefler Text' as the whole family and, asked for weight 600,
+ * took Hoefler Text Black: the heavy heading this was meant to get rid of.
+ *
+ * Each is re-proportioned against the face it stands in for, measured on the
+ * site's own text. Declared per weight, each against the cut it will actually
+ * resolve to: a single unweighted face resolves to the regular cut, so a bold
+ * heading got Regular scaled by a ratio measured from Bold, 47px too narrow on
+ * the homepage h1 when Georgia was the stand-in. A bold cut is not a uniform
+ * widening of its regular.
  */
 
-/* Crimson Pro 400 measured at 89.25% of Georgia Regular, on body copy */
+/* Cormorant Garamond 600 measured at 92.75% of Hoefler Text, on headings */
 @font-face {
-  font-family: 'Crimson Pro Fallback';
+  font-family: 'Cormorant Fallback Hoefler';
+  font-weight: 600 700;
+  src: local('HoeflerText-Regular'), local('Hoefler Text');
+  size-adjust: 92.75%;
+  ascent-override: 99.62%;
+  descent-override: 30.94%;
+  line-gap-override: 0.00%;
+}
+
+/* Crimson Pro 400 measured at 88.41% of Iowan Old Style, on body copy */
+@font-face {
+  font-family: 'Crimson Pro Fallback Iowan';
   font-weight: 400;
-  src: local('Georgia');
-  size-adjust: 89.25%;
-  ascent-override: 100.45%;
-  descent-override: 24.07%;
+  src: local('IowanOldStyle-Roman'), local('Iowan Old Style Roman');
+  size-adjust: 88.41%;
+  ascent-override: 101.40%;
+  descent-override: 24.30%;
   line-gap-override: 0.00%;
 }
 
-/* Crimson Pro 600 measured at 79.14% of Georgia Bold, on a publication title */
+/* Crimson Pro 600 measured at 85.38% of Iowan Old Style Bold, on titles */
 @font-face {
-  font-family: 'Crimson Pro Fallback';
+  font-family: 'Crimson Pro Fallback Iowan';
   font-weight: 600 700;
-  src: local('Georgia Bold');
-  size-adjust: 79.14%;
-  ascent-override: 113.28%;
-  descent-override: 27.15%;
+  src: local('IowanOldStyle-Bold'), local('Iowan Old Style Bold');
+  size-adjust: 85.38%;
+  ascent-override: 105.00%;
+  descent-override: 25.16%;
   line-gap-override: 0.00%;
 }
 
-/* Cormorant Garamond 600 measured at 77.54% of Georgia Bold, on headings */
+/* Cormorant Garamond 600 measured at 88.29% of Palatino Linotype, on headings */
 @font-face {
-  font-family: 'Cormorant Fallback';
+  font-family: 'Cormorant Fallback Palatino';
   font-weight: 600 700;
-  src: local('Georgia Bold');
-  size-adjust: 77.54%;
-  ascent-override: 119.16%;
-  descent-override: 37.01%;
+  src: local('PalatinoLinotype-Roman'), local('Palatino Linotype');
+  size-adjust: 88.29%;
+  ascent-override: 104.66%;
+  descent-override: 32.51%;
+  line-gap-override: 0.00%;
+}
+
+/* Crimson Pro 400 measured at 88.95% of Palatino Linotype, on body copy */
+@font-face {
+  font-family: 'Crimson Pro Fallback Palatino';
+  font-weight: 400;
+  src: local('PalatinoLinotype-Roman'), local('Palatino Linotype');
+  size-adjust: 88.95%;
+  ascent-override: 100.79%;
+  descent-override: 24.15%;
+  line-gap-override: 0.00%;
+}
+
+/* Crimson Pro 600 measured at 89.87% of Palatino Linotype Bold, on titles */
+@font-face {
+  font-family: 'Crimson Pro Fallback Palatino';
+  font-weight: 600 700;
+  src: local('PalatinoLinotype-Bold'), local('Palatino Linotype Bold');
+  size-adjust: 89.87%;
+  ascent-override: 99.75%;
+  descent-override: 23.91%;
   line-gap-override: 0.00%;
 }
