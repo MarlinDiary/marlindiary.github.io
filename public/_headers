@@ -14,18 +14,17 @@
 #                              chenyeni.com, but not from which page.
 #   Permissions-Policy         camera, microphone and location are switched
 #                              off; nothing here uses them.
-#   Content-Security-Policy    what the pages may load and run. src/csp.ts
-#                              writes it in place of the placeholder at build
-#                              time, with a hash for each inline script.
 #
-# Left out on purpose: X-Frame-Options, and frame-ancestors in the policy,
-# because other sites may embed these pages.
+# Left out on purpose: X-Frame-Options and frame-ancestors, because other
+# sites may embed these pages; and Content-Security-Policy. The site is static
+# and takes nothing from visitors, so a policy would have little to stop, while
+# it would block every image, video, font or player embedded from another site
+# until that site was added to it.
 /*
   Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Content-Security-Policy: %CSP%
 
 # Everything under /_astro/ carries a hash of its contents in its name, so a
 # changed file arrives at a new address: these can be kept for a year without

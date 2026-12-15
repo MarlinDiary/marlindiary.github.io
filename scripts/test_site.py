@@ -21,7 +21,6 @@ class SiteChecks(unittest.TestCase):
         self.write('llms.txt', '# Example\n')
         self.write('sitemap-0.xml', '<urlset><url><loc>https://example.com/</loc></url></urlset>')
         self.write('rss.xml', '<rss><channel/></rss>')
-        self.write('_headers', "/*\n  Content-Security-Policy: default-src 'self'; script-src 'self'\n")
 
     def write(self, path, text):
         (self.root / path).write_text(text)
@@ -83,13 +82,6 @@ class SiteChecks(unittest.TestCase):
     def test_malformed_sitemap(self):
         self.write('sitemap-0.xml', '<urlset>')
         self.assertTrue(any('invalid XML' in e for e in check_site(self.root)[0]))
-
-    def test_inline_script_missing_from_policy(self):
-        self.reject(self.html.replace('</body>', '<script type="module">run()</script></body>'), 'inline script')
-
-    def test_missing_policy(self):
-        self.write('_headers', '/*\n  X-Content-Type-Options: nosniff\n')
-        self.assertTrue(any('Content-Security-Policy' in e for e in check_site(self.root)[0]))
 
     def test_bad_rss_link(self):
         self.write('rss.xml', '<rss><channel><item><link>https://example.com/missing/</link></item></channel></rss>')
