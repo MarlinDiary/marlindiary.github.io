@@ -67,8 +67,10 @@ const THUMB_WIDTHS = [191, 382, 573, 800, 1200];
  * (thumbnail full width, 16:9) stretched into a blurry frame.
  *
  * It sits in a <picture> whose first source is a blank pixel for anything
- * that cannot hover. A touch screen never shows the frame, so a phone takes
- * the blank and never requests the real files.
+ * that cannot hover. A touch screen shows the frame only while a finger holds
+ * the thumbnail, so a phone starts with the blank and fetches the real file on
+ * the first press (see the script below), and a visitor who never presses
+ * never downloads it.
  */
 const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 
@@ -193,9 +195,10 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
 </article>
 
 <script>
-  // Hover-to-play thumbnails. Delegated on document: ClientRouter swaps only
-  // the body, so the listeners survive navigation. The flag stops
-  // astro:page-load from registering them twice.
+  // Hover-to-play thumbnails, and holding a thumbnail on a touch screen.
+  // Delegated on document: ClientRouter swaps only the body, so the listeners
+  // survive navigation. The flag stops astro:page-load from registering them
+  // twice.
   if (!(window as any).__hoverVideoBound) {
     (window as any).__hoverVideoBound = true;
 
@@ -208,9 +211,12 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
     };
 
     document.addEventListener('pointerover', (event) => {
-      if (reduced.matches) return;
       const host = hostOf(event);
       if (!host) return;
+      // A pointer that can hover is back, so hover may show the frame again
+      // (see .is-touched in the CSS).
+      if (event.pointerType !== 'touch') host.classList.remove('is-touched');
+      if (reduced.matches) return;
       const from = (event as PointerEvent).relatedTarget;
       if (from instanceof Node && host.contains(from)) return;
       host.querySelector('video')?.play().catch(() => {});
@@ -226,6 +232,61 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
         video.pause();
         video.currentTime = 0;
       }
+    });
+
+    /*
+     * A touch screen cannot hover, so there the second frame shows while a
+     * finger holds the thumbnail and goes when it lifts. The hold must last a
+     * moment first: a finger that lands on a thumbnail to scroll the page would
+     * otherwise flash the frame. Once the page scrolls, the browser cancels the
+     * pointer, which lets go of the frame too.
+     */
+    const HOLD_MS = 200;
+    let held: { host: Element; timer: number } | undefined;
+
+    const release = () => {
+      if (!held) return;
+      clearTimeout(held.timer);
+      held.host.classList.remove('is-held');
+      held = undefined;
+    };
+
+    document.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'touch' || !event.isPrimary) return;
+      const host = hostOf(event);
+      const frame = host?.querySelector('.pub__hover, .pub__video');
+      if (!host || !frame) return;
+      release();
+      host.classList.add('is-touched');
+      // On a phone the frame starts as a blank (see the <source> above).
+      // Dropping the blank has the browser fetch the real file now, at the
+      // size it would have picked anyway; it is usually in before the hold
+      // ends. Until it is, the frame stays hidden rather than fade in empty.
+      frame.querySelector('source[media]')?.remove();
+      const img = frame.querySelector('img');
+      const show = () => {
+        if (held?.host === host) host.classList.add('is-held');
+      };
+      held = {
+        host,
+        timer: window.setTimeout(() => {
+          if (img && !img.complete) img.addEventListener('load', show, { once: true });
+          else show();
+        }, HOLD_MS),
+      };
+    });
+
+    const letGo = (event: PointerEvent) => {
+      if (event.pointerType === 'touch' && event.isPrimary) release();
+    };
+    document.addEventListener('pointerup', letGo);
+    document.addEventListener('pointercancel', letGo);
+
+    // The hold is how the frame is seen, so it must not also open the
+    // browser's menu for the image. Android opens it with this event; iOS has
+    // it switched off for every image in global.css.
+    document.addEventListener('contextmenu', (event) => {
+      if (held && hostOf(event) === held.host) event.preventDefault();
     });
   }
 </script>
@@ -313,12 +374,25 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
    * reports touch as its primary input, so `(hover: hover)` never matches there
    * and the trackpad pointer got no hover frame. `any-hover` matches as soon as
    * any attached input can hover, and stays `none` on a phone.
+   *
+   * On such an iPad a finger still sets the stuck :hover, which would keep the
+   * frame up after the finger lifts. So a touch marks the thumbnail
+   * .is-touched, which holds the rule off until a pointer that can hover comes
+   * over it again; the script handles both ends.
    */
   @media (any-hover: hover) {
-    .pub__thumb:hover .pub__hover,
-    .pub__thumb:hover .pub__video {
+    .pub__thumb:not(.is-touched):hover .pub__hover,
+    .pub__thumb:not(.is-touched):hover .pub__video {
       opacity: 1;
     }
+  }
+
+  /* A finger holding the thumbnail; the script sets the class. Not gated on
+     a media query: an iPad with a trackpad hovers with the pointer and holds
+     with a finger. */
+  .pub__thumb.is-held .pub__hover,
+  .pub__thumb.is-held .pub__video {
+    opacity: 1;
   }
 
   @media (prefers-reduced-motion: reduce) {
