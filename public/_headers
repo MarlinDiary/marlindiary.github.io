@@ -1,7 +1,8 @@
 # Response headers, read by Cloudflare when it serves the site's own files;
-# this file is not itself served, and it does not reach what the Worker passes
-# on from GitHub (src/worker.js sets its own). Every block whose path matches
-# applies, so a file under /_astro/ gets both of the first two.
+# this file is not itself served. It does not reach what the Worker answers:
+# pages passed on from GitHub, and the clips under /video/, which the Worker
+# serves itself (src/worker.js sets their headers). Every block whose path
+# matches applies, so a file under /_astro/ gets both of the first two.
 
 # Security headers, on every response.
 #

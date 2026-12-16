@@ -11,4 +11,6 @@ arxiv: '2602.20167'
 image: ./playsemble.png
 imageAlt: A Pac-Man painted as Girl with a Pearl Earring
 imageHover: ./playsemble-hover.png
+videoHover: /video/playsemble.mp4
+videoBack: /video/playsemble-back.mp4
 ---

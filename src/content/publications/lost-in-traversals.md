@@ -10,4 +10,11 @@ order: 1
 blurb: Small inputs that exhaust the software reading them, and why safeguards often miss them.
 # The artifact is public; its README withholds the disclosures during review.
 github: ssc-fort/ttt-artifact
+image: ./lost-in-traversals.png
+imageAlt: A painted matryoshka doll in front of a patterned carpet
+imageHover: ./lost-in-traversals-hover.png
+videoHover: /video/lost-in-traversals.mp4
+videoBack: /video/lost-in-traversals-back.mp4
+# Phones crop the picture to 16:9; this keeps the doll's head in frame.
+imageFocus: '50% 20%'
 ---

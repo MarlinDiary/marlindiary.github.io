@@ -24,6 +24,7 @@ const {
   imageHover,
   imageFocus,
   videoHover,
+  videoBack,
 } = entry.data;
 
 // Author ids resolved against the registry. A miss throws, so the build fails
@@ -109,7 +110,7 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
 ---
 
 <article class="pub">
-  <div class="pub__thumb" style={thumbStyle}>
+  <div class:list={['pub__thumb', { 'has-motion': videoHover }]} style={thumbStyle}>
     {
       image ? (
         <picture class="pub__frame">
@@ -143,17 +144,37 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
         </picture>
       )
     }
+    {/*
+      The clip, over the picture like the hover frame, and fading in once it
+      has a frame to show. The second video is its way back: the first half,
+      backwards (see the script below). Neither is fetched before the pointer
+      arrives.
+    */}
     {
       videoHover && (
-        <video
-          class="pub__video"
-          src={videoHover}
-          muted
-          loop
-          playsinline
-          preload="none"
-          aria-hidden="true"
-        />
+        <span class="pub__motion" aria-hidden="true">
+          <video
+            class="pub__video is-current"
+            src={videoHover}
+            muted
+            loop
+            playsinline
+            preload="none"
+            disablepictureinpicture
+            disableremoteplayback
+          />
+          {videoBack && (
+            <video
+              class="pub__video pub__video--back"
+              src={videoBack}
+              muted
+              playsinline
+              preload="none"
+              disablepictureinpicture
+              disableremoteplayback
+            />
+          )}
+        </span>
       )
     }
   </div>
@@ -224,36 +245,229 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
       return target instanceof Element ? target.closest(SEL) : null;
     };
 
+    /*
+     * The clip, for a thumbnail that has one (videoHover). It plays while the
+     * pointer is over the thumbnail or a finger holds it. When they leave, it
+     * does not stop where it is: it goes back to its first frame, the shorter
+     * way round. Before halfway it plays its first half backwards, from a
+     * second file made for that (videoBack), since only Safari will play a
+     * video backwards; past halfway it plays on to the end of the loop, which
+     * is where it began. Either way at RATE times the speed, and then it fades
+     * and leaves the picture.
+     */
+    const RATE = 2.5;
+    // A pointer only passing over on its way elsewhere starts nothing, and so
+    // fetches nothing.
+    const INTENT_MS = 100;
+    // Left this soon, in seconds, there is nothing to go back over: the clip
+    // just fades.
+    const BRIEF = 0.4;
+    // A way back that has not begun by then, on a slow connection, gives way
+    // to the fade.
+    const PATIENCE_MS = 1500;
+    // The fade in the CSS, and a little more.
+    const FADE_MS = 250;
+
+    type Clip = {
+      host: Element;
+      motion: Element;
+      loop: HTMLVideoElement;
+      back: HTMLVideoElement | null;
+      state: 'idle' | 'playing' | 'returning';
+      // Moved on at every change, so that a callback arriving late can tell.
+      turn: number;
+      intent?: number;
+      settle?: number;
+    };
+    const clips = new WeakMap<Element, Clip>();
+
+    const clipOf = (host: Element) => {
+      if (!clips.has(host)) {
+        const motion = host.querySelector('.pub__motion');
+        const loop = motion?.querySelector<HTMLVideoElement>('video:not(.pub__video--back)');
+        if (!motion || !loop) return undefined;
+        const back = motion.querySelector<HTMLVideoElement>('.pub__video--back');
+        clips.set(host, { host, motion, loop, back, state: 'idle', turn: 0 });
+      }
+      return clips.get(host);
+    };
+
+    // Which of the two videos shows; the change is instant (see the CSS).
+    const show = (clip: Clip, video: HTMLVideoElement) => {
+      clip.loop.classList.toggle('is-current', video === clip.loop);
+      clip.back?.classList.toggle('is-current', video === clip.back);
+    };
+
+    const once = (target: EventTarget, type: string) =>
+      new Promise<void>((resolve) => target.addEventListener(type, () => resolve(), { once: true }));
+
+    /*
+     * Plays a video on from where it is, at a new speed, looping or not. The
+     * steps are Safari's (measured on iOS). Told to change speed while it
+     * plays, it holds the frame for most of a second first (0.8s from 1x to
+     * 2.5x); paused for the change and played again, it starts at once, but
+     * from the keyframe before, a jump back of up to half the clip. Sent back
+     * to the very frame before it plays, it carries straight on.
+     */
+    const resume = (video: HTMLVideoElement, rate: number, loop: boolean) => {
+      if (video.playbackRate !== rate || video.loop !== loop) {
+        const at = video.currentTime;
+        video.pause();
+        video.playbackRate = rate;
+        video.loop = loop;
+        video.currentTime = at;
+      }
+      return video.play();
+    };
+
+    // When a video on its way back reaches its end, or a while after it
+    // should have, should it stall: the clip must not be left on screen.
+    const ends = (video: HTMLVideoElement) =>
+      Promise.race([
+        once(video, 'ended'),
+        new Promise<void>((resolve) =>
+          setTimeout(resolve, ((video.duration - video.currentTime) / RATE) * 1000 + 2000),
+        ),
+      ]);
+
+    // At the first frame again, as before the pointer came, and out of sight
+    // until it next plays: a pointer passing over does not bring it up, which
+    // would show the first frame where it is not the picture (TTT's dolls).
+    const reset = (clip: Clip) => {
+      const { loop, back } = clip;
+      loop.pause();
+      back?.pause();
+      loop.loop = true;
+      loop.playbackRate = 1;
+      if (loop.currentTime) loop.currentTime = 0;
+      show(clip, loop);
+      clip.motion.classList.remove('is-ready');
+    };
+
+    // The clip fades, and is reset once out of sight.
+    const rest = (clip: Clip) => {
+      clip.state = 'idle';
+      clip.host.classList.remove('is-returning');
+      const turn = clip.turn;
+      clip.settle = window.setTimeout(() => {
+        if (clip.turn === turn) reset(clip);
+      }, FADE_MS);
+    };
+
+    const play = (clip: Clip) => {
+      const turn = ++clip.turn;
+      clearTimeout(clip.settle);
+      const { loop, back } = clip;
+      if (clip.state === 'idle') reset(clip);
+      // Caught on the way back: forwards again from the frame it is on.
+      if (clip.state === 'returning' && back?.classList.contains('is-current')) {
+        loop.currentTime = Math.max(0, back.duration - back.currentTime);
+      }
+      back?.pause();
+      clip.state = 'playing';
+      clip.host.classList.remove('is-returning');
+      resume(loop, 1, true).then(() => {
+        if (clip.turn !== turn) return;
+        show(clip, loop);
+        clip.motion.classList.add('is-ready');
+        // The way back is fetched while the clip plays, so that it can start
+        // the moment the pointer leaves.
+        if (back && back.preload === 'none') {
+          back.preload = 'auto';
+          back.load();
+        }
+      }, () => {});
+    };
+
+    const leave = (clip: Clip) => {
+      clearTimeout(clip.intent);
+      if (clip.state !== 'playing') return;
+      const turn = ++clip.turn;
+      const { loop, back } = clip;
+      const at = loop.currentTime;
+      const length = loop.duration;
+      if (!clip.motion.classList.contains('is-ready') || !(at >= BRIEF) || !Number.isFinite(length)) {
+        loop.pause();
+        rest(clip);
+        return;
+      }
+      clip.state = 'returning';
+      clip.host.classList.add('is-returning');
+      if (back && at < length / 2) {
+        loop.pause();
+        backwards(clip, at, turn);
+      } else {
+        const done = () => {
+          if (clip.turn === turn) rest(clip);
+        };
+        resume(loop, RATE, false).then(() => ends(loop).then(done), done);
+      }
+    };
+
+    // The first half backwards, from the frame the clip stopped on.
+    const backwards = async (clip: Clip, at: number, turn: number) => {
+      const back = clip.back!;
+      const begin = async () => {
+        if (back.readyState < HTMLMediaElement.HAVE_METADATA) {
+          // Asked to preload, iOS still fetches nothing; asked to play, it does.
+          const known = once(back, 'loadedmetadata');
+          back.preload = 'auto';
+          back.play().catch(() => {});
+          await known;
+          back.pause();
+        }
+        if (clip.turn !== turn) return false;
+        back.currentTime = Math.max(0, back.duration - at);
+        back.playbackRate = RATE;
+        await back.play();
+        return true;
+      };
+      const late = new Promise<false>((resolve) => setTimeout(() => resolve(false), PATIENCE_MS));
+      const begun = await Promise.race([begin().catch(() => false), late]);
+      if (clip.turn !== turn) return;
+      if (!begun) {
+        back.pause();
+        rest(clip);
+        return;
+      }
+      show(clip, back);
+      await ends(back);
+      if (clip.turn === turn) rest(clip);
+    };
+
     document.addEventListener('pointerover', (event) => {
       const host = hostOf(event);
-      if (!host) return;
+      // A touch is taken as a hold, below.
+      if (!host || event.pointerType === 'touch') return;
       // A pointer that can hover is back, so hover may show the frame again
       // (see .is-touched in the CSS).
-      if (event.pointerType !== 'touch') host.classList.remove('is-touched');
-      if (reduced.matches) return;
+      host.classList.remove('is-touched');
       const from = (event as PointerEvent).relatedTarget;
       if (from instanceof Node && host.contains(from)) return;
-      host.querySelector('video')?.play().catch(() => {});
+      const clip = reduced.matches ? undefined : clipOf(host);
+      if (!clip) return;
+      clearTimeout(clip.intent);
+      // Back before the way back is over: on at once, from where it is.
+      if (clip.state !== 'idle') play(clip);
+      else clip.intent = window.setTimeout(() => play(clip), INTENT_MS);
     });
 
     document.addEventListener('pointerout', (event) => {
       const host = hostOf(event);
-      if (!host) return;
+      if (!host || event.pointerType === 'touch') return;
       const to = (event as PointerEvent).relatedTarget;
       if (to instanceof Node && host.contains(to)) return;
-      const video = host.querySelector('video');
-      if (video) {
-        video.pause();
-        video.currentTime = 0;
-      }
+      const clip = clips.get(host);
+      if (clip) leave(clip);
     });
 
     /*
-     * A touch screen cannot hover, so there the second frame shows while a
-     * finger holds the thumbnail and goes when it lifts. The hold must last a
-     * moment first: a finger that lands on a thumbnail to scroll the page would
-     * otherwise flash the frame. Once the page scrolls, the browser cancels the
-     * pointer, which lets go of the frame too.
+     * A touch screen cannot hover, so there the second frame shows, or the
+     * clip plays, while a finger holds the thumbnail, and goes when it lifts.
+     * The hold must last a moment first: a finger that lands on a thumbnail to
+     * scroll the page would otherwise flash the frame, and start the clip
+     * downloading. Once the page scrolls, the browser cancels the pointer,
+     * which lets go of the frame too.
      */
     const HOLD_MS = 200;
     let held: { host: Element; timer: number } | undefined;
@@ -262,30 +476,46 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
       if (!held) return;
       clearTimeout(held.timer);
       held.host.classList.remove('is-held');
+      const clip = clips.get(held.host);
+      if (clip) leave(clip);
       held = undefined;
     };
 
     document.addEventListener('pointerdown', (event) => {
       if (event.pointerType !== 'touch' || !event.isPrimary) return;
       const host = hostOf(event);
-      const frame = host?.querySelector('.pub__hover, .pub__video');
-      if (!host || !frame) return;
+      if (!host) return;
+      const clip = reduced.matches ? undefined : clipOf(host);
+      const frame = clip ? null : host.querySelector('.pub__hover');
+      if (!clip && !frame) return;
       release();
       host.classList.add('is-touched');
+      if (clip) {
+        // It shows once it has a frame to show (.is-ready in the CSS).
+        held = {
+          host,
+          timer: window.setTimeout(() => {
+            if (held?.host !== host) return;
+            host.classList.add('is-held');
+            play(clip);
+          }, HOLD_MS),
+        };
+        return;
+      }
       // On a phone the frame starts as a blank (see the <source> above).
       // Dropping the blank has the browser fetch the real file now, at the
       // size it would have picked anyway; it is usually in before the hold
       // ends. Until it is, the frame stays hidden rather than fade in empty.
-      frame.querySelector('source[media]')?.remove();
-      const img = frame.querySelector('img');
-      const show = () => {
+      frame!.querySelector('source[media]')?.remove();
+      const img = frame!.querySelector('img');
+      const reveal = () => {
         if (held?.host === host) host.classList.add('is-held');
       };
       held = {
         host,
         timer: window.setTimeout(() => {
-          if (img && !img.complete) img.addEventListener('load', show, { once: true });
-          else show();
+          if (img && !img.complete) img.addEventListener('load', reveal, { once: true });
+          else reveal();
         }, HOLD_MS),
       };
     });
@@ -412,9 +642,9 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
     height: 100%;
   }
 
-  /* The hover frame, laid over the picture and faded in. */
+  /* The hover frame or the clip, laid over the picture and faded in. */
   .pub__hover,
-  .pub__video {
+  .pub__motion {
     position: absolute;
     inset: 0;
     opacity: 0;
@@ -423,6 +653,37 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
 
   .pub__hover {
     display: block;
+  }
+
+  /*
+   * The clip and its way back, one over the other. Only the one playing
+   * shows, and the change between them is instant: the fade belongs to
+   * .pub__motion, and fading one into the other, two all but identical
+   * frames, would let the picture underneath show through halfway. The other
+   * is transparent rather than hidden, so it is drawn and ready to show.
+   */
+  .pub__video {
+    position: absolute;
+    inset: 0;
+  }
+
+  .pub__video:not(.is-current) {
+    opacity: 0;
+  }
+
+  /* Never what a finger lands on. Held down on a video, iOS starts selecting
+     the nearest text, the paper's title; held on the picture beneath, it does
+     nothing (img in global.css). The thumbnail still gets the touch. */
+  .pub__motion {
+    pointer-events: none;
+  }
+
+  /* With a clip, the still second frame is for those who ask for less
+     motion alone, since for them the clip never plays (below). */
+  @media (prefers-reduced-motion: no-preference) {
+    .pub__thumb.has-motion .pub__hover {
+      display: none;
+    }
   }
 
   /*
@@ -442,23 +703,29 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
    */
   @media (any-hover: hover) {
     .pub__thumb:not(.is-touched):hover .pub__hover,
-    .pub__thumb:not(.is-touched):hover .pub__video {
+    .pub__thumb:not(.is-touched):hover .pub__motion.is-ready {
       opacity: 1;
     }
   }
 
-  /* A finger holding the thumbnail; the script sets the class. Not gated on
-     a media query: an iPad with a trackpad hovers with the pointer and holds
-     with a finger. */
+  /* A finger holding the thumbnail, and the clip on its way back after the
+     pointer or the finger has left; the script sets the classes. Not gated
+     on a media query: an iPad with a trackpad hovers with the pointer and
+     holds with a finger. The clip waits for its first frame (.is-ready), so
+     it never fades in empty. */
   .pub__thumb.is-held .pub__hover,
-  .pub__thumb.is-held .pub__video {
+  .pub__thumb.is-held .pub__motion.is-ready,
+  .pub__thumb.is-returning .pub__motion.is-ready {
     opacity: 1;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .pub__hover,
-    .pub__video {
+    .pub__hover {
       transition: none;
+    }
+
+    .pub__motion {
+      display: none;
     }
   }
 

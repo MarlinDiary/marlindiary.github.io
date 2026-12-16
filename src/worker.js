@@ -19,6 +19,14 @@
  * Only when GitHub has nothing either does the visitor get the site's own 404
  * page.
  *
+ * The one exception to the first paragraph is /video/, the clips the paper
+ * thumbnails play (Publication.astro): those arrive here even though they are
+ * files of the site (run_worker_first in wrangler.jsonc). A browser asks for a
+ * video a part at a time, and Safari plays one only from a server that answers
+ * with just the part asked for (206 Partial Content). Cloudflare's static
+ * assets answer every such request with the whole file instead, so here the
+ * file is fetched whole and the part asked for passed on as it arrives.
+ *
  * Plain JavaScript rather than TypeScript: the Workers runtime's types are not
  * installed here, and this is all the code the Worker has.
  */
@@ -38,6 +46,136 @@ const SECURITY = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
 };
 
+// The thumbnails' clips, files of the site that arrive here all the same.
+const VIDEO = '/video/';
+
+/**
+ * A clip under /video/, whole or the part a Range header asks for.
+ *
+ * @param {Request} request
+ * @param {{ ASSETS: { fetch(request: Request): Promise<Response> } }} env
+ */
+async function video(request, env) {
+  // Asked for whole, and without the request's conditions: both are dealt
+  // with here. Anything but the file itself, such as the 404 page for a name
+  // that matches none, goes back as it is.
+  const file = await env.ASSETS.fetch(new Request(request.url));
+  if (file.status !== 200) return file;
+
+  // The tag names these exact bytes, so it is a strong one even if the
+  // assets were ever to call it weak: If-Range compares strong tags only.
+  const etag = file.headers.get('ETag')?.replace(/^W\//, '') ?? null;
+  const headers = new Headers({
+    'Content-Type': file.headers.get('Content-Type') ?? 'video/mp4',
+    'Accept-Ranges': 'bytes',
+    // A day, like the icons in public/_headers: a clip keeps its name when it
+    // changes, so it cannot be kept for good, and it hardly ever changes.
+    'Cache-Control': 'public, max-age=86400',
+    ...SECURITY,
+  });
+  if (etag) headers.set('ETag', etag);
+
+  // The browser already holds this very file.
+  const held = request.headers.get('If-None-Match');
+  if (etag && held && held.split(',').some((tag) => tag.trim().replace(/^W\//, '') === etag)) {
+    await file.body?.cancel();
+    return new Response(null, { status: 304, headers });
+  }
+
+  // The file is not read before the answer begins: a clip is up to 5 MB, and
+  // the pointer is waiting for its first frames. Only its size is needed, and
+  // the assets give it.
+  let body = file.body;
+  let size = Number(file.headers.get('Content-Length'));
+  if (!body || !Number.isSafeInteger(size) || size <= 0) {
+    // Never seen: read whole, to learn the size.
+    const whole = await file.arrayBuffer();
+    size = whole.byteLength;
+    body = new Response(whole).body;
+  }
+
+  const range = requestedRange(request, etag, size);
+  if (range === 'unsatisfiable' || request.method === 'HEAD') await body.cancel();
+  if (range === 'unsatisfiable') {
+    headers.set('Content-Range', `bytes */${size}`);
+    return new Response(null, { status: 416, headers });
+  }
+  const [first, last] = range ?? [0, size - 1];
+  if (range) headers.set('Content-Range', `bytes ${first}-${last}/${size}`);
+  const status = range ? 206 : 200;
+  if (request.method === 'HEAD') {
+    headers.set('Content-Length', String(last - first + 1));
+    return new Response(null, { status, headers });
+  }
+  return new Response(bytes(body, first, last, size), { status, headers });
+}
+
+/**
+ * The bytes from first to last of a file, passed on as they arrive from the
+ * assets, which are read no further than last. FixedLengthStream, a Workers
+ * API, gives the answer its Content-Length.
+ *
+ * @param {ReadableStream<Uint8Array>} body the whole file
+ * @param {number} first
+ * @param {number} last
+ * @param {number} size the file's
+ */
+function bytes(body, first, last, size) {
+  // @ts-ignore: the Workers runtime has it; Node, in the tests, is given one.
+  const { readable, writable } = new FixedLengthStream(last - first + 1);
+  if (first === 0 && last === size - 1) {
+    body.pipeTo(writable).catch(() => {});
+    return readable;
+  }
+  // Where the next piece of the file begins.
+  let at = 0;
+  const part = new TransformStream({
+    transform(chunk, controller) {
+      const start = at;
+      at += chunk.byteLength;
+      if (at > first) controller.enqueue(chunk.subarray(Math.max(0, first - start), Math.min(chunk.byteLength, last + 1 - start)));
+      // Done: this stops the reading too.
+      if (at > last) controller.terminate();
+    },
+  });
+  // Not awaited: the answer goes out while the bytes still flow, and a
+  // visitor who leaves midway ends both.
+  body.pipeThrough(part).pipeTo(writable).catch(() => {});
+  return readable;
+}
+
+/**
+ * The bytes a request's Range header asks for, first and last. Null to send
+ * the whole file: for no Range, for one sent on condition that the file is
+ * unchanged when it has changed (If-Range), and for one that asks for several
+ * parts, in another unit or back to front, which a server may simply ignore.
+ * 'unsatisfiable' for one that begins past the end of the file.
+ *
+ * @param {Request} request
+ * @param {string | null} etag
+ * @param {number} size
+ * @returns {[number, number] | null | 'unsatisfiable'}
+ */
+function requestedRange(request, etag, size) {
+  const header = request.headers.get('Range');
+  if (!header) return null;
+  const ifRange = request.headers.get('If-Range');
+  if (ifRange && ifRange.trim() !== etag) return null;
+
+  const match = /^bytes=(\d*)-(\d*)$/.exec(header.trim());
+  if (!match || (match[1] === '' && match[2] === '')) return null;
+  if (match[1] === '') {
+    // The last so many bytes.
+    const length = Number(match[2]);
+    if (length === 0) return 'unsatisfiable';
+    return [Math.max(0, size - length), size - 1];
+  }
+  const first = Number(match[1]);
+  if (match[2] !== '' && Number(match[2]) < first) return null;
+  if (first >= size) return 'unsatisfiable';
+  return [first, match[2] === '' ? size - 1 : Math.min(Number(match[2]), size - 1)];
+}
+
 export default {
   /**
    * @param {Request} request
@@ -47,6 +185,8 @@ export default {
     if (request.method !== 'GET' && request.method !== 'HEAD') return env.ASSETS.fetch(request);
 
     const url = new URL(request.url);
+    if (url.pathname.startsWith(VIDEO)) return video(request, env);
+
     const headers = new Headers();
     for (const name of FORWARDED) {
       const value = request.headers.get(name);

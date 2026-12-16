@@ -17,4 +17,6 @@ links:
 image: ./rustbuildeq.png
 imageAlt: A toy crab floating in a tiled swimming pool
 imageHover: ./rustbuildeq-hover.png
+videoHover: /video/rustbuildeq.mp4
+videoBack: /video/rustbuildeq-back.mp4
 ---

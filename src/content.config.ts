@@ -44,10 +44,28 @@ const publications = defineCollection({
        */
       imageFocus: z.string().optional(),
       /**
-       * Video played on hover instead. Lives in public/, referenced by an
-       * absolute path, and fetched only when the pointer arrives.
+       * A clip played on hover instead, which fades in over the picture once
+       * its first frame is ready: one that begins on the picture itself comes
+       * in unnoticed. Lives in public/video/, referenced by an absolute path
+       * (/video/name.mp4), and fetched only when the pointer arrives. The
+       * Worker serves it, so that Safari will play it (src/worker.js).
        */
       videoHover: z.string().optional(),
+      /**
+       * The clip's first half backwards, which takes it back to its first
+       * frame when the pointer leaves before halfway (Publication.astro).
+       * Without it, the clip just fades out. Made from the clip with a
+       * keyframe every two seconds, so that the way back starts at once
+       * wherever it starts, and at a CRF two above the clip's own:
+       *
+       *   ffmpeg -i name.mp4 -vf "trim=end_frame=HALF,setpts=PTS-STARTPTS,reverse"
+       *     -an -c:v libx264 -preset slow -profile:v high -crf 21 -g 60
+       *     -keyint_min 60 -sc_threshold 0 -pix_fmt yuv420p -colorspace bt709
+       *     -color_range tv -movflags +faststart name-back.mp4
+       *
+       * HALF is half the clip's frame count (ffprobe -count_frames).
+       */
+      videoBack: z.string().optional(),
 
       // ── Links: give the shorthand, the template expands the full URL ──
       /** Paper landing page for the title link. Falls back to the arXiv abstract. */

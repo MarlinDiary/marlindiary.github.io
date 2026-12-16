@@ -12,6 +12,8 @@ dataset: https://github.com/MarlinDiary/rust-release-rebuild-data
 image: ./saner27-rebuild.png
 imageAlt: A crab in a rainbow beam of light over a night meadow
 imageHover: ./saner27-rebuild-hover.png
+videoHover: /video/saner27-rebuild.mp4
+videoBack: /video/saner27-rebuild-back.mp4
 # Phones crop the picture to 16:9; this keeps its subject in frame.
 imageFocus: '50% 70%'
 ---
