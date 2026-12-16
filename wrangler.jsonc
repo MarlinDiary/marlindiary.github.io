@@ -1,20 +1,26 @@
-// Hosting on Cloudflare. The built site is served as static assets, with no
-// Worker code in front of it; .github/workflows/deploy.yml deploys it on every
-// push to main.
+// Hosting on Cloudflare. The built site is served as static assets;
+// .github/workflows/deploy.yml deploys it on every push to main.
 {
   "name": "chenyeni",
   // Names the account rather than granting access to it, so it is not a
   // secret. The API token that does grant access is a repository secret.
   "account_id": "ea4c1993858dbf893bd3db78d07def85",
   "compatibility_date": "2026-12-01",
+  // Runs only for an address that matches no file of the site, and asks
+  // GitHub Pages for it: the account's other repositories with Pages turned
+  // on (the apps' pages at /bite/ and /cue/) live there. See src/worker.js.
+  "main": "src/worker.js",
   "assets": {
     "directory": "./dist",
+    // How the Worker hands a request back when GitHub has nothing for it.
+    "binding": "ASSETS",
     // The build writes cv/index.html, so /cv is redirected to /cv/. That
     // redirect is a 307; the _redirects file the build writes
     // (src/permanent-redirects.ts) runs first and makes it a 301 for every
     // page, leaving this to catch only what it misses.
     "html_handling": "auto-trailing-slash",
-    // dist/404.html, with a 404 status, for any address that matches no file.
+    // dist/404.html, with a 404 status, for any address that matches no file
+    // here and that GitHub has nothing for either.
     "not_found_handling": "404-page"
   },
   // www.chenyeni.com is not routed here: a redirect rule on the zone sends it
