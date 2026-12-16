@@ -1,4 +1,6 @@
 ---
+import { existsSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { Image, getImage } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import { lookupAuthor, fullName } from '../authors';
@@ -113,6 +115,38 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
 // Where the layout stops stacking the thumbnail above the text at 16:9 (the
 // 767px query in the styles below): from here on the square clip plays.
 const WIDE = '(min-width: 768px)';
+
+/*
+ * A clip's other encodings, kept beside its H.264 file in public/clips/ under
+ * the same name, name.av1.mp4 and name.hevc.mp4 (see videoHover in
+ * src/content.config.ts), and listed before it. A browser takes the first
+ * source whose type it can play, and the H.264 file, which every browser
+ * plays, comes last. Of the other two the smaller comes first: AV1 for
+ * most clips, HEVC for some of the noisiest. The codecs name each file's
+ * profile and level, which a browser checks before it chooses.
+ */
+const ENCODINGS = [
+  { suffix: 'av1', codecs: { square: 'av01.0.04M.08', phone: 'av01.0.04M.08' } },
+  { suffix: 'hevc', codecs: { square: 'hvc1.1.6.L90.B0', phone: 'hvc1.1.6.L93.B0' } },
+] as const;
+type Source = { src: string; type: string; media?: string };
+const encodings = (clip: string, size: 'square' | 'phone', media?: string): Source[] => {
+  const found = ENCODINGS.flatMap(({ suffix, codecs }) => {
+    const src = clip.replace(/\.mp4$/, `.${suffix}.mp4`);
+    // Asked for under /video/, kept under public/clips/ (src/worker.js).
+    const file = join(process.cwd(), 'public', 'clips', src.slice('/video/'.length));
+    if (!existsSync(file)) return [];
+    return [{ src, type: `video/mp4; codecs="${codecs[size]}"`, media, bytes: statSync(file).size }];
+  });
+  found.sort((a, b) => a.bytes - b.bytes);
+  return [...found.map(({ bytes: _, ...source }) => source), { src: clip, type: 'video/mp4', media }];
+};
+// The square clip's sources first, held to wide screens when there is a phone
+// version, then the phone version's.
+const sources = (clip?: string, phone?: string): Source[] =>
+  clip ? [...encodings(clip, 'square', phone && WIDE), ...(phone ? encodings(phone, 'phone') : [])] : [];
+const hoverSources = sources(videoHover, videoHoverPhone);
+const backSources = sources(videoBack, videoBackPhone);
 ---
 
 <article class="pub">
@@ -157,7 +191,7 @@ const WIDE = '(min-width: 768px)';
       arrives. Phones, below the 768px of the layout's switch, get the phone
       versions (videoHoverPhone): the square clip comes first, held to wide
       screens, so that a browser that ignores the media query plays it
-      everywhere, as before.
+      everywhere, as before. Each in AV1, HEVC and H.264 (ENCODINGS, above).
     */}
     {
       videoHover && (
@@ -171,8 +205,7 @@ const WIDE = '(min-width: 768px)';
             disablepictureinpicture
             disableremoteplayback
           >
-            <source src={videoHover} media={videoHoverPhone && WIDE} type="video/mp4" />
-            {videoHoverPhone && <source src={videoHoverPhone} type="video/mp4" />}
+            {hoverSources.map(({ src, type, media }) => <source src={src} type={type} media={media} />)}
           </video>
           {videoBack && (
             <video
@@ -183,8 +216,7 @@ const WIDE = '(min-width: 768px)';
               disablepictureinpicture
               disableremoteplayback
             >
-              <source src={videoBack} media={videoBackPhone && WIDE} type="video/mp4" />
-              {videoBackPhone && <source src={videoBackPhone} type="video/mp4" />}
+              {backSources.map(({ src, type, media }) => <source src={src} type={type} media={media} />)}
             </video>
           )}
         </span>
@@ -393,10 +425,15 @@ const WIDE = '(min-width: 768px)';
         show(clip, loop);
         clip.motion.classList.add('is-ready');
         // The way back is fetched while the clip plays, so that it can start
-        // the moment the pointer leaves.
+        // the moment the pointer leaves; but only once the clip has played
+        // for BRIEF, before which leaving just fades it and the way back
+        // would be fetched for nothing.
         if (back && back.preload === 'none') {
-          back.preload = 'auto';
-          back.load();
+          window.setTimeout(() => {
+            if (clip.turn !== turn || back.preload !== 'none') return;
+            back.preload = 'auto';
+            back.load();
+          }, Math.max(0, BRIEF - loop.currentTime) * 1000);
         }
       }, () => {});
     };

@@ -101,6 +101,18 @@ def check_site(root, source=None):
             path = path.with_suffix('.html')
         return path, url
 
+    # Chrome shows a clip that is not tagged sRGB brighter than the picture
+    # it fades in over (scripts/tag_clips.py).
+    clips = {}
+
+    def check_clip(path, base):
+        if path in clips or not path.is_file():
+            return
+        data = path.read_bytes()
+        at = data.find(b'colrnclx')
+        clips[path] = at >= 0 and data[at + 8:at + 15] == bytes([0, 1, 0, 13, 0, 1, 0])
+        require(clips[path], f'{base}: clip not tagged sRGB, run python3 scripts/tag_clips.py on {path.name}')
+
     def check_link(href, base):
         path, url = resolve(href, base)
         if path is None:
@@ -138,6 +150,10 @@ def check_site(root, source=None):
             for key in ('href', 'src', 'poster'):
                 if attrs.get(key):
                     check_link(attrs[key], url)
+            if tag in ('source', 'video') and attrs.get('src', '').endswith('.mp4'):
+                path, _ = resolve(attrs['src'], url)
+                if path is not None:
+                    check_clip(path, url)
             if attrs.get('srcset') and not attrs['srcset'].startswith('data:'):
                 for candidate in attrs['srcset'].split(','):
                     check_link(candidate.strip().split()[0], url)

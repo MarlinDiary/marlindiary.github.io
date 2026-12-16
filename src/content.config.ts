@@ -51,6 +51,17 @@ const publications = defineCollection({
        * Safari will play it (src/worker.js). Fetched only when the pointer
        * arrives. A clip that changes takes a new name: browsers keep one for
        * a day.
+       *
+       * Beside it, and beside each of the clip files below, the same name
+       * ending .av1.mp4 and .hevc.mp4 may be kept, which Publication.astro
+       * offers first: the same frames from the renderer, encoded with
+       * SVT-AV1 (preset 4) and x265 (slow, tagged hvc1) at the highest CRF
+       * whose VMAF, against lossless frames, reaches the H.264 file's. A
+       * third smaller in all, four fifths on the smoothest clips.
+       *
+       * Every clip is tagged sRGB with scripts/tag_clips.py, which changes no
+       * frame: untagged, Chrome shows it brighter than the picture it fades
+       * in over, and the build fails (check_site.py).
        */
       videoHover: z.string().optional(),
       /**

@@ -87,9 +87,14 @@ times the speed. Its first frame is the picture itself, so that it fades in
 unseen. Phones, where the thumbnail spans the screen at 16:9, get
 `videoHoverPhone` and `videoBackPhone` instead: the same frames cropped to what
 the phone shows, 1080 wide, where a 720px clip would be softer than the
-picture. With a clip, `imageHover` is shown only to visitors who ask for less
-motion, who never see the clip. `src/content.config.ts` says how `videoBack`
-and the phone versions are made.
+picture. Each clip may also be kept in AV1 and HEVC beside it
+(`name.av1.mp4`, `name.hevc.mp4`), at no lower quality and a third smaller in
+all, which browsers that play them take instead. Every clip is tagged sRGB
+(`scripts/tag_clips.py`, which changes no frame), or Chrome shows it brighter
+than the picture it fades in over; the build checks. With a clip, `imageHover`
+is shown only to visitors who ask for less motion, who never see the clip.
+`src/content.config.ts` says how `videoBack`, the phone versions and the other
+encodings are made.
 
 ## Writing a post
 

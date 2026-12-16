@@ -46,16 +46,31 @@ class SiteChecks(unittest.TestCase):
     def test_missing_target(self):
         self.reject(self.html.replace('href="#name"', 'href="/missing/"'), 'missing local target')
 
+    # An MP4's colr box, as scripts/tag_clips.py leaves it: BT.709 primaries,
+    # sRGB transfer, BT.709 matrix, limited range.
+    SRGB = b'colrnclx' + bytes([0, 1, 0, 13, 0, 1, 0])
+
     def test_clip_is_asked_for_under_video_and_kept_under_clips(self):
         page = self.html.replace('</body>', '<video src="/video/a.mp4"></video></body>')
         self.write('index.html', page)
         (self.root / 'clips').mkdir()
-        self.write('clips/a.mp4', '')
+        (self.root / 'clips' / 'a.mp4').write_bytes(self.SRGB)
         self.assertEqual(check_site(self.root), ([], 1))
         (self.root / 'clips' / 'a.mp4').unlink()
         (self.root / 'video').mkdir()
-        self.write('video/a.mp4', '')
+        (self.root / 'video' / 'a.mp4').write_bytes(self.SRGB)
         self.reject(page, 'missing local target /video/a.mp4')
+
+    def test_clip_must_be_tagged_srgb(self):
+        page = self.html.replace('</body>', '<video><source src="/video/a.mp4" type="video/mp4"></video></body>')
+        self.write('index.html', page)
+        (self.root / 'clips').mkdir()
+        (self.root / 'clips' / 'a.mp4').write_bytes(b'ftyp' + self.SRGB + b'mdat')
+        self.assertEqual(check_site(self.root), ([], 1))
+        (self.root / 'clips' / 'a.mp4').write_bytes(b'ftyp' + self.SRGB.replace(bytes([0, 13]), bytes([0, 2])) + b'mdat')
+        self.reject(page, 'clip not tagged sRGB')
+        (self.root / 'clips' / 'a.mp4').write_bytes(b'ftyp mdat')
+        self.reject(page, 'clip not tagged sRGB')
 
     def test_missing_fragment(self):
         self.reject(self.html.replace('href="#name"', 'href="#missing"'), 'missing fragment')
