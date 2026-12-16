@@ -63,6 +63,15 @@ const OPTICAL: Record<string, number> = {
   // measured against the envelope beside it, not the solid brand marks, since
   // those carry far more ink at the same height.
   'hero:rss': 1.1,
+  // A solid square, and a square reads larger than a circle or an outline of
+  // the same height. At the set's 0.83 it was the loudest thing in the footer
+  // (measured: 2–4× the ink of its neighbours), more so in dark mode. 0.74
+  // gives it the area of the GitHub disc beside it.
+  'simple:linkedin': 0.74,
+  // A narrow mark drawn in thin lines: at the set's 0.84 it painted about a
+  // quarter less than the document and the stack beside it, with half their
+  // ink. 0.93 brings it to their height.
+  'academic:arxiv': 0.93,
 };
 
 /** Slot name used across the site → "<set>:<icon>". */
