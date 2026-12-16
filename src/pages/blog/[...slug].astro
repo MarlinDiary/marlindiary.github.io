@@ -65,6 +65,10 @@ const fmt = new Intl.DateTimeFormat('en-US', {
                   <span class="post-head__sep" aria-hidden="true">
                     ·
                   </span>
+                  {/* What a screen reader says in place of the dot. The markup
+                      has no space between the date and the labels, so they
+                      were read as "December 15, 2026personal". */}
+                  <span class="visually-hidden">, </span>
                   <span class="post-head__tags">{post.data.tags.join(', ')}</span>
                 </>
               )
@@ -77,7 +81,8 @@ const fmt = new Intl.DateTimeFormat('en-US', {
         </article>
 
         <footer class="post-foot">
-          <a href="/blog/">← Blog</a>
+          {/* The arrow is drawn, not said: read aloud it was "left arrow". */}
+          <a href="/blog/"><span aria-hidden="true">←</span> Blog</a>
         </footer>
       </div>
     </div>

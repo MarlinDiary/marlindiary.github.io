@@ -74,6 +74,10 @@ const fmt = new Intl.DateTimeFormat('en-US', {
                 {post.data.tags.length > 0 && (
                   <>
                     <span class="post__sep" aria-hidden="true">·</span>
+                    {/* What a screen reader says in place of the dot. The markup
+                        has no space between the date and the labels, so the
+                        link was read as "December 15, 2026personal". */}
+                    <span class="visually-hidden">, </span>
                     <span class="post__tags">{post.data.tags.join(', ')}</span>
                   </>
                 )}

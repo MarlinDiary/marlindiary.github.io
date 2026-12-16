@@ -2,7 +2,8 @@
 
 /* ─────────────────────────────────────────────────────────────
    Replica baseline, implemented from measured values.
-   The 18px root size drives every dimension: 27px=1.5rem, 36px=2rem, 72px=4rem
+   The 18px root size (at the browser's default text size) drives every
+   dimension: 27px=1.5rem, 36px=2rem, 72px=4rem
    ───────────────────────────────────────────────────────────── */
 
 :root {
@@ -67,8 +68,16 @@
 }
 
 html {
-  /* Drives every rem-based dimension below. */
-  font-size: 18px;
+  /*
+   * Drives every rem-based dimension below: 18px at the browser's default
+   * 16px, so every size noted in px in this file holds for that default.
+   *
+   * A percentage rather than 18px so that it follows the reader. Raising the
+   * browser's default text size is how many people with low vision read the
+   * web, instead of zooming, and a fixed root ignored it: with the default at
+   * 24px, a plain page set its text at 24px while this site stayed at 18px.
+   */
+  font-size: 112.5%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

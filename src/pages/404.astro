@@ -17,7 +17,8 @@ import Base from '../layouts/Base.astro';
       This page did not survive the build. Everything else did, which is either
       reassuring or suspicious, depending on how you feel about builds.
     </p>
-    <a class="lost__back" href="/">← Home</a>
+    {/* The arrow is drawn, not said: read aloud it was "left arrow". */}
+    <a class="lost__back" href="/"><span aria-hidden="true">←</span> Home</a>
   </div>
 </Base>
 

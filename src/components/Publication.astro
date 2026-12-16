@@ -39,6 +39,13 @@ const titleHref = primaryLink(entry.data);
 // "Third-Party" into "Third-" and "Party". Odd entries are those words.
 const titleParts = title.split(/(\S*\w-\w\S*)/);
 
+// Said after each resource link's label to a screen reader, which can list
+// every link on a page with no surrounding text. The page had four links
+// called "PDF", three "Dataset" and three "arXiv", each indistinguishable from
+// the others in that list; "PDF, Playsemble" is not. On screen the label alone
+// still shows. Up to the colon, which is enough to tell the papers apart.
+const shortTitle = title.split(':')[0].trim();
+
 /*
  * How wide the thumbnail actually renders, so the browser can pick a candidate
  * instead of always taking the largest. The arithmetic follows the layout:
@@ -51,7 +58,7 @@ const titleParts = title.split(/(\S*\w-\w\S*)/);
  *
  * Written in px rather than rem: `sizes` is evaluated before styles are
  * necessarily applied, so a rem here would resolve against the initial 16px
- * root size and not the 18px this site sets.
+ * root size and not the 18px this site sets at the browser's default.
  */
 const THUMB_SIZES =
   '(max-width: 767px) calc(100vw - 40px), (max-width: 999px) 234px, (max-width: 1008px) calc((100vw - 54px) * 0.2), 191px';
@@ -192,7 +199,7 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
           {links.map((link) => (
             <a href={link.href} {...linkAttrs(link.href)}>
               <Icon name={link.icon} />
-              {link.label}
+              {link.label}<span class="visually-hidden">, {shortTitle}</span>
             </a>
           ))}
         </div>
