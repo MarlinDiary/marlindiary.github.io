@@ -115,7 +115,10 @@ RSS is generated at `/rss.xml` and advertised from every page via
 Cloudflare serves the site. On every push to `main`,
 `.github/workflows/deploy.yml` builds it and deploys `dist/` as the static
 assets of the Worker `chenyeni` (`wrangler.jsonc`). It needs the repository
-secret `CLOUDFLARE_API_TOKEN`.
+secret `CLOUDFLARE_API_TOKEN`. Pages stay in browsers for five minutes
+(`public/_headers`), so each deploy also carries over the previous deploy's
+`/_astro/` files, kept in the Actions cache: a page from just before a deploy
+still finds its images, fonts and scripts.
 
 GitHub Pages stays on for this repository, under the domain
 `github.chenyeni.com` (a DNS-only record points it at GitHub). It has two jobs:

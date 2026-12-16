@@ -42,7 +42,10 @@ const fmt = new Intl.DateTimeFormat('en-US', {
       <ul class="post-list">
         {posts.map((post) => (
           <li class="post">
-            <a class="post__link" href={`/blog/${post.id}/`}>
+            {/* Fetched ahead once the entry is on screen, as the nav's links are
+                once the page loads, so the post opens from that copy: pages
+                keep for five minutes (public/_headers). */}
+            <a class="post__link" href={`/blog/${post.id}/`} data-astro-prefetch="viewport">
               <h2 class="post__title">{post.data.title}</h2>
               <p class="post__meta">
                 <time datetime={post.data.date.toISOString()}>{fmt.format(post.data.date)}</time>

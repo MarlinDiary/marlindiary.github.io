@@ -35,10 +35,36 @@ jobs:
       - name: Install
         run: npm ci
 
+      # The /_astro/ files of the deploy before this one, saved by the last
+      # step of that run. See "Keep the previous deploy's assets" below.
+      - name: Restore the previous deploy's assets
+        uses: actions/cache/restore@v6
+        with:
+          path: previous-assets
+          key: astro-assets-${{ github.sha }}
+          restore-keys: astro-assets-
+
       # astro build, then the checks in scripts/. A failing check stops the
       # job here, before anything is deployed.
       - name: Build and check
         run: npm run build
+
+      # Cloudflare serves only the files of the latest deploy, but a browser
+      # keeps a page for five minutes (public/_headers). A page from the deploy
+      # before can still ask for its images, fonts and scripts, and would find
+      # them gone. Every file under /_astro/ is named after its contents, so the
+      # previous deploy's files sit beside this one's without clashing. One
+      # deploy back is enough for a five-minute page.
+      - name: Keep the previous deploy's assets
+        run: |
+          rm -rf own-assets
+          cp -R dist/_astro own-assets
+          if [ -d previous-assets ]; then
+            rsync -a --ignore-existing previous-assets/ dist/_astro/
+          fi
+          echo "This build: $(find own-assets -type f | wc -l) files. Deployed under /_astro/: $(find dist/_astro -type f | wc -l)."
+          rm -rf previous-assets
+          mv own-assets previous-assets
 
       # Uploads dist/ as the Worker's static assets, per wrangler.jsonc. The
       # token lives in the repository's secrets; the account it deploys to is
@@ -49,3 +75,11 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           wranglerVersion: '4.173.1'
           command: deploy
+
+      # This build's own /_astro/ files, for the next deploy to keep. Saved
+      # only once this deploy has gone live.
+      - name: Save this deploy's assets for the next one
+        uses: actions/cache/save@v6
+        with:
+          path: previous-assets
+          key: astro-assets-${{ github.sha }}
