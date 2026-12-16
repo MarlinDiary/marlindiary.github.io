@@ -26,12 +26,7 @@
     "html_handling": "auto-trailing-slash",
     // dist/404.html, with a 404 status, for any address that matches no file
     // here and that GitHub has nothing for either.
-    "not_found_handling": "404-page",
-    // The thumbnails' clips go through the Worker even though they are files
-    // here: the static assets answer a request for part of a file with all of
-    // it, and Safari will not play a video from a server that does. The
-    // Worker cuts out the part. See src/worker.js.
-    "run_worker_first": ["/video/*"]
+    "not_found_handling": "404-page"
   },
   // www.chenyeni.com is not routed here: a redirect rule on the zone sends it
   // to chenyeni.com before it reaches the Worker.
