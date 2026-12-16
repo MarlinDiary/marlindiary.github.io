@@ -18,6 +18,14 @@ const codeThemeDark = JSON.parse(
 export default defineConfig({
   site: 'https://chenyeni.com',
   integrations: [sitemap(), pruneOriginals(), permanentRedirects()],
+  /*
+   * Every page carries its styles in its own <head> instead of linking them.
+   * They are small (about 5 KB compressed per page), and a linked stylesheet
+   * has to arrive before anything can be drawn: on a first visit that was a
+   * second round trip after the page itself, the one wait the browser could
+   * not overlap with anything.
+   */
+  build: { inlineStylesheets: 'always' },
   markdown: {
     // Astro 7 defaults to Sätteri, which has no math support, so the pipeline
     // is switched back to remark/rehype. Math is rendered to HTML at build

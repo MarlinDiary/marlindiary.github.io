@@ -186,6 +186,10 @@ const jsonLd = {
                   height={252}
                 />
               )}
+              {/* Low priority: nothing shows this frame until a hover or the
+                  first blink, a second after load, so it waits behind the
+                  portrait, the fonts and the styles instead of competing with
+                  them. If it is not in yet, a blink simply does not show. */}
               <img
                 src={hoverLight.src}
                 srcset={hoverLight.srcSet.attribute}
@@ -194,7 +198,7 @@ const jsonLd = {
                 width={252}
                 height={252}
                 draggable={false}
-                fetchpriority="high"
+                fetchpriority="low"
                 data-dark-native
               />
             </picture>
