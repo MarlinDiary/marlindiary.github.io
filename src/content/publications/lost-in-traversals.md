@@ -18,6 +18,8 @@ imageHover: ./lost-in-traversals-hover.png
 # Not their endless zoom: every frame of that is closer in than the picture.
 videoHover: /video/lost-in-traversals-opening.mp4
 videoBack: /video/lost-in-traversals-opening-back.mp4
+videoHoverPhone: /video/lost-in-traversals-opening-phone.mp4
+videoBackPhone: /video/lost-in-traversals-opening-phone-back.mp4
 # Phones crop the picture to 16:9; this keeps the doll's head in frame.
 imageFocus: '50% 20%'
 ---

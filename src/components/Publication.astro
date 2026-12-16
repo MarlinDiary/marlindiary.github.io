@@ -25,6 +25,8 @@ const {
   imageFocus,
   videoHover,
   videoBack,
+  videoHoverPhone,
+  videoBackPhone,
 } = entry.data;
 
 // Author ids resolved against the registry. A miss throws, so the build fails
@@ -107,6 +109,10 @@ const [imageAvif, imageHoverAvif] = await Promise.all([avifSrcSet(image), avifSr
 
 // Where the phone's 16:9 crop is taken from, for both frames.
 const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
+
+// Where the layout stops stacking the thumbnail above the text at 16:9 (the
+// 767px query in the styles below): from here on the square clip plays.
+const WIDE = '(min-width: 768px)';
 ---
 
 <article class="pub">
@@ -148,31 +154,38 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
       The clip, over the picture like the hover frame, and fading in once it
       has a frame to show. The second video is its way back: the first half,
       backwards (see the script below). Neither is fetched before the pointer
-      arrives.
+      arrives. Phones, below the 768px of the layout's switch, get the phone
+      versions (videoHoverPhone): the square clip comes first, held to wide
+      screens, so that a browser that ignores the media query plays it
+      everywhere, as before.
     */}
     {
       videoHover && (
         <span class="pub__motion" aria-hidden="true">
           <video
             class="pub__video is-current"
-            src={videoHover}
             muted
             loop
             playsinline
             preload="none"
             disablepictureinpicture
             disableremoteplayback
-          />
+          >
+            <source src={videoHover} media={videoHoverPhone && WIDE} type="video/mp4" />
+            {videoHoverPhone && <source src={videoHoverPhone} type="video/mp4" />}
+          </video>
           {videoBack && (
             <video
               class="pub__video pub__video--back"
-              src={videoBack}
               muted
               playsinline
               preload="none"
               disablepictureinpicture
               disableremoteplayback
-            />
+            >
+              <source src={videoBack} media={videoBackPhone && WIDE} type="video/mp4" />
+              {videoBackPhone && <source src={videoBackPhone} type="video/mp4" />}
+            </video>
           )}
         </span>
       )
@@ -278,6 +291,8 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
       turn: number;
       intent?: number;
       settle?: number;
+      // Fetched at the other side of the layout's switch (WIDE, above).
+      stale?: boolean;
     };
     const clips = new WeakMap<Element, Clip>();
 
@@ -358,6 +373,13 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
       const turn = ++clip.turn;
       clearTimeout(clip.settle);
       const { loop, back } = clip;
+      // Chooses its sources again, for the screen as it is now.
+      if (clip.stale) {
+        clip.stale = false;
+        if (back) back.preload = 'none';
+        loop.load();
+        back?.load();
+      }
       if (clip.state === 'idle') reset(clip);
       // Caught on the way back: forwards again from the frame it is on.
       if (clip.state === 'returning' && back?.classList.contains('is-current')) {
@@ -434,6 +456,27 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
       await ends(back);
       if (clip.turn === turn) rest(clip);
     };
+
+    /*
+     * A screen turned across the layout's switch, as an iPad mini can be,
+     * wants the other version of each clip (WIDE, above). A clip already
+     * fetched is put back as it was before the pointer came, and chooses
+     * again when it next plays: told to load at once, Chrome fetches the new
+     * version then and there, whatever the preload says.
+     */
+    matchMedia('(min-width: 768px)').addEventListener('change', () => {
+      for (const host of document.querySelectorAll(SEL)) {
+        const clip = clips.get(host);
+        if (!clip) continue;
+        clip.turn++;
+        clearTimeout(clip.intent);
+        clearTimeout(clip.settle);
+        reset(clip);
+        clip.state = 'idle';
+        clip.stale = true;
+        host.classList.remove('is-returning', 'is-held');
+      }
+    });
 
     document.addEventListener('pointerover', (event) => {
       const host = hostOf(event);

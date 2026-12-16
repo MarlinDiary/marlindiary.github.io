@@ -68,6 +68,26 @@ const publications = defineCollection({
        * HALF is half the clip's frame count (ffprobe -count_frames).
        */
       videoBack: z.string().optional(),
+      /**
+       * The clip as phones get it, where the thumbnail spans the screen at
+       * 16:9 (below 768px) and a 720px clip shows softer than the picture:
+       * the same frames, cropped to the band a phone shows of the picture
+       * (imageFocus) and 1080 by 608. Rendered from the animations' own
+       * renderer, the times i/30 piped as raw RGBA into ffmpeg with
+       *
+       *   -vf "crop=1254:706:0:Y,scale=1080:608:in_range=full:out_range=tv:
+       *     out_color_matrix=bt709:flags=lanczos+accurate_rnd,format=yuv420p"
+       *
+       * and the clip's own CRF and keyframe gap, where Y is 548.625 times the
+       * vertical imageFocus (0.5 without one), rounded. Browsers that ignore
+       * a source's media query get videoHover instead.
+       */
+      videoHoverPhone: z.string().optional(),
+      /**
+       * Its way back, as videoBack is to videoHover: the first half rendered
+       * backwards, cropped and encoded the same way as videoBack.
+       */
+      videoBackPhone: z.string().optional(),
 
       // ── Links: give the shorthand, the template expands the full URL ──
       /** Paper landing page for the title link. Falls back to the arXiv abstract. */

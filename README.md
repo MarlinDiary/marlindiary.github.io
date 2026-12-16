@@ -63,6 +63,8 @@ image: ./thumb.jpg              # optional, falls back to a placeholder
 imageHover: ./thumb-hover.jpg   # optional, a second still shown on hover
 videoHover: /video/name.mp4     # optional, a clip played on hover instead
 videoBack: /video/name-back.mp4 # optional, the clip's first half backwards
+videoHoverPhone: /video/name-phone.mp4     # optional, the clip as phones get it
+videoBackPhone: /video/name-phone-back.mp4 # optional, and its way back
 links:                          # anything else: Video, Poster, BibTeX
   - { label: Video, href: 'https://...' }
 ---
@@ -78,12 +80,16 @@ at fault, rather than quietly dropping a co-author from the page.
 Thumbnails are optimised at build time by `astro:assets` (WebP/AVIF, correct
 dimensions), and so is `imageHover`. `videoHover` plays while the pointer is
 over the thumbnail, or a finger holds it; it is kept in `public/clips/`, named
-under `/video/` (see Hosting), and fetched only then. When the pointer leaves, the clip goes back to its first
-frame the shorter way: before halfway it plays `videoBack`, after halfway on
-to the end of the loop, both at two and a half times the speed. With a clip,
-`imageHover` is shown only to visitors who ask for less motion, who never see
-the clip. `src/content.config.ts` has the ffmpeg command that makes
-`videoBack` from a clip.
+under `/video/` (see Hosting), and fetched only then. When the pointer leaves,
+the clip goes back to its first frame the shorter way: before halfway it plays
+`videoBack`, after halfway on to the end of the loop, both at two and a half
+times the speed. Its first frame is the picture itself, so that it fades in
+unseen. Phones, where the thumbnail spans the screen at 16:9, get
+`videoHoverPhone` and `videoBackPhone` instead: the same frames cropped to what
+the phone shows, 1080 wide, where a 720px clip would be softer than the
+picture. With a clip, `imageHover` is shown only to visitors who ask for less
+motion, who never see the clip. `src/content.config.ts` says how `videoBack`
+and the phone versions are made.
 
 ## Writing a post
 

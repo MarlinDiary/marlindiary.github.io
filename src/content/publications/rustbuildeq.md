@@ -19,4 +19,6 @@ imageAlt: A toy crab floating in a tiled swimming pool
 imageHover: ./rustbuildeq-hover.png
 videoHover: /video/rustbuildeq.mp4
 videoBack: /video/rustbuildeq-back.mp4
+videoHoverPhone: /video/rustbuildeq-phone.mp4
+videoBackPhone: /video/rustbuildeq-phone-back.mp4
 ---

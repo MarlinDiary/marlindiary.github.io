@@ -13,4 +13,6 @@ imageAlt: A Pac-Man painted as Girl with a Pearl Earring
 imageHover: ./playsemble-hover.png
 videoHover: /video/playsemble.mp4
 videoBack: /video/playsemble-back.mp4
+videoHoverPhone: /video/playsemble-phone.mp4
+videoBackPhone: /video/playsemble-phone-back.mp4
 ---
