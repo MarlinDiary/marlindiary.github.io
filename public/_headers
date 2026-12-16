@@ -42,23 +42,33 @@
 # one until they reload. A new top-level page needs a block here too; posts are
 # covered by /blog/*.
 #
+# Past the five minutes, a held copy is still shown at once for up to a week,
+# while the browser fetches the page again behind it for next time
+# (stale-while-revalidate). Astro prefetches each address only once per visit,
+# and under ClientRouter a visit lasts as long as the tab, so in a tab left open
+# for a while every nav click used to wait for the network with nothing on
+# screen changing; on a slow or just-woken connection that was seconds.
+# Measured against a server slowed by two seconds, a click on an expired page
+# went from 2019ms to 23ms in Chrome, and to 45ms in Safari. The cost: the
+# first click after a deploy may show the old page once.
+#
 # Each block detaches Cache-Control before setting it, because two blocks
 # matching one address would otherwise join their values with a comma.
 /
   ! Cache-Control
-  Cache-Control: public, max-age=300
+  Cache-Control: public, max-age=300, stale-while-revalidate=604800
 
 /cv/
   ! Cache-Control
-  Cache-Control: public, max-age=300
+  Cache-Control: public, max-age=300, stale-while-revalidate=604800
 
 /blog/
   ! Cache-Control
-  Cache-Control: public, max-age=300
+  Cache-Control: public, max-age=300, stale-while-revalidate=604800
 
 /blog/*
   ! Cache-Control
-  Cache-Control: public, max-age=300
+  Cache-Control: public, max-age=300, stale-while-revalidate=604800
 
 # The icons and the web app manifest. Every page's <head> names them, and the
 # ClientRouter swaps the <head> on each click, so under the default every click

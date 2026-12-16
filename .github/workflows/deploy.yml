@@ -35,9 +35,10 @@ jobs:
       - name: Install
         run: npm ci
 
-      # The /_astro/ files of the deploy before this one, saved by the last
-      # step of that run. See "Keep the previous deploy's assets" below.
-      - name: Restore the previous deploy's assets
+      # The /_astro/ files of recent deploys, and when each was last deployed,
+      # saved by the last step of the run before. See "Keep recent deploys'
+      # assets" below.
+      - name: Restore recent deploys' assets
         uses: actions/cache/restore@v6
         with:
           path: previous-assets
@@ -50,21 +51,15 @@ jobs:
         run: npm run build
 
       # Cloudflare serves only the files of the latest deploy, but a browser
-      # keeps a page for five minutes (public/_headers). A page from the deploy
-      # before can still ask for its images, fonts and scripts, and would find
-      # them gone. Every file under /_astro/ is named after its contents, so the
-      # previous deploy's files sit beside this one's without clashing. One
-      # deploy back is enough for a five-minute page.
-      - name: Keep the previous deploy's assets
-        run: |
-          rm -rf own-assets
-          cp -R dist/_astro own-assets
-          if [ -d previous-assets ]; then
-            rsync -a --ignore-existing previous-assets/ dist/_astro/
-          fi
-          echo "This build: $(find own-assets -type f | wc -l) files. Deployed under /_astro/: $(find dist/_astro -type f | wc -l)."
-          rm -rf previous-assets
-          mv own-assets previous-assets
+      # can show a page it fetched up to a week ago (stale-while-revalidate in
+      # public/_headers), and that page asks for the images, fonts and scripts
+      # of its own deploy. Every file under /_astro/ is named after its
+      # contents, so older deploys' files sit beside this one's without
+      # clashing: each stays deployed until it has been out of every deploy for
+      # eight days. The directory keeps its old name, previous-assets, so the
+      # cache saved by the one-deploy-back step this replaced still restores.
+      - name: Keep recent deploys' assets
+        run: python3 scripts/keep_assets.py dist/_astro previous-assets 8
 
       # Which pages differ from the ones live now, before this deploy replaces
       # them: the list IndexNow is told about once the deploy is live.
@@ -88,9 +83,9 @@ jobs:
         continue-on-error: true
         run: python3 scripts/indexnow.py submit
 
-      # This build's own /_astro/ files, for the next deploy to keep. Saved
-      # only once this deploy has gone live.
-      - name: Save this deploy's assets for the next one
+      # Every /_astro/ file this deploy carries, its own and recent deploys',
+      # for the next deploy to keep. Saved only once this deploy has gone live.
+      - name: Save recent deploys' assets for the next one
         uses: actions/cache/save@v6
         with:
           path: previous-assets
