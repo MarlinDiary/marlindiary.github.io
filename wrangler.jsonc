@@ -6,6 +6,11 @@
   // secret. The API token that does grant access is a repository secret.
   "account_id": "ea4c1993858dbf893bd3db78d07def85",
   "compatibility_date": "2026-12-01",
+  // Since 2025-04-01, by default, a browser opening an address that matches
+  // no file is given the 404 page straight away, without the Worker being
+  // run. The apps' pages are such addresses, so that default is turned off:
+  // the Worker sees every address the site has no file for, whoever asks.
+  "compatibility_flags": ["assets_navigation_has_no_effect"],
   // Runs only for an address that matches no file of the site, and asks
   // GitHub Pages for it: the account's other repositories with Pages turned
   // on (the apps' pages at /bite/ and /cue/) live there. See src/worker.js.

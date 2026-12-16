@@ -1,7 +1,8 @@
 /*
  * The Worker in front of the site (wrangler.jsonc). Cloudflare serves every
  * file the build wrote without running it: only an address that matches none
- * of them arrives here.
+ * of them arrives here, from a browser opening a page as much as from an app
+ * (compatibility_flags in wrangler.jsonc).
  *
  * Such an address may belong to another of the account's GitHub Pages sites.
  * GitHub publishes each repository of the account that has Pages turned on at
