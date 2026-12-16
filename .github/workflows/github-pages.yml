@@ -1,0 +1,48 @@
+name: GitHub Pages
+
+# GitHub Pages stays on for this repository, at github.chenyeni.com, though
+# the site is served by Cloudflare (deploy.yml). GitHub publishes the account's
+# other repositories that have Pages turned on under the same domain: the
+# apps' pages at /bite/ and /cue/, which the site's Worker (src/worker.js)
+# fetches from there. And marlindiary.github.io sends its visitors to that
+# domain, so what is published here decides where they land.
+#
+# What is published is github-pages/: two small pages that send a visitor on
+# to the same address at chenyeni.com. This runs only when they or this file
+# change, or by hand.
+on:
+  push:
+    branches: [main]
+    paths:
+      - github-pages/**
+      - .github/workflows/github-pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; never cancel one already in flight.
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Upload
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: github-pages
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5

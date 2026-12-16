@@ -110,7 +110,26 @@ RSS is generated at `/rss.xml` and advertised from every page via
 - **The CV runs its own rhythm.** Tighter leading and smaller type than the rest
   of the site, because it is scanned rather than read.
 
-## First deployment
+## Hosting
 
-In the repository settings: **Settings → Pages → Source → GitHub Actions**, then
-push to `main`.
+Cloudflare serves the site. On every push to `main`,
+`.github/workflows/deploy.yml` builds it and deploys `dist/` as the static
+assets of the Worker `chenyeni` (`wrangler.jsonc`). It needs the repository
+secret `CLOUDFLARE_API_TOKEN`.
+
+GitHub Pages stays on for this repository, under the domain
+`github.chenyeni.com` (a DNS-only record points it at GitHub). It has two jobs:
+
+- **The account's other Pages sites.** GitHub publishes each of the account's
+  repositories that has Pages turned on at this domain followed by the
+  repository's name: the apps' pages, at `/bite/` and `/cue/`. For any address
+  the site has no file for, the Worker (`src/worker.js`) asks GitHub there, so
+  those pages keep their chenyeni.com addresses. A new repository with Pages
+  turned on is served at `chenyeni.com/<repository>/` with no change here.
+- **The old address.** `marlindiary.github.io` sends its visitors to this
+  domain. What is published there is `github-pages/`: two small pages that
+  send them on to the same address at chenyeni.com.
+  `.github/workflows/github-pages.yml` publishes it.
+
+Turning Pages off, or pointing its domain back at chenyeni.com, would take the
+apps' pages and Bite's update feed offline.
