@@ -49,7 +49,8 @@ const publications = defineCollection({
        * in unnoticed. Kept in public/clips/ but asked for under /video/
        * (/video/name.mp4), where no file is, so that the Worker serves it and
        * Safari will play it (src/worker.js). Fetched only when the pointer
-       * arrives.
+       * arrives. A clip that changes takes a new name: browsers keep one for
+       * a day.
        */
       videoHover: z.string().optional(),
       /**

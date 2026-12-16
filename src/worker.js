@@ -73,8 +73,9 @@ async function video(request, url, env) {
   const headers = new Headers({
     'Content-Type': file.headers.get('Content-Type') ?? 'video/mp4',
     'Accept-Ranges': 'bytes',
-    // A day, like the icons in public/_headers: a clip keeps its name when it
-    // changes, so it cannot be kept for good, and it hardly ever changes.
+    // A day, like the icons in public/_headers. The build does not rename a
+    // clip as it does the /_astro/ files, so it cannot be kept for good, and
+    // one that changes is given a new name instead (content.config.ts).
     'Cache-Control': 'public, max-age=86400',
     ...SECURITY,
   });
