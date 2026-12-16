@@ -27,6 +27,10 @@
     // dist/404.html, with a 404 status, for any address that matches no file
     // here and that GitHub has nothing for either.
     "not_found_handling": "404-page"
+    // No run_worker_first: given a list of addresses, it stops Cloudflare
+    // sending the Worker any address with no file that is not on the list,
+    // /bite/ and /cue/ among them. The clips reach the Worker by being asked
+    // for where no file is (src/worker.js).
   },
   // www.chenyeni.com is not routed here: a redirect rule on the zone sends it
   // to chenyeni.com before it reaches the Worker.

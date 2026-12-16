@@ -46,9 +46,10 @@ const publications = defineCollection({
       /**
        * A clip played on hover instead, which fades in over the picture once
        * its first frame is ready: one that begins on the picture itself comes
-       * in unnoticed. Lives in public/video/, referenced by an absolute path
-       * (/video/name.mp4), and fetched only when the pointer arrives. The
-       * Worker serves it, so that Safari will play it (src/worker.js).
+       * in unnoticed. Kept in public/clips/ but asked for under /video/
+       * (/video/name.mp4), where no file is, so that the Worker serves it and
+       * Safari will play it (src/worker.js). Fetched only when the pointer
+       * arrives.
        */
       videoHover: z.string().optional(),
       /**

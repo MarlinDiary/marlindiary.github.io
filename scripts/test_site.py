@@ -46,6 +46,17 @@ class SiteChecks(unittest.TestCase):
     def test_missing_target(self):
         self.reject(self.html.replace('href="#name"', 'href="/missing/"'), 'missing local target')
 
+    def test_clip_is_asked_for_under_video_and_kept_under_clips(self):
+        page = self.html.replace('</body>', '<video src="/video/a.mp4"></video></body>')
+        self.write('index.html', page)
+        (self.root / 'clips').mkdir()
+        self.write('clips/a.mp4', '')
+        self.assertEqual(check_site(self.root), ([], 1))
+        (self.root / 'clips' / 'a.mp4').unlink()
+        (self.root / 'video').mkdir()
+        self.write('video/a.mp4', '')
+        self.reject(page, 'missing local target /video/a.mp4')
+
     def test_missing_fragment(self):
         self.reject(self.html.replace('href="#name"', 'href="#missing"'), 'missing fragment')
 

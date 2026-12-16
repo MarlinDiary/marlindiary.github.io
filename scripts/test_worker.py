@@ -12,8 +12,10 @@ WORKER = Path(__file__).resolve().parent.parent / 'src' / 'worker.js'
 FILE = [i % 251 for i in range(1000)]
 
 # Imports the Worker, hands it each request in turn and prints what it
-# answered. The stand-in for the static assets refuses a Range header, as the
-# Worker must ask them for the whole file, and GitHub must not be asked at all.
+# answered. The stand-in for the static assets keeps the clips under /clips/,
+# where the Worker must look for what is asked for under /video/. It refuses a
+# Range header, as the Worker must ask for the whole file, and GitHub must not
+# be asked at all.
 # It hands the file over in pieces of uneven size, as a stream, and counts how
 # much of it was read. Node has no FixedLengthStream, so it is given one that
 # fails, as the Workers runtime's does, when the bytes are not as many as said.
@@ -49,9 +51,9 @@ const pieces = () => {
 const env = { ASSETS: { async fetch(request) {
   if (request.headers.has('range')) throw new Error('Range reached the assets');
   const path = new URL(request.url).pathname;
-  if (path === '/video/clip.mp4')
+  if (path === '/clips/clip.mp4')
     return new Response(pieces(), { headers: { 'Content-Type': 'video/mp4', 'Content-Length': '1000', ETag: '"abc"' } });
-  if (path === '/video/unsized.mp4')
+  if (path === '/clips/unsized.mp4')
     return new Response(pieces(), { headers: { 'Content-Type': 'video/mp4', ETag: '"abc"' } });
   return new Response('Not found', { status: 404 });
 } } };

@@ -77,8 +77,8 @@ at fault, rather than quietly dropping a co-author from the page.
 
 Thumbnails are optimised at build time by `astro:assets` (WebP/AVIF, correct
 dimensions), and so is `imageHover`. `videoHover` plays while the pointer is
-over the thumbnail, or a finger holds it; it lives in `public/video/` and is
-fetched only then. When the pointer leaves, the clip goes back to its first
+over the thumbnail, or a finger holds it; it is kept in `public/clips/`, named
+under `/video/` (see Hosting), and fetched only then. When the pointer leaves, the clip goes back to its first
 frame the shorter way: before halfway it plays `videoBack`, after halfway on
 to the end of the loop, both at two and a half times the speed. With a clip,
 `imageHover` is shown only to visitors who ask for less motion, who never see
@@ -134,11 +134,15 @@ changed. `public/92ac3c2989f38de4fdc2baec31d6a1f7.txt` is the key that proves
 those notices come from this site: it is meant to be public, and deleting it
 makes every notice fail.
 
-The clips under `/video/` go through the Worker as well, though they are files
-of the site (`run_worker_first` in `wrangler.jsonc`). Safari plays a video only
-from a server that can send part of a file, and the static assets always send
-all of it; the Worker sends the part (`src/worker.js`, tested by
-`scripts/test_worker.py`).
+The clips go through the Worker as well. Safari plays a video only from a
+server that can send part of a file, and the static assets always send all of
+it. So the clips are kept in `public/clips/` and the pages ask for them under
+`/video/`, where there is no file: the Worker takes those requests, fetches the
+clip from `/clips/` and sends the part asked for (`src/worker.js`, tested by
+`scripts/test_worker.py`). Do not route `/video/` to the Worker with
+`run_worker_first` instead: given a list of addresses, Cloudflare then stops
+sending the Worker any other address with no file, and `/bite/` and `/cue/` go
+404.
 
 GitHub Pages stays on for this repository, under the domain
 `github.chenyeni.com` (a DNS-only record points it at GitHub). It has two jobs:

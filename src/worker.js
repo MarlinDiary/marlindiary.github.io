@@ -19,13 +19,16 @@
  * Only when GitHub has nothing either does the visitor get the site's own 404
  * page.
  *
- * The one exception to the first paragraph is /video/, the clips the paper
- * thumbnails play (Publication.astro): those arrive here even though they are
- * files of the site (run_worker_first in wrangler.jsonc). A browser asks for a
- * video a part at a time, and Safari plays one only from a server that answers
- * with just the part asked for (206 Partial Content). Cloudflare's static
- * assets answer every such request with the whole file instead, so here the
- * file is fetched whole and the part asked for passed on as it arrives.
+ * The other addresses that arrive here are under /video/: the clips the paper
+ * thumbnails play (Publication.astro). A browser asks for a video a part at a
+ * time, and Safari plays one only from a server that answers with just the
+ * part asked for (206 Partial Content). Cloudflare's static assets answer
+ * every such request with the whole file instead. So the clips are kept under
+ * /clips/, and the pages ask for them under /video/, where there is no file:
+ * the request comes here, and the file is fetched whole and the part asked
+ * for passed on as it arrives. Cloudflare could instead be told to run the
+ * Worker first for /video/ (run_worker_first), but then it runs the Worker for
+ * no address it was not told of: /bite/ and /cue/ went 404 that way.
  *
  * Plain JavaScript rather than TypeScript: the Workers runtime's types are not
  * installed here, and this is all the code the Worker has.
@@ -46,20 +49,22 @@ const SECURITY = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
 };
 
-// The thumbnails' clips, files of the site that arrive here all the same.
+// Where the thumbnails' clips are asked for, and where they are kept.
 const VIDEO = '/video/';
+const CLIPS = '/clips/';
 
 /**
- * A clip under /video/, whole or the part a Range header asks for.
+ * A clip asked for under /video/, whole or the part a Range header asks for.
  *
  * @param {Request} request
+ * @param {URL} url the request's
  * @param {{ ASSETS: { fetch(request: Request): Promise<Response> } }} env
  */
-async function video(request, env) {
+async function video(request, url, env) {
   // Asked for whole, and without the request's conditions: both are dealt
   // with here. Anything but the file itself, such as the 404 page for a name
   // that matches none, goes back as it is.
-  const file = await env.ASSETS.fetch(new Request(request.url));
+  const file = await env.ASSETS.fetch(new Request(new URL(CLIPS + url.pathname.slice(VIDEO.length), url)));
   if (file.status !== 200) return file;
 
   // The tag names these exact bytes, so it is a strong one even if the
@@ -185,7 +190,7 @@ export default {
     if (request.method !== 'GET' && request.method !== 'HEAD') return env.ASSETS.fetch(request);
 
     const url = new URL(request.url);
-    if (url.pathname.startsWith(VIDEO)) return video(request, env);
+    if (url.pathname.startsWith(VIDEO)) return video(request, url, env);
 
     const headers = new Headers();
     for (const name of FORWARDED) {

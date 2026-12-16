@@ -87,7 +87,12 @@ def check_site(root, source=None):
         url = urlsplit(urljoin(base, href))
         if url.scheme not in ('http', 'https') or url.netloc != urlsplit(origin).netloc:
             return None, url
-        path = (root / unquote(url.path).lstrip('/')).resolve()
+        local = unquote(url.path)
+        # The clips are asked for under /video/, where no file is, so that the
+        # Worker answers: it serves them from /clips/ (src/worker.js).
+        if local.startswith('/video/'):
+            local = '/clips/' + local[len('/video/'):]
+        path = (root / local.lstrip('/')).resolve()
         if not path.is_relative_to(root):
             return None, url
         if path.is_dir():
