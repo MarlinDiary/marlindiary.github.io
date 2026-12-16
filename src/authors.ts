@@ -43,6 +43,11 @@ export const authors = {
     last: 'Dietrich',
     website: 'https://people.wgtn.ac.nz/jens.dietrich',
   },
+  shawnRasheed: {
+    first: 'Shawn',
+    last: 'Rasheed',
+    website: 'https://people.wgtn.ac.nz/shawn.rasheed',
+  },
   paulDenny: {
     first: 'Paul',
     last: 'Denny',

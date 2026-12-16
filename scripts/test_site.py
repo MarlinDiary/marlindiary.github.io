@@ -78,6 +78,15 @@ class SiteChecks(unittest.TestCase):
         schema = '{"@context":"https://schema.org","@type":"ScholarlyArticle","headline":"Paper","url":"https://doi.org/example"}'
         self.reject(self.html.replace('</head>', f'<script type="application/ld+json">{schema}</script></head>'), 'paper missing')
 
+    def test_paper_without_address_needs_only_its_title_in_llms(self):
+        schema = '{"@context":"https://schema.org","@type":"ScholarlyArticle","headline":"Paper"}'
+        self.write('index.html', self.html.replace('</head>', f'<script type="application/ld+json">{schema}</script></head>'))
+        self.write('llms.txt', '# Example\n- Paper: Under review 2026.\n')
+        self.assertEqual(check_site(self.root), ([], 1))
+        self.write('llms.txt', '# Example\n')
+        errors, _ = check_site(self.root)
+        self.assertTrue(any('paper missing' in error for error in errors), errors)
+
     def test_draft_published(self):
         source = self.root / 'source'
         source.mkdir()

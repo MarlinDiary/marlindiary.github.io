@@ -146,8 +146,11 @@ def check_site(root, source=None):
                     f'{url}: JSON-LD missing schema.org context')
             for node in nodes(data):
                 if node.get('@type') == 'ScholarlyArticle':
-                    require(bool(node.get('headline')) and bool(node.get('url'))
-                            and node['headline'] in llms and node['url'] in llms,
+                    # A paper under review with no preprint yet has no address
+                    # to give, and the page omits `url` for it: then only its
+                    # title has to match.
+                    require(bool(node.get('headline')) and node['headline'] in llms
+                            and (not node.get('url') or node['url'] in llms),
                             f'{url}: paper missing from llms.txt')
                 if node.get('@type') == 'Person' and node.get('@id') == origin + '/#person':
                     name = node.get('name', '')
