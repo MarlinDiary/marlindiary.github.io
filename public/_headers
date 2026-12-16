@@ -1,6 +1,7 @@
-# Response headers, read by Cloudflare when it serves the site; this file is
-# not itself served. Every block whose path matches applies, so a file under
-# /_astro/ gets both.
+# Response headers, read by Cloudflare when it serves the site's own files;
+# this file is not itself served, and it does not reach what the Worker passes
+# on from GitHub (src/worker.js sets its own). Every block whose path matches
+# applies, so a file under /_astro/ gets both of the first two.
 
 # Security headers, on every response.
 #
@@ -28,7 +29,54 @@
 
 # Everything under /_astro/ carries a hash of its contents in its name, so a
 # changed file arrives at a new address: these can be kept for a year without
-# ever going stale. Everything else keeps Cloudflare's default, which has the
-# browser check back on each visit, so an edit is live as soon as it deploys.
+# ever going stale.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Pages are kept for five minutes. A page is fetched ahead as soon as a link to
+# it is on screen (data-astro-prefetch in Base.astro). With Cloudflare's
+# default (max-age=0, and no ETag on HTML to check it against), that copy was
+# stale on arrival, and a click fetched the page again from scratch. Kept for
+# five minutes, the copy is what the click shows. The cost: for up to five
+# minutes after a deploy, a visitor who already holds a page may see the old
+# one until they reload. A new top-level page needs a block here too; posts are
+# covered by /blog/*.
+#
+# Each block detaches Cache-Control before setting it, because two blocks
+# matching one address would otherwise join their values with a comma.
+/
+  ! Cache-Control
+  Cache-Control: public, max-age=300
+
+/cv/
+  ! Cache-Control
+  Cache-Control: public, max-age=300
+
+/blog/
+  ! Cache-Control
+  Cache-Control: public, max-age=300
+
+/blog/*
+  ! Cache-Control
+  Cache-Control: public, max-age=300
+
+# The icons and the web app manifest. Every page's <head> names them, and the
+# ClientRouter swaps the <head> on each click, so under the default every click
+# asked for them again. They hardly ever change, so a day is plenty.
+/favicon.ico
+  Cache-Control: public, max-age=86400
+
+/favicon-32.png
+  Cache-Control: public, max-age=86400
+
+/favicon-192.png
+  Cache-Control: public, max-age=86400
+
+/apple-touch-icon.png
+  Cache-Control: public, max-age=86400
+
+/icon-512.png
+  Cache-Control: public, max-age=86400
+
+/manifest.webmanifest
+  Cache-Control: public, max-age=86400
