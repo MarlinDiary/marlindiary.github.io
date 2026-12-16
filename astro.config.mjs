@@ -7,6 +7,10 @@ import rehypeKatex from 'rehype-katex';
 import rehypeExternalLinks from 'rehype-external-links';
 import pruneOriginals from './src/prune-originals';
 import permanentRedirects from './src/permanent-redirects';
+import { postDates } from './src/sitemap-lastmod';
+
+const SITE = 'https://chenyeni.com';
+const lastmods = postDates(SITE);
 
 const codeThemeLight = JSON.parse(
   readFileSync(new URL('./src/code-theme-light.json', import.meta.url), 'utf8')
@@ -16,8 +20,19 @@ const codeThemeDark = JSON.parse(
 );
 
 export default defineConfig({
-  site: 'https://chenyeni.com',
-  integrations: [sitemap(), pruneOriginals(), permanentRedirects()],
+  site: SITE,
+  integrations: [
+    // Each post with the date it last changed (src/sitemap-lastmod.ts); the
+    // other pages go out without one.
+    sitemap({
+      serialize(item) {
+        const lastmod = lastmods.get(item.url);
+        return lastmod ? { ...item, lastmod: lastmod.toISOString() } : item;
+      },
+    }),
+    pruneOriginals(),
+    permanentRedirects(),
+  ],
   /*
    * Every page carries its styles in its own <head> instead of linking them.
    * They are small (about 5 KB compressed per page), and a linked stylesheet

@@ -14,6 +14,14 @@ export const site = {
    */
   chineseName: '倪晨烨',
 
+  /**
+   * The name's two parts, for the structured data of the homepage and CV.
+   * Chenye is the given name and Ni the family name, which neither order of
+   * the name tells a reader for certain.
+   */
+  givenName: 'Chenye',
+  familyName: 'Ni',
+
   /** Homepage headline. Falls back to `Hello, I'm ${name}` when empty. */
   greeting: "Kia ora, I'm Chenye Ni",
 

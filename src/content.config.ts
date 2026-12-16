@@ -90,6 +90,14 @@ const blog = defineCollection({
   schema: z.object({
     title: z.string(),
     date: z.coerce.date(),
+
+    /**
+     * When the post was last revised in substance, if it has been. Not shown:
+     * it is the post's dateModified in the structured data and its lastmod in
+     * the sitemap, which tell a search engine the post is worth fetching again.
+     * Leave it out for a post as first written; a typo fixed is not a revision.
+     */
+    updated: z.coerce.date().optional(),
     description: z.string().optional(),
 
     /**

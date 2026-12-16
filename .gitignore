@@ -20,3 +20,6 @@ pnpm-debug.log*
 
 # macOS
 .DS_Store
+
+# Written by scripts/indexnow.py during a deploy.
+indexnow-urls.txt

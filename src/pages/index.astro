@@ -101,6 +101,8 @@ const jsonLd = {
       '@id': `${origin}/#person`,
       name: site.name,
       alternateName: site.chineseName,
+      givenName: site.givenName,
+      familyName: site.familyName,
       url: `${origin}/`,
       // The sentence a model quotes when asked who this is. Without it, it has
       // to compose one from the prose, and what it composes is not always right.
@@ -212,7 +214,11 @@ const jsonLd = {
       </div>
 
       <div class="intro__text">
-        <h1><span class="screen-only">{greeting}</span><span class="print-only">{site.name}</span></h1>
+        {/* On paper the heading is the name alone, drawn from data-print-name by
+            the print styles below. Kept out of the markup, a crawler or a
+            language model reading the page gets the greeting by itself, where
+            a second, hidden name used to run straight on from it. */}
+        <h1 data-print-name={site.name}><span class="screen-only">{greeting}</span></h1>
         {site.bio.map((para) => <p set:html={keepDashes(externalLinksInHtml(para))} />)}
       </div>
     </div>
@@ -516,6 +522,10 @@ const jsonLd = {
       text-align: center;
       font-size: 28pt;
       margin-bottom: 6mm;
+    }
+
+    .intro__text h1::after {
+      content: attr(data-print-name);
     }
 
     .intro__text p {

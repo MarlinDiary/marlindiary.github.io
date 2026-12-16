@@ -66,6 +66,12 @@ jobs:
           rm -rf previous-assets
           mv own-assets previous-assets
 
+      # Which pages differ from the ones live now, before this deploy replaces
+      # them: the list IndexNow is told about once the deploy is live.
+      - name: Find the pages this deploy changes
+        continue-on-error: true
+        run: python3 scripts/indexnow.py changed dist
+
       # Uploads dist/ as the Worker's static assets, per wrangler.jsonc. The
       # token lives in the repository's secrets; the account it deploys to is
       # named in wrangler.jsonc.
@@ -75,6 +81,12 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           wranglerVersion: '4.173.1'
           command: deploy
+
+      # Tells Bing and the other IndexNow engines which pages changed, so they
+      # fetch them now rather than on their next crawl. See scripts/indexnow.py.
+      - name: Tell search engines what changed
+        continue-on-error: true
+        run: python3 scripts/indexnow.py submit
 
       # This build's own /_astro/ files, for the next deploy to keep. Saved
       # only once this deploy has gone live.

@@ -118,7 +118,11 @@ assets of the Worker `chenyeni` (`wrangler.jsonc`). It needs the repository
 secret `CLOUDFLARE_API_TOKEN`. Pages stay in browsers for five minutes
 (`public/_headers`), so each deploy also carries over the previous deploy's
 `/_astro/` files, kept in the Actions cache: a page from just before a deploy
-still finds its images, fonts and scripts.
+still finds its images, fonts and scripts. Once a deploy is live,
+`scripts/indexnow.py` tells Bing and the other IndexNow engines which pages it
+changed. `public/92ac3c2989f38de4fdc2baec31d6a1f7.txt` is the key that proves
+those notices come from this site: it is meant to be public, and deleting it
+makes every notice fail.
 
 GitHub Pages stays on for this repository, under the domain
 `github.chenyeni.com` (a DNS-only record points it at GitHub). It has two jobs:

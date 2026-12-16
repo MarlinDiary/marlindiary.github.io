@@ -23,14 +23,18 @@ const origin = Astro.site!.origin;
 // the card's fonts cannot set shows the homepage's.
 const card = hasShareCard(post.data) ? { src: `/og/blog/${post.id}.jpg`, alt: post.data.title } : undefined;
 
+const url = `${origin}/blog/${post.id}/`;
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
   headline: post.data.title,
   datePublished: post.data.date.toISOString(),
+  dateModified: (post.data.updated ?? post.data.date).toISOString(),
   ...(post.data.description ? { description: post.data.description } : {}),
   ...(card ? { image: `${origin}${card.src}` } : {}),
-  url: `${origin}/blog/${post.id}/`,
+  url,
+  mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+  inLanguage: 'en',
   author: { '@type': 'Person', '@id': `${origin}/#person`, name: site.name, url: `${origin}/` },
 };
 
