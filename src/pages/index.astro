@@ -64,8 +64,27 @@ const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAI
  * default: this is a photograph of a face at a size where the eyes are only a
  * few dozen pixels across, and default WebP leaves visible mottling in the skin.
  */
-const renderAvatar = (image: ImageMetadata) =>
-  getImage({ src: image, width: 252, densities: [2, 3], format: 'webp', quality: 90 });
+const renderAvatar = async (image: ImageMetadata) => {
+  const [webp, avif] = await Promise.all([
+    getImage({ src: image, width: 252, densities: [2, 3], format: 'webp', quality: 90 }),
+    getImage({ src: image, width: 252, densities: [2, 3], format: 'avif', quality: AVATAR_AVIF_QUALITY }),
+  ]);
+  return { ...webp, avif };
+};
+
+/*
+ * Each frame also as AVIF, offered first; the WebP stays for a browser
+ * without it. At quality 75 every one of the six photographs, at every size,
+ * is at least as close to its original as the WebP at 90 (PSNR, measured
+ * picture by picture; the AVIF needed 71 to 75), and a quarter smaller: a
+ * phone's two frames came to 108KB and come to 80KB, which on a slow phone
+ * puts the portrait on screen sooner.
+ */
+const AVATAR_AVIF_QUALITY = 75;
+
+// Every density of a rendered frame, 1x included, for a <source>.
+const allDensities = (frame: { src: string; srcSet: { attribute: string } }) =>
+  `${frame.src} 1x, ${frame.srcSet.attribute}`;
 
 const [restLight, restDark, hoverLight, hoverDark, awakeLight, awakeDark] = await Promise.all([
   avatar && renderAvatar(avatar),
@@ -196,12 +215,22 @@ const jsonLd = {
             <picture>
               {restDark && (
                 <source
+                  type="image/avif"
                   media="screen and (prefers-color-scheme: dark)"
-                  srcset={`${restDark.src} 1x, ${restDark.srcSet.attribute}`}
+                  srcset={allDensities(restDark.avif)}
                   width={252}
                   height={252}
                 />
               )}
+              {restDark && (
+                <source
+                  media="screen and (prefers-color-scheme: dark)"
+                  srcset={allDensities(restDark)}
+                  width={252}
+                  height={252}
+                />
+              )}
+              <source type="image/avif" srcset={allDensities(restLight.avif)} width={252} height={252} />
               <img
                 src={restLight.src}
                 srcset={restLight.srcSet.attribute}
@@ -227,12 +256,22 @@ const jsonLd = {
               )}
               {hoverDark && (
                 <source
+                  type="image/avif"
                   media="screen and (prefers-color-scheme: dark)"
-                  srcset={`${hoverDark.src} 1x, ${hoverDark.srcSet.attribute}`}
+                  srcset={allDensities(hoverDark.avif)}
                   width={252}
                   height={252}
                 />
               )}
+              {hoverDark && (
+                <source
+                  media="screen and (prefers-color-scheme: dark)"
+                  srcset={allDensities(hoverDark)}
+                  width={252}
+                  height={252}
+                />
+              )}
+              <source type="image/avif" srcset={allDensities(hoverLight.avif)} width={252} height={252} />
               {/* Low priority: nothing shows this frame until a hover, the
                   first blink a second after load, or, where the eyes follow
                   the pointer, the pointer coming near. So it waits behind the
@@ -263,12 +302,22 @@ const jsonLd = {
               <source media="(any-hover: hover), (prefers-reduced-motion: reduce)" srcset={BLANK} />
               {awakeDark && (
                 <source
+                  type="image/avif"
                   media="screen and (prefers-color-scheme: dark)"
-                  srcset={`${awakeDark.src} 1x, ${awakeDark.srcSet.attribute}`}
+                  srcset={allDensities(awakeDark.avif)}
                   width={252}
                   height={252}
                 />
               )}
+              {awakeDark && (
+                <source
+                  media="screen and (prefers-color-scheme: dark)"
+                  srcset={allDensities(awakeDark)}
+                  width={252}
+                  height={252}
+                />
+              )}
+              <source type="image/avif" srcset={allDensities(awakeLight.avif)} width={252} height={252} />
               <img
                 src={awakeLight.src}
                 srcset={awakeLight.srcSet.attribute}
@@ -288,6 +337,64 @@ const jsonLd = {
           srcset={restLight.srcSet.attribute} alt={site.name}
           width={252} height={252} data-dark-native />}
       </div>
+      {/* The paper covers further down wait for the portrait. Lazy as they
+          are, a browser fetches the first few at once (they are within its
+          reach), and on a slow phone they shared the line with the portrait:
+          it appeared at 2.24 s, and at 1.80 s with them waiting, while the
+          covers, below the fold, came 0.1 s later. Each cover hands itself in
+          (Publication.astro) and gets its files back when the portrait has
+          loaded, or after 3 s whatever happens. Without JavaScript nothing
+          waits. */}
+      <script is:inline>
+        (function () {
+          var wait = (window.__coverWait = { list: [], done: false });
+          wait.hold = function (picture) {
+            if (wait.done || !picture) return;
+            picture.querySelectorAll('source[srcset], img[srcset]').forEach(function (el) {
+              el.setAttribute('data-wait-srcset', el.getAttribute('srcset'));
+              el.removeAttribute('srcset');
+            });
+            // Taken away rather than swapped for a blank: a lazy picture that
+            // has loaded anything at all loads its next source at once, so
+            // all five arrived together, where lazily only the first few do.
+            var img = picture.querySelector('img[src]');
+            if (img) {
+              img.setAttribute('data-wait-src', img.getAttribute('src'));
+              img.removeAttribute('src');
+            }
+            wait.list.push(picture);
+          };
+          function go() {
+            if (wait.done) return;
+            wait.done = true;
+            wait.list.forEach(function (picture) {
+              picture.querySelectorAll('[data-wait-srcset]').forEach(function (el) {
+                el.setAttribute('srcset', el.getAttribute('data-wait-srcset'));
+                el.removeAttribute('data-wait-srcset');
+              });
+              picture.querySelectorAll('[data-wait-src]').forEach(function (el) {
+                el.setAttribute('src', el.getAttribute('data-wait-src'));
+                el.removeAttribute('data-wait-src');
+              });
+            });
+          }
+          var portrait = Array.prototype.filter.call(
+            document.querySelectorAll('.intro__avatar picture img'),
+            function (img) { return !img.closest('.intro__avatar-hover'); }
+          );
+          var left = portrait.length;
+          function one() { if (--left <= 0) go(); }
+          portrait.forEach(function (img) {
+            if (img.complete) one();
+            else {
+              img.addEventListener('load', one, { once: true });
+              img.addEventListener('error', one, { once: true });
+            }
+          });
+          if (!portrait.length) go();
+          setTimeout(go, 3000);
+        })();
+      </script>
 
       <div class="intro__text">
         {/* On paper the heading is the name alone, drawn from data-print-name by

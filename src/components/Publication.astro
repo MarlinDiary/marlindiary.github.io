@@ -247,21 +247,27 @@ const backSources = live ? [] : sources(videoBack, videoBackPhone);
     {live && <canvas class="pub__live" aria-hidden="true" width="384" height="384"></canvas>}
     {
       cover ? (
-        <picture class="pub__frame">
-          <source type="image/avif" media={PHONE} srcset={cover.bandAvif} sizes={PHONE_SIZES} />
-          <source type="image/avif" srcset={cover.squareAvif} sizes={THUMB_SIZES} />
-          <img
-            src={cover.fallback}
-            srcset={cover.squareWebp}
-            sizes={THUMB_SIZES}
-            alt={imageAlt ?? title}
-            draggable="false"
-            loading="lazy"
-            decoding="async"
-            width={cover.size}
-            height={cover.size}
-          />
-        </picture>
+        <>
+          <picture class="pub__frame">
+            <source type="image/avif" media={PHONE} srcset={cover.bandAvif} sizes={PHONE_SIZES} />
+            <source type="image/avif" srcset={cover.squareAvif} sizes={THUMB_SIZES} />
+            <img
+              src={cover.fallback}
+              srcset={cover.squareWebp}
+              sizes={THUMB_SIZES}
+              alt={imageAlt ?? title}
+              draggable="false"
+              loading="lazy"
+              decoding="async"
+              width={cover.size}
+              height={cover.size}
+            />
+          </picture>
+          {/* On the home page the cover waits for the portrait to load
+              (src/pages/index.astro); elsewhere nothing waits. Right after
+              the picture, so it runs before the browser asks for it. */}
+          <script is:inline>window.__coverWait&&window.__coverWait.hold(document.currentScript.previousElementSibling)</script>
+        </>
       ) : image ? (
         <picture class="pub__frame">
           {imageBandAvif && (
@@ -843,6 +849,11 @@ const backSources = live ? [] : sources(videoBack, videoBackPhone);
     opacity: 0;
     transition: opacity 180ms ease;
     z-index: 1;
+  }
+  /* A cover waiting for the portrait (index.astro) has no source for a
+     moment; an empty picture would show its alt text in some browsers. */
+  .pub__frame img:not([src]) {
+    visibility: hidden;
   }
   @media print {
     .pub__live { display: none; }

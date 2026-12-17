@@ -41,6 +41,10 @@ export default defineConfig({
    * not overlap with anything.
    */
   build: { inlineStylesheets: 'always' },
+  // What ClientRouter switches on by itself (every link prefetched on hover),
+  // spelled out so that a script may import astro:prefetch: Base.astro
+  // prefetches the nav once the page has loaded.
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   markdown: {
     // Astro 7 defaults to Sätteri, which has no math support, so the pipeline
     // is switched back to remark/rehype. Math is rendered to HTML at build

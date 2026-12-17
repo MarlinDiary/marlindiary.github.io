@@ -192,19 +192,19 @@ const linkedinProfile = alsoKnownAs.find((href) => href.startsWith('https://www.
       !bare && (
         <div class="wrap">
           <nav class="nav">
-            {/* Prefetched as soon as the page loads rather than on hover. Under
-                ClientRouter a click is a fetch, and nothing on screen changes
-                until it returns; a cold fetch has taken over four seconds.
-                Hover starts too late to cover that, and a phone never hovers.
-                It is three small documents at the lowest priority. Astro
-                prefetches each address once per visit, so the copy has to
-                last: public/_headers keeps it fresh for five minutes and shows
-                it at once for a week after that, fetching a new one behind it. */}
+            {/* Prefetched once the page has loaded rather than on hover (the
+                script below). Under ClientRouter a click is a fetch, and
+                nothing on screen changes until it returns; a cold fetch has
+                taken over four seconds. Hover starts too late to cover that,
+                and a phone never hovers. It is three small documents at the
+                lowest priority. Astro prefetches each address once per visit,
+                so the copy has to last: public/_headers keeps it fresh for
+                five minutes and shows it at once for a week after that,
+                fetching a new one behind it. */}
             {navItems.map((item) => (
               <a
                 href={item.href}
                 data-label={item.label}
-                data-astro-prefetch="load"
                 aria-current={isCurrent(item.href) ? 'page' : undefined}
               >
                 {item.label}
@@ -326,6 +326,25 @@ const linkedinProfile = alsoKnownAs.find((href) => href.startsWith('https://www.
         },
         { capture: true }
       );
+    </script>
+
+    <script>
+      import { prefetch } from 'astro:prefetch';
+
+      // The nav's pages are prefetched (see the nav) once this page has loaded
+      // and the browser is idle. Astro's own "load" strategy starts them with
+      // the page: on a slow phone they took a share of the line while the
+      // portrait was still arriving, and it appeared 0.1 s later. Each address
+      // is fetched once per visit; the page on screen is skipped.
+      const ahead = () => {
+        for (const link of document.querySelectorAll<HTMLAnchorElement>('.nav a[href]')) prefetch(link.href);
+      };
+      const idle = () =>
+        'requestIdleCallback' in window ? requestIdleCallback(ahead, { timeout: 2000 }) : setTimeout(ahead, 300);
+      const afterLoad = () =>
+        document.readyState === 'complete' ? idle() : addEventListener('load', idle, { once: true });
+      afterLoad();
+      document.addEventListener('astro:page-load', afterLoad);
     </script>
 
     {/* The hello printed in the browser console; see src/console-greeting.ts. */}

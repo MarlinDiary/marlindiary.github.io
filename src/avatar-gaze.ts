@@ -438,12 +438,16 @@ export function mountGaze(
   // The canvas is as many pixels across as the portrait is on screen.
   const pixels = () => Math.max(1, Math.round(box.getBoundingClientRect().width * devicePixelRatio));
 
-  // Which sitting an image shows: the dark photos come from the <source>
-  // ahead of it, whose candidates its currentSrc ends with.
+  // Which sitting an image shows: the dark photos come from the <source>s
+  // for the dark scheme ahead of it (AVIF and WebP), whose candidates its
+  // currentSrc ends with. The light AVIF has a <source> too, without that
+  // media query, so only those for the dark scheme count.
   const isDark = (img: HTMLImageElement) =>
-    [...(img.parentElement?.querySelectorAll('source') ?? [])].some((source) =>
-      source.srcset.split(',').some((candidate) => img.currentSrc.endsWith(candidate.trim().split(/\s+/)[0]))
-    );
+    [...(img.parentElement?.querySelectorAll('source') ?? [])]
+      .filter((source) => source.media.includes('prefers-color-scheme: dark'))
+      .some((source) =>
+        source.srcset.split(',').some((candidate) => img.currentSrc.endsWith(candidate.trim().split(/\s+/)[0]))
+      );
 
   const keyNow = (n: number) => `${n}|${rest.currentSrc}|${awake.currentSrc}`;
 

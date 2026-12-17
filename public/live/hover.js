@@ -11,6 +11,75 @@
   const near=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
     for(const entry of entries)mounted.get(entry.target)?.near(entry.isIntersecting);
   },{rootMargin:'100% 0px'}):null;
+  // chenyeni.com: on a computer, each painting is made ready ahead, once the
+  // page has loaded and the browser is idle, one painting at a time as each
+  // comes within a screen of view: its art fetched and decoded, then its loop
+  // built (for the pool and the doll, a fifth of a second of setting up that
+  // no download saves). The first hover then waits only for the intent, as
+  // every later one does. A painting made ready shows its first frame, which
+  // is its cover.
+  //
+  // Only where it costs nothing a visitor would feel: not on a touch screen
+  // (a finger that lands on a picture is mostly starting a scroll), with
+  // Save-Data, with less motion asked for, or on a line slower than 5 Mbit/s,
+  // judged by how fast this page's own larger files arrived (below). Over slow 4G the doll, hovered first while three
+  // other paintings came ahead, took 4.2 s instead of 2.3. And it stands
+  // aside: for a moment after the pointer reaches any painting, nothing new
+  // is started, so the one pointed at has the line; nor while the page is
+  // being scrolled. Building a loop holds the main thread: 20–28 ms for the
+  // three light paintings on an ordinary laptop and about 65 for the doll and
+  // the pool, but 50–80 and 170–200 on one four times slower, where they
+  // broke up a scroll. So the light ones are built first, and a machine that
+  // takes over 60 ms for one of them (or over 100 for any) gets no more built
+  // ahead: their art is still fetched, and they are built when the pointer
+  // arrives, as before.
+  const computer=matchMedia('(any-hover: hover) and (pointer: fine)');
+  const connection=navigator.connection;
+  function mbps(){
+    let best=0;
+    for(const e of performance.getEntriesByType('resource')){
+      const ms=e.responseEnd-e.responseStart;
+      if(e.transferSize>20480&&ms>0)best=Math.max(best,e.transferSize*8/ms/1000);
+    }
+    return best;
+  }
+  // How fast this page's own files came decides first; the browser's estimate
+  // only stands in without them, as early in a session it can be far off
+  // (1.45 Mbit/s reported where files were arriving at gigabits).
+  function frugal(){
+    if(reduced.matches||!computer.matches||connection?.saveData)return true;
+    if(/2g|3g/.test(connection?.effectiveType||''))return true;
+    const seen=mbps();
+    if(seen>0)return seen<5;
+    return connection?.downlink>0&&connection.downlink<5;
+  }
+  const idle=fn=>'requestIdleCallback' in window?requestIdleCallback(fn,{timeout:2000}):setTimeout(fn,200);
+  const queue=[];let fetching=false,loaded=document.readyState==='complete',pointed=-1e9,scrolled=-1e9,slow=false;
+  addEventListener('scroll',()=>{scrolled=performance.now()},{passive:true,capture:true});
+  const HEAVY=['matryoshka','pool'];
+  function built(host){
+    const t=performance.now();
+    return Promise.resolve(mounted.get(host)?.prepare()).then(()=>{
+      if(performance.now()-t>(HEAVY.includes(host.dataset.chenye)?100:60))slow=true;
+    });
+  }
+  function pump(){
+    if(fetching||!loaded||frugal())return;
+    const wait=Math.max(pointed+1500,scrolled+1000)-performance.now();
+    if(wait>0){setTimeout(()=>idle(pump),wait);return}
+    // The light paintings first, to learn what building costs here.
+    const at=queue.findIndex(h=>!HEAVY.includes(h.dataset.chenye));
+    const host=queue.splice(at<0?0:at,1)[0];if(!host)return;
+    fetching=true;
+    const next=()=>{fetching=false;idle(pump)};
+    const calm=()=>performance.now()-Math.max(pointed+500,scrolled)>1000;
+    ChenyeLoops.load(host.dataset.chenye)
+      .then(()=>new Promise(done=>idle(done)))
+      .then(()=>slow||!calm()||frugal()?null:built(host))
+      .then(next,next);
+  }
+  function ahead(host){if(!queue.includes(host))queue.push(host);idle(pump)}
+  if(!loaded)addEventListener('load',()=>{loaded=true;idle(pump)},{once:true});
   function bind(host){
     const canvas=host.querySelector('canvas');
     if(!canvas||mounted.has(host))return;
@@ -74,24 +143,33 @@
         canvas.style.transition='none';canvas.style.opacity='1';held=true;
       },()=>{});
     }
-    async function start(){
-      if(!active()||loading)return;
+    // chenyeni.com: the loop is made in prepare(), which a mouse's arrival
+    // calls at once, so building it (fetching and decoding the art if that
+    // has not been done ahead, compiling the shaders) overlaps the tenth of a
+    // second spent waiting for intent. A painting made ready and then left
+    // shows its first frame, which is its cover.
+    let building=null;
+    function prepare(){
+      if(dead||reduced.matches)return Promise.resolve(null);
       const want=shape();
       // The browser has picked another cover since (the window was resized or
       // turned): start again from that one.
       if(loop&&!loop.playing&&(canvas.width!==want.size||canvas.height!==(want.height||want.size))){loop.destroy();loop=null}
-      if(!loop){
-        loading=true;
-        try{
-          const dpr=window.devicePixelRatio||1;
-          loop=await ChenyeLoops.create(canvas,host.dataset.chenye,{
-            ...want,fps:dpr>2?30:60,onrest:hide
-          });
-        }catch(e){console.warn('Keeping the original picture.',e);held=false;hide();return}
-        finally{loading=false}
-      }
-      if(dead){loop.destroy();return}
-      if(active()){show();loop.play()}
+      if(loop)return Promise.resolve(loop);
+      if(building)return building;
+      loading=true;
+      const dpr=window.devicePixelRatio||1;
+      building=ChenyeLoops.create(canvas,host.dataset.chenye,{...want,fps:dpr>2?30:60,onrest:hide})
+        .then(made=>{if(dead){made.destroy();return null}loop=made;return made})
+        .catch(e=>{console.warn('Keeping the original picture.',e);held=false;hide();return null})
+        .finally(()=>{loading=false;building=null});
+      return building;
+    }
+    async function start(){
+      if(!active())return;
+      const ready=await prepare();
+      if(!ready||dead)return;
+      if(active()){show();ready.play()}
     }
     function sync(){
       clearTimeout(timer);
@@ -107,13 +185,17 @@
     function cancel(){
       mouse=focus=false;touch=null;sync();
     }
-    // chenyeni.com: a mouse that arrives starts the painting's download at
-    // once, so the tenth of a second spent waiting for intent overlaps it. Not
-    // a finger: one that lands on a picture is mostly starting a scroll.
+    // chenyeni.com: a mouse that arrives has the painting made ready at once
+    // (prepare, above). Not a finger: one that lands on a picture is mostly
+    // starting a scroll.
     host.addEventListener('pointerenter',e=>{
+      pointed=performance.now();
       if(e.pointerType!=='touch'){
         mouse=true;
-        if(!loop&&!reduced.matches)ChenyeLoops.load(host.dataset.chenye).catch(()=>{});
+        // Not when the page has just scrolled under a pointer at rest: that
+        // is the picture arriving, not the pointer, and building it then
+        // broke up the scroll. A pointer that stays starts it as before.
+        if(!loop&&!building&&!reduced.matches&&pointed-scrolled>300)prepare();
         sync();
       }
     },opt);
@@ -138,7 +220,8 @@
     },opt);
     mounted.set(host,{
       visible(v){inside=v;if(!v)touch=null;sync()},
-      near(v){nearby=v;if(v)hold()},
+      near(v){nearby=v;if(v){hold();ahead(host)}},
+      prepare,
       destroy(){dead=true;held=false;clearTimeout(timer);ctrl.abort();io?.unobserve(host);near?.unobserve(host);loop?.destroy();canvas.style.opacity='0'}
     });
     io?.observe(host);
