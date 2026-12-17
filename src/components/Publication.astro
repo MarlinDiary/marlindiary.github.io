@@ -109,6 +109,23 @@ const avifSrcSet = async (src: ImageMetadata | undefined) =>
     : undefined;
 const [imageAvif, imageHoverAvif] = await Promise.all([avifSrcSet(image), avifSrcSet(imageHover)]);
 
+/*
+ * On a phone the thumbnail is full width and cropped to 16:9 (the styles
+ * below), so it shows only a band of the square picture: the top and bottom it
+ * hides were 42% of what a phone downloaded. That band, cut where the crop
+ * falls by scripts/generate-phone-bands.mjs before every build, is offered to
+ * phones first. The same pixels reach the screen; the five pictures came to
+ * 455KB on a phone as squares and come to 265KB as bands. A picture without a
+ * band gets the square, as before. The media query is the styles' own, screen
+ * included, so a page printed on narrow paper never picks the band.
+ */
+const phoneBands = import.meta.glob<{ default: ImageMetadata }>('../generated/phone-bands/*.png', {
+  eager: true,
+});
+const PHONE = 'screen and (max-width: 767px)';
+const PHONE_SIZES = 'calc(100vw - 40px)';
+const imageBandAvif = await avifSrcSet(phoneBands[`../generated/phone-bands/${entry.id}.png`]?.default);
+
 // Where the phone's 16:9 crop is taken from, for both frames.
 const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
 
@@ -167,6 +184,9 @@ const backSources = live ? [] : sources(videoBack, videoBackPhone);
     {
       image ? (
         <picture class="pub__frame">
+          {imageBandAvif && (
+            <source type="image/avif" media={PHONE} srcset={imageBandAvif} sizes={PHONE_SIZES} />
+          )}
           <source type="image/avif" srcset={imageAvif} sizes={THUMB_SIZES} />
           <Image
             draggable={false}

@@ -2,6 +2,9 @@
 dist/
 .astro/
 
+# Cut from the paper pictures before every build (scripts/generate-phone-bands.mjs).
+src/generated/
+
 # wrangler's local state
 .wrangler/
 

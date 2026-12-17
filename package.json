@@ -7,14 +7,17 @@
     "node": ">=22.23.4"
   },
   "scripts": {
+    "predev": "node scripts/generate-phone-bands.mjs",
     "dev": "astro dev",
+    "prebuild": "node scripts/generate-phone-bands.mjs",
     "build": "astro build && npm run check:site",
     "check:site": "python3 -B -m unittest discover -s scripts -p 'test_*.py' && python3 -B scripts/check_site.py",
     "preview": "astro preview",
     "astro": "astro",
     "generate:favicon": "node scripts/generate-favicon.mjs",
     "generate:console-art": "node scripts/generate-console-art.mjs",
-    "generate:avatar-awake": "node scripts/generate-avatar-awake.mjs"
+    "generate:avatar-awake": "node scripts/generate-avatar-awake.mjs",
+    "generate:phone-bands": "node scripts/generate-phone-bands.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.4.0",
