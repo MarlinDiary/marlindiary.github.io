@@ -278,6 +278,8 @@ const jsonLd = {
 </Base>
 
 <script>
+  import type { Gaze } from '../avatar-gaze';
+
   // Auto-blink for devices without hover.
   //
   // Keyed on `any-hover` rather than `hover`: an iPad with a trackpad still
@@ -301,13 +303,18 @@ const jsonLd = {
 
   let timer: ReturnType<typeof setTimeout> | undefined;
 
-  // Where a pointer can hover, the eyes open and follow it instead
-  // (src/avatar-gaze.ts). Its code is fetched only on such a device, after
-  // load, and only when the photos are the ones it was measured on
-  // (data-gaze-calibrated, from the build). With reduced motion the portrait
-  // keeps the plain swap, which then has no transition either.
-  let gaze: { destroy(): void } | undefined;
+  // The eyes themselves are drawn by src/avatar-gaze.ts where the photos are
+  // the ones it was measured on (data-gaze-calibrated, from the build); its
+  // code is fetched after load. Where a pointer can hover, they open and
+  // follow it. On a touch screen they open on their own shortly after load,
+  // and each blink below sweeps the lids down and up. Where that cannot run,
+  // a touch screen falls back to the photo swap: the open photo over the shut
+  // one (data-blink), faded out and in for a blink (is-blinking). With
+  // reduced motion the portrait keeps the plain swap, with no transition and
+  // no blinking.
+  let gaze: Gaze | undefined;
   let gazeFor: HTMLElement | undefined;
+  let gazeMode: 'auto' | 'follow' | undefined;
 
   const avatar = () => document.querySelector<HTMLElement>('.intro__avatar');
 
@@ -316,7 +323,7 @@ const jsonLd = {
     timer = undefined;
     avatar()?.classList.remove('is-blinking');
     gaze?.destroy();
-    gaze = gazeFor = undefined;
+    gaze = gazeFor = gazeMode = undefined;
   }
 
   function schedule() {
@@ -333,7 +340,8 @@ const jsonLd = {
       return;
     }
 
-    box.classList.add('is-blinking');
+    if (gaze) gaze.blink();
+    else box.classList.add('is-blinking');
     timer = setTimeout(() => {
       box.classList.remove('is-blinking');
       if (!isSecond && Math.random() < DOUBLE_CHANCE) {
@@ -345,26 +353,56 @@ const jsonLd = {
   }
 
   function setup() {
-    stop();
     const box = avatar();
+    const touch = noHover.matches;
+    const moving = !!box && !reduced.matches && !!box.querySelector('.intro__avatar-hover');
+    const mode = box && moving && box.hasAttribute('data-gaze-calibrated') ? (touch ? 'auto' : 'follow') : undefined;
+    // setup() runs twice on a first load, here and on astro:page-load. Eyes
+    // already set up for this page and this kind of input are left as they
+    // are: on a touch screen they start drawing at once, and starting over
+    // threw that work away.
+    if (mode && gazeFor === box && gazeMode === mode) return;
+
+    stop();
     if (!box) return;
-
-    const hasHoverFrame = !!box.querySelector('.intro__avatar-hover');
-    const enabled = noHover.matches && !reduced.matches && hasHoverFrame;
-    box.toggleAttribute('data-blink', enabled);
-    if (enabled) {
-      const firstDelay = FIRST_BLINK_MS + Math.random() * (MIN_GAP_MS - FIRST_BLINK_MS);
-      timer = setTimeout(blink, firstDelay);
+    box.toggleAttribute('data-blink', false);
+    if (!moving) return;
+    if (!mode) {
+      if (touch) photoBlink(box);
+      return;
     }
 
-    if (!noHover.matches && !reduced.matches && hasHoverFrame && box.hasAttribute('data-gaze-calibrated')) {
-      gazeFor = box;
-      import('../avatar-gaze').then(({ mountGaze }) => {
-        // setup() runs twice on a first load, and again on every change of
-        // input or motion setting: mount once, and only on the page still shown.
-        if (gazeFor === box && !gaze) gaze = mountGaze(box);
-      });
-    }
+    gazeFor = box;
+    gazeMode = mode;
+    import('../avatar-gaze').then(
+      ({ mountGaze }) => {
+        // Mount once, and only on the page still shown.
+        if (gazeFor !== box || gaze) return;
+        gaze = mountGaze(box, {
+          mode,
+          failed: () => {
+            gaze = undefined;
+            if (touch && gazeFor === box) photoBlink(box);
+          },
+        });
+        if (touch) {
+          if (gaze) startBlinking();
+          else photoBlink(box);
+        }
+      },
+      () => touch && gazeFor === box && photoBlink(box)
+    );
+  }
+
+  function startBlinking() {
+    clearTimeout(timer);
+    timer = setTimeout(blink, FIRST_BLINK_MS + Math.random() * (MIN_GAP_MS - FIRST_BLINK_MS));
+  }
+
+  // The blink without the drawn eyes: the open photo shown over the shut one.
+  function photoBlink(box: HTMLElement) {
+    box.toggleAttribute('data-blink', true);
+    startBlinking();
   }
 
   /*
@@ -457,8 +495,9 @@ const jsonLd = {
 
   /*
    * Touch devices never get a hover, so the portrait inverts: eyes rest open
-   * and close briefly on a timer. `data-blink` is set from script only when
-   * the device actually lacks hover, so a mouse user is unaffected.
+   * and close briefly on a timer. Mostly the drawn eyes do this (see the
+   * script); `data-blink` is the fallback, set from script only on a touch
+   * screen where they cannot run, so a mouse user is unaffected.
    *
    * The two directions are timed differently on purpose — a real eyelid shuts
    * in roughly half the time it takes to open again.

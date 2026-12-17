@@ -5,9 +5,11 @@
  * eyes open (the hover frame). On a device that can hover, this draws the open
  * eyes itself, on a canvas over the portrait: they open as the pointer
  * arrives, look towards it while it moves over the face, and close when it
- * leaves. Touch screens keep the blinking portrait instead (index.astro). There
- * is no pointer there to follow, and a portrait that took touches for itself
- * would stop the page scrolling under any finger that landed on it.
+ * leaves. A touch screen has no pointer to follow, and a portrait that took
+ * touches for itself would stop the page scrolling under any finger that
+ * landed on it. There the same eyes open on their own and blink now and then,
+ * the lids sweeping down and up rather than one photo fading into the other
+ * (index.astro keeps the time between blinks), and touches pass through.
  *
  * How a frame is drawn. Only a strip across the eyes ever changes. Everything
  * else on the canvas is the resting photo, drawn once, so the canvas matches
@@ -359,12 +361,33 @@ const CLOSE_MS = 140;
 /** How quickly the eyes catch up with the pointer (time constant). */
 const FOLLOW_MS = 37;
 
+/** How long a blink holds the eyes shut, between closing and opening. */
+const SHUT_MS = 40;
+/** On a touch screen, how long after the eyes are ready they open. */
+const WAKE_MS = 350;
+
+export interface Gaze {
+  destroy(): void;
+  /** On a touch screen, closes the eyes and opens them again. */
+  blink(): void;
+}
+
 /**
  * Puts the eyes on the portrait in `box`, which holds the resting photo's
- * <picture> and the open photo's (.intro__avatar-hover). Returns undefined
- * when there is nothing to draw on, and the page keeps its plain hover swap.
+ * <picture> and the open photo's (.intro__avatar-hover).
+ *
+ * `follow`, for a device that can hover: the eyes open while a mouse or pen is
+ * over the face and look towards it. `auto`, for a touch screen: they open on
+ * their own once drawn, stay open, and blink when blink() is called.
+ *
+ * Returns undefined when there is nothing to draw on. If the photos cannot be
+ * drawn after all, the eyes take themselves away and call `failed`, so that
+ * the page can fall back to its plain swap or blink.
  */
-export function mountGaze(box: HTMLElement): { destroy(): void } | undefined {
+export function mountGaze(
+  box: HTMLElement,
+  { mode = 'follow', failed }: { mode?: 'follow' | 'auto'; failed?: () => void } = {}
+): Gaze | undefined {
   const restOrNull = box.querySelector<HTMLImageElement>('picture:not(.intro__avatar-hover) img');
   const awakeOrNull = box.querySelector<HTMLImageElement>('.intro__avatar-hover img');
   const canvas = document.createElement('canvas');
@@ -391,6 +414,10 @@ export function mountGaze(box: HTMLElement): { destroy(): void } | undefined {
   let building: Promise<void> | null = null;
   let goal = 0, phase = 0, eyeX = 0, eyeY = 0, toX = 0, toY = 0, raf = 0, last = 0;
   let pointer: { x: number; y: number } | null = null;
+  // A blink under way (auto): when the lids met, or 0 until they do.
+  let blinking = false, shutAt = 0;
+  // Whether the eyes have opened on their own yet (auto).
+  let woken = false;
 
   // The canvas is as many pixels across as the portrait is on screen.
   const pixels = () => Math.max(1, Math.round(box.getBoundingClientRect().width * devicePixelRatio));
@@ -455,6 +482,13 @@ export function mountGaze(box: HTMLElement): { destroy(): void } | undefined {
     picture = ctx.createImageData(built.w, built.h);
     eyes = { ...built, key };
     draw();
+    // On a touch screen the eyes open on their own, a moment after they are
+    // first drawn. Opened from here rather than when the first build was
+    // asked for: that one can be cut short, and the eyes never opened.
+    if (mode === 'auto' && !woken) {
+      woken = true;
+      setTimeout(() => !abort.signal.aborted && aim(true), WAKE_MS);
+    }
   }
 
   /** Builds the drawing if it is missing or out of date; resolves when ready. */
@@ -462,8 +496,9 @@ export function mountGaze(box: HTMLElement): { destroy(): void } | undefined {
     if (eyes && eyes.key === keyNow(pixels())) return Promise.resolve();
     building ??= build()
       .catch(() => {
-        // Nothing can be drawn here: hand the portrait back to the hover swap.
+        // Nothing can be drawn here: hand the portrait back to the page.
         destroy();
+        failed?.();
       })
       .finally(() => (building = null));
     return building;
@@ -492,8 +527,17 @@ export function mountGaze(box: HTMLElement): { destroy(): void } | undefined {
     if (Math.abs(toX - eyeX) < 0.012) eyeX = toX;
     if (Math.abs(toY - eyeY) < 0.012) eyeY = toY;
     if (!phase && !goal) eyeX = eyeY = toX = toY = 0;
+    // A blink: once the lids have met, hold them a moment, then open.
+    if (blinking && !phase && !goal) {
+      shutAt ||= now;
+      if (now - shutAt >= SHUT_MS) {
+        blinking = false;
+        shutAt = 0;
+        goal = 1;
+      }
+    }
     draw();
-    if (phase !== goal || eyeX !== toX || eyeY !== toY) raf = requestAnimationFrame(update);
+    if (blinking || phase !== goal || eyeX !== toX || eyeY !== toY) raf = requestAnimationFrame(update);
   }
 
   function aim(open: boolean, x = 0, y = 0) {
@@ -517,9 +561,18 @@ export function mountGaze(box: HTMLElement): { destroy(): void } | undefined {
 
   function shut() {
     pointer = null;
+    blinking = false;
     cancelAnimationFrame(raf);
-    raf = goal = phase = eyeX = eyeY = toX = toY = 0;
+    raf = goal = phase = eyeX = eyeY = toX = toY = shutAt = 0;
     canvas.hidden = true;
+  }
+
+  /** Closes the open eyes and opens them again (auto). */
+  function blink() {
+    if (mode !== 'auto' || !eyes || !goal || abort.signal.aborted) return;
+    blinking = true;
+    shutAt = 0;
+    aim(false);
   }
 
   function destroy() {
@@ -527,6 +580,24 @@ export function mountGaze(box: HTMLElement): { destroy(): void } | undefined {
     shut();
     canvas.remove();
     box.removeAttribute('data-gaze');
+  }
+
+  if (mode === 'auto') {
+    // Drawn straight away, there being no pointer to wait for; build() opens
+    // the eyes a moment later. The page shows the resting photo until then,
+    // so they open from exactly what is on screen.
+    ready();
+    // A new image (the colour scheme changed), or a new size (the phone
+    // turned): draw again, as open as the eyes are now.
+    const redraw = () => {
+      eyes = null;
+      ready().then(draw);
+    };
+    for (const img of [rest, awake]) on(img, 'load', redraw);
+    const sizes = new ResizeObserver(() => eyes && eyes.key !== keyNow(pixels()) && redraw());
+    sizes.observe(box);
+    abort.signal.addEventListener('abort', () => sizes.disconnect());
+    return { destroy, blink };
   }
 
   // Mouse and pen only. A touch passes straight through to the page, so it
@@ -572,5 +643,5 @@ export function mountGaze(box: HTMLElement): { destroy(): void } | undefined {
     });
   }
 
-  return { destroy };
+  return { destroy, blink };
 }
