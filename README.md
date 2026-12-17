@@ -56,9 +56,9 @@ year: 2026
 awards: [Oral Presentation]     # optional, several allowed
 blurb: One plain sentence saying what the paper does.
 project: https://...            # optional
-dataset: https://...            # optional, sits at the front of the row
+dataset: https://...            # optional, at the front of the row, after Code
 arxiv: '2601.00010'             # optional, generates both PDF and arXiv links
-github: owner/repo              # optional, generates the Code link
+github: owner/repo              # optional, the Code link, first in the row
 image: ./thumb.jpg              # optional, falls back to a placeholder
 imageHover: ./thumb-hover.jpg   # optional, a second still shown on hover
 links:                          # anything else: Video, Poster, BibTeX
