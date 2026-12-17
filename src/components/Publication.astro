@@ -145,12 +145,23 @@ const encodings = (clip: string, size: 'square' | 'phone', media?: string): Sour
 // version, then the phone version's.
 const sources = (clip?: string, phone?: string): Source[] =>
   clip ? [...encodings(clip, 'square', phone && WIDE), ...(phone ? encodings(phone, 'phone') : [])] : [];
-const hoverSources = sources(videoHover, videoHoverPhone);
-const backSources = sources(videoBack, videoBackPhone);
+const liveScenes: Record<string, string> = {
+  'rustbuildeq': 'pool',
+  'saner27-rebuild': 'fly',
+  'playsemble': 'pearl',
+  'unity-keep-me-updated': 'cj',
+  'lost-in-traversals': 'matryoshka',
+};
+const live = Object.hasOwn(liveScenes, entry.id) ? liveScenes[entry.id] : undefined;
+const hoverSources = live ? [] : sources(videoHover, videoHoverPhone);
+const backSources = live ? [] : sources(videoBack, videoBackPhone);
 ---
 
 <article class="pub">
-  <div class:list={['pub__thumb', { 'has-motion': videoHover }]} style={thumbStyle}>
+  <div class:list={['pub__thumb', { 'has-motion': live || videoHover }]} style={thumbStyle}
+    data-chenye={live} data-variant={live === 'matryoshka' ? 'opening' : undefined}
+    tabindex={live ? 0 : undefined}>
+    {live && <canvas class="pub__live" aria-hidden="true" width="384" height="384"></canvas>}
     {
       image ? (
         <picture class="pub__frame">
@@ -194,7 +205,7 @@ const backSources = sources(videoBack, videoBackPhone);
       everywhere, as before. Each in AV1, HEVC and H.264 (ENCODINGS, above).
     */}
     {
-      videoHover && (
+      !live && videoHover && (
         <span class="pub__motion" aria-hidden="true">
           <video
             class="pub__video is-current"
@@ -275,6 +286,18 @@ const backSources = sources(videoBack, videoBackPhone);
 </article>
 
 <script>
+  // Astro bundles this initializer once, even on pages with several publications.
+  if (!document.querySelector('script[data-chenye-engine]')) {
+    const engine = document.createElement('script');
+    engine.dataset.chenyeEngine = '';
+    engine.src = '/live/engine.js';
+    engine.onload = () => {
+      const hover = document.createElement('script');
+      hover.src = '/live/hover.js';
+      document.head.appendChild(hover);
+    };
+    document.head.appendChild(engine);
+  }
   // Hover-to-play thumbnails, and holding a thumbnail on a touch screen.
   // Delegated on document: ClientRouter swaps only the body, so the listeners
   // survive navigation. The flag stops astro:page-load from registering them
@@ -283,7 +306,7 @@ const backSources = sources(videoBack, videoBackPhone);
     (window as any).__hoverVideoBound = true;
 
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const SEL = '.pub__thumb';
+    const SEL = '.pub__thumb:not([data-chenye])';
 
     const hostOf = (event: Event) => {
       const target = event.target;
@@ -707,6 +730,25 @@ const backSources = sources(videoBack, videoBackPhone);
     }
   }
 
+  .pub__live {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--pub-focus, center);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 180ms ease;
+    z-index: 1;
+  }
+  .pub__thumb[data-chenye]:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+  @media print {
+    .pub__live { display: none; }
+  }
   .pub__thumb :global(img),
   .pub__video {
     display: block;
