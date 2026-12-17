@@ -1,5 +1,6 @@
 ---
-import { existsSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { Image, getImage } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
@@ -8,6 +9,15 @@ import Icon from './Icon.astro';
 import Placeholder from './Placeholder.astro';
 import { linkAttrs } from '../links';
 import { publicationLinks, primaryLink } from '../publications';
+import liveScenes from '../live-paintings.json';
+import coverManifest from '../assets/covers/covers.json';
+
+interface CoverEntry {
+  scene: string;
+  sources: Record<string, string>;
+  square: { w: number; avif: string; webp: string }[];
+  band: { w: number; h: number; top: number; avif: string }[];
+}
 
 interface Props {
   entry: CollectionEntry<'publications'>;
@@ -107,7 +117,66 @@ const avifSrcSet = async (src: ImageMetadata | undefined) =>
     ? (await getImage({ src, widths: THUMB_WIDTHS, format: 'avif', quality: AVIF_QUALITY })).srcSet
         .attribute
     : undefined;
-const [imageAvif, imageHoverAvif] = await Promise.all([avifSrcSet(image), avifSrcSet(imageHover)]);
+/*
+ * Which papers have a live painting, and the cover each was given from it.
+ *
+ * A painting's cover is its canvas's first frame, drawn by the engine itself
+ * at each size the canvas can be drawn at (scripts/render-covers.mjs, where
+ * the why is). hover.js then draws the canvas at the size of the cover the
+ * browser picked, so the canvas fades in over the very image it starts from.
+ * The covers are pictures already encoded, each at its own quality, so they
+ * are only fingerprinted here (?url), never encoded again.
+ *
+ * A cover is only right while the painting it was drawn from is unchanged.
+ * covers.json keeps a hash of each one's engine, scene and art, and the build
+ * stops when they no longer match public/live.
+ */
+const live = Object.hasOwn(liveScenes, entry.id)
+  ? liveScenes[entry.id as keyof typeof liveScenes]
+  : undefined;
+const coverFiles = import.meta.glob<string>('../assets/covers/*.{avif,webp}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+const coverEntry = live
+  ? (coverManifest.papers as Record<string, CoverEntry | undefined>)[entry.id]
+  : undefined;
+const coverUrl = (name: string) => {
+  const url = coverFiles[`../assets/covers/${name}`];
+  if (!url || url.startsWith('data:')) {
+    throw new Error(`[covers] ${name} is missing from src/assets/covers. Run \`npm run render:covers\`.`);
+  }
+  return url;
+};
+if (coverEntry) {
+  for (const [file, hash] of Object.entries(coverEntry.sources)) {
+    const now = createHash('sha256').update(readFileSync(join(process.cwd(), 'public', 'live', file))).digest('hex');
+    if (now !== hash) {
+      throw new Error(
+        `[covers] public/live/${file} has changed since the cover of ${entry.id} was drawn from it, so the ` +
+          'cover would no longer be its first frame. Run `npm run render:covers` (it needs Google Chrome).'
+      );
+    }
+  }
+}
+const srcset = (list: { w: number; name: string }[]) => list.map(({ w, name }) => `${coverUrl(name)} ${w}w`).join(', ');
+const cover = coverEntry && {
+  bandAvif: srcset(coverEntry.band.map((b) => ({ w: b.w, name: b.avif }))),
+  squareAvif: srcset(coverEntry.square.map((s) => ({ w: s.w, name: s.avif }))),
+  squareWebp: srcset(coverEntry.square.map((s) => ({ w: s.w, name: s.webp }))),
+  // For a browser that knows neither srcset nor AVIF.
+  fallback: coverUrl(coverEntry.square.find((s) => s.w === 576)?.webp ?? coverEntry.square[0].webp),
+  size: Math.max(...coverEntry.square.map((s) => s.w)),
+  // Each band's width, first row and height, for hover.js to line the
+  // canvas up with the band a phone shows (see render-covers.mjs).
+  bands: coverEntry.band.map((b) => `${b.w}:${b.top}:${b.h}`).join(','),
+};
+
+const [imageAvif, imageHoverAvif] = await Promise.all([
+  cover ? undefined : avifSrcSet(image),
+  avifSrcSet(imageHover),
+]);
 
 /*
  * On a phone the thumbnail is full width and cropped to 16:9 (the styles
@@ -124,7 +193,9 @@ const phoneBands = import.meta.glob<{ default: ImageMetadata }>('../generated/ph
 });
 const PHONE = 'screen and (max-width: 767px)';
 const PHONE_SIZES = 'calc(100vw - 40px)';
-const imageBandAvif = await avifSrcSet(phoneBands[`../generated/phone-bands/${entry.id}.png`]?.default);
+const imageBandAvif = cover
+  ? undefined
+  : await avifSrcSet(phoneBands[`../generated/phone-bands/${entry.id}.png`]?.default);
 
 // Where the phone's 16:9 crop is taken from, for both frames.
 const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
@@ -162,27 +233,36 @@ const encodings = (clip: string, size: 'square' | 'phone', media?: string): Sour
 // version, then the phone version's.
 const sources = (clip?: string, phone?: string): Source[] =>
   clip ? [...encodings(clip, 'square', phone && WIDE), ...(phone ? encodings(phone, 'phone') : [])] : [];
-const liveScenes: Record<string, string> = {
-  'rustbuildeq': 'pool',
-  'saner27-rebuild': 'fly',
-  'playsemble': 'pearl',
-  'unity-keep-me-updated': 'cj',
-  'lost-in-traversals': 'matryoshka',
-};
-const live = Object.hasOwn(liveScenes, entry.id) ? liveScenes[entry.id] : undefined;
 const hoverSources = live ? [] : sources(videoHover, videoHoverPhone);
 const backSources = live ? [] : sources(videoBack, videoBackPhone);
 ---
 
 <article class="pub">
   <div class:list={['pub__thumb', { 'has-motion': live || videoHover }]} style={thumbStyle}
-    data-chenye={live} data-variant={live === 'matryoshka' ? 'opening' : undefined}>
+    data-chenye={live} data-variant={live === 'matryoshka' ? 'opening' : undefined}
+    data-bands={cover?.bands}>
     {/* Not a tab stop. The painting is decoration with nothing to do: as a
         stop it was five more presses of Tab, each read out as a plain group
         named after a picture a screen reader has already described. */}
     {live && <canvas class="pub__live" aria-hidden="true" width="384" height="384"></canvas>}
     {
-      image ? (
+      cover ? (
+        <picture class="pub__frame">
+          <source type="image/avif" media={PHONE} srcset={cover.bandAvif} sizes={PHONE_SIZES} />
+          <source type="image/avif" srcset={cover.squareAvif} sizes={THUMB_SIZES} />
+          <img
+            src={cover.fallback}
+            srcset={cover.squareWebp}
+            sizes={THUMB_SIZES}
+            alt={imageAlt ?? title}
+            draggable="false"
+            loading="lazy"
+            decoding="async"
+            width={cover.size}
+            height={cover.size}
+          />
+        </picture>
+      ) : image ? (
         <picture class="pub__frame">
           {imageBandAvif && (
             <source type="image/avif" media={PHONE} srcset={imageBandAvif} sizes={PHONE_SIZES} />

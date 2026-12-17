@@ -168,7 +168,11 @@ vec2 coord(){return vec2(gl_FragCoord.x,P[0].x-gl_FragCoord.y)*(1254./P[0].x)-.5
     const {data,img,duration:period,build}=await load(id);
     const duration=period;
     const n=Math.round(clamp(opts.size||canvas.width||480,120,1254));
-    canvas.width=canvas.height=n;
+    // chenyeni.com: a canvas may hold just a band of the n × n frame, rows
+    // `top` to `top + height` (a phone's 16:9 thumbnail). The frame is drawn
+    // moved up by whole rows, so the band's pixels are the frame's own.
+    const top=Math.round(clamp(opts.top||0,0,n-1)),high=Math.round(clamp(opts.height||n,1,n-top));
+    canvas.width=n;canvas.height=high;
     const c=canvas.getContext('2d',{alpha:false});
     if(!c)throw Error('Canvas 2D unavailable');
     const sample=data.controls.data?controls(data.controls,duration):null;
@@ -216,7 +220,7 @@ vec2 coord(){return vec2(gl_FragCoord.x,P[0].x-gl_FragCoord.y)*(1254./P[0].x)-.5
       }
       const time=wrap(clock,duration);
       drawing.set(pose);
-      c.setTransform(n/S,0,0,n/S,0,0);
+      c.setTransform(n/S,0,0,n/S,0,-top);
       c.save();try{paint(time,drawing,quiet)}finally{c.restore()}
       opts.onframe?.(time,duration);
     }

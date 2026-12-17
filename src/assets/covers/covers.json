@@ -1,0 +1,616 @@
+{
+  "target": 40,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+  "papers": {
+    "rustbuildeq": {
+      "scene": "pool",
+      "sources": {
+        "engine.js": "6c72b10238e146abaa47bd2133c910688f7322f6fcee01f84c9a13205a6dd58a",
+        "scenes/pool.js": "0e90ed4cd07611fcd9bbfb94edb7344c4c50d13dbf0133ffb555972de3151bbd",
+        "art/pool.js": "e005893f2c97822e218be70cd8f8a9613ae16e5e624ef3f0f78beb6976db69e6"
+      },
+      "square": [
+        {
+          "w": 191,
+          "avif": "rustbuildeq-191.avif",
+          "webp": "rustbuildeq-191.webp",
+          "quality": 91,
+          "psnr": 40.4
+        },
+        {
+          "w": 234,
+          "avif": "rustbuildeq-234.avif",
+          "webp": "rustbuildeq-234.webp",
+          "quality": 90,
+          "psnr": 40.1
+        },
+        {
+          "w": 239,
+          "avif": "rustbuildeq-239.avif",
+          "webp": "rustbuildeq-239.webp",
+          "quality": 90,
+          "psnr": 40.2
+        },
+        {
+          "w": 287,
+          "avif": "rustbuildeq-287.avif",
+          "webp": "rustbuildeq-287.webp",
+          "quality": 88,
+          "psnr": 40.2
+        },
+        {
+          "w": 293,
+          "avif": "rustbuildeq-293.avif",
+          "webp": "rustbuildeq-293.webp",
+          "quality": 88,
+          "psnr": 40.3
+        },
+        {
+          "w": 351,
+          "avif": "rustbuildeq-351.avif",
+          "webp": "rustbuildeq-351.webp",
+          "quality": 87,
+          "psnr": 40.3
+        },
+        {
+          "w": 384,
+          "avif": "rustbuildeq-384.avif",
+          "webp": "rustbuildeq-384.webp",
+          "quality": 86,
+          "psnr": 40.1
+        },
+        {
+          "w": 480,
+          "avif": "rustbuildeq-480.avif",
+          "webp": "rustbuildeq-480.webp",
+          "quality": 82,
+          "psnr": 40.1
+        },
+        {
+          "w": 576,
+          "avif": "rustbuildeq-576.avif",
+          "webp": "rustbuildeq-576.webp",
+          "quality": 76,
+          "psnr": 40.1
+        },
+        {
+          "w": 768,
+          "avif": "rustbuildeq-768.avif",
+          "webp": "rustbuildeq-768.webp",
+          "quality": 67,
+          "psnr": 40
+        }
+      ],
+      "band": [
+        {
+          "w": 576,
+          "h": 324,
+          "top": 126,
+          "avif": "rustbuildeq-576-band.avif",
+          "quality": 76,
+          "psnr": 40.1
+        },
+        {
+          "w": 768,
+          "h": 432,
+          "top": 168,
+          "avif": "rustbuildeq-768-band.avif",
+          "quality": 67,
+          "psnr": 40.1
+        },
+        {
+          "w": 960,
+          "h": 540,
+          "top": 210,
+          "avif": "rustbuildeq-960-band.avif",
+          "quality": 59,
+          "psnr": 40.1
+        },
+        {
+          "w": 1104,
+          "h": 621,
+          "top": 242,
+          "avif": "rustbuildeq-1104-band.avif",
+          "quality": 55,
+          "psnr": 40.2
+        },
+        {
+          "w": 1200,
+          "h": 675,
+          "top": 263,
+          "avif": "rustbuildeq-1200-band.avif",
+          "quality": 50,
+          "psnr": 40
+        }
+      ]
+    },
+    "saner27-rebuild": {
+      "scene": "fly",
+      "sources": {
+        "engine.js": "6c72b10238e146abaa47bd2133c910688f7322f6fcee01f84c9a13205a6dd58a",
+        "scenes/fly.js": "36522f1a121768230c7843d15ac5a2a4d5e76362d0084cc90261aeaeb2eef045",
+        "art/fly.js": "90d7b3160d5900cc86d009a35787363d667755b3483d4eca62ce617f90fdce2d"
+      },
+      "square": [
+        {
+          "w": 191,
+          "avif": "saner27-rebuild-191.avif",
+          "webp": "saner27-rebuild-191.webp",
+          "quality": 92,
+          "psnr": 40.5
+        },
+        {
+          "w": 234,
+          "avif": "saner27-rebuild-234.avif",
+          "webp": "saner27-rebuild-234.webp",
+          "quality": 92,
+          "psnr": 41
+        },
+        {
+          "w": 239,
+          "avif": "saner27-rebuild-239.avif",
+          "webp": "saner27-rebuild-239.webp",
+          "quality": 92,
+          "psnr": 41
+        },
+        {
+          "w": 287,
+          "avif": "saner27-rebuild-287.avif",
+          "webp": "saner27-rebuild-287.webp",
+          "quality": 91,
+          "psnr": 40.2
+        },
+        {
+          "w": 293,
+          "avif": "saner27-rebuild-293.avif",
+          "webp": "saner27-rebuild-293.webp",
+          "quality": 91,
+          "psnr": 40.4
+        },
+        {
+          "w": 351,
+          "avif": "saner27-rebuild-351.avif",
+          "webp": "saner27-rebuild-351.webp",
+          "quality": 91,
+          "psnr": 40.9
+        },
+        {
+          "w": 384,
+          "avif": "saner27-rebuild-384.avif",
+          "webp": "saner27-rebuild-384.webp",
+          "quality": 90,
+          "psnr": 40
+        },
+        {
+          "w": 480,
+          "avif": "saner27-rebuild-480.avif",
+          "webp": "saner27-rebuild-480.webp",
+          "quality": 88,
+          "psnr": 40.5
+        },
+        {
+          "w": 576,
+          "avif": "saner27-rebuild-576.avif",
+          "webp": "saner27-rebuild-576.webp",
+          "quality": 86,
+          "psnr": 40.1
+        },
+        {
+          "w": 768,
+          "avif": "saner27-rebuild-768.avif",
+          "webp": "saner27-rebuild-768.webp",
+          "quality": 78,
+          "psnr": 40
+        }
+      ],
+      "band": [
+        {
+          "w": 576,
+          "h": 324,
+          "top": 176,
+          "avif": "saner27-rebuild-576-band.avif",
+          "quality": 87,
+          "psnr": 40.4
+        },
+        {
+          "w": 768,
+          "h": 432,
+          "top": 235,
+          "avif": "saner27-rebuild-768-band.avif",
+          "quality": 79,
+          "psnr": 40
+        },
+        {
+          "w": 960,
+          "h": 540,
+          "top": 294,
+          "avif": "saner27-rebuild-960-band.avif",
+          "quality": 71,
+          "psnr": 40
+        },
+        {
+          "w": 1104,
+          "h": 621,
+          "top": 338,
+          "avif": "saner27-rebuild-1104-band.avif",
+          "quality": 67,
+          "psnr": 40.2
+        },
+        {
+          "w": 1200,
+          "h": 675,
+          "top": 368,
+          "avif": "saner27-rebuild-1200-band.avif",
+          "quality": 64,
+          "psnr": 40.1
+        }
+      ]
+    },
+    "playsemble": {
+      "scene": "pearl",
+      "sources": {
+        "engine.js": "6c72b10238e146abaa47bd2133c910688f7322f6fcee01f84c9a13205a6dd58a",
+        "scenes/pearl.js": "eb4826262a01fe3c76ace97c321dada58e3fbb59f4528a7bdc60c2dd60ecef3a",
+        "art/pearl.js": "2c13450a47b0d201aa7d902edae6fc2c7c2d0cc23102c802856ca66d544eb919"
+      },
+      "square": [
+        {
+          "w": 191,
+          "avif": "playsemble-191.avif",
+          "webp": "playsemble-191.webp",
+          "quality": 79,
+          "psnr": 40.1
+        },
+        {
+          "w": 234,
+          "avif": "playsemble-234.avif",
+          "webp": "playsemble-234.webp",
+          "quality": 75,
+          "psnr": 40
+        },
+        {
+          "w": 239,
+          "avif": "playsemble-239.avif",
+          "webp": "playsemble-239.webp",
+          "quality": 76,
+          "psnr": 40.2
+        },
+        {
+          "w": 287,
+          "avif": "playsemble-287.avif",
+          "webp": "playsemble-287.webp",
+          "quality": 72,
+          "psnr": 40.1
+        },
+        {
+          "w": 293,
+          "avif": "playsemble-293.avif",
+          "webp": "playsemble-293.webp",
+          "quality": 71,
+          "psnr": 40.1
+        },
+        {
+          "w": 351,
+          "avif": "playsemble-351.avif",
+          "webp": "playsemble-351.webp",
+          "quality": 68,
+          "psnr": 40.1
+        },
+        {
+          "w": 384,
+          "avif": "playsemble-384.avif",
+          "webp": "playsemble-384.webp",
+          "quality": 67,
+          "psnr": 40.1
+        },
+        {
+          "w": 480,
+          "avif": "playsemble-480.avif",
+          "webp": "playsemble-480.webp",
+          "quality": 66,
+          "psnr": 40.1
+        },
+        {
+          "w": 576,
+          "avif": "playsemble-576.avif",
+          "webp": "playsemble-576.webp",
+          "quality": 59,
+          "psnr": 40
+        },
+        {
+          "w": 768,
+          "avif": "playsemble-768.avif",
+          "webp": "playsemble-768.webp",
+          "quality": 52,
+          "psnr": 40
+        }
+      ],
+      "band": [
+        {
+          "w": 576,
+          "h": 324,
+          "top": 126,
+          "avif": "playsemble-576-band.avif",
+          "quality": 67,
+          "psnr": 40.3
+        },
+        {
+          "w": 768,
+          "h": 432,
+          "top": 168,
+          "avif": "playsemble-768-band.avif",
+          "quality": 59,
+          "psnr": 40.1
+        },
+        {
+          "w": 960,
+          "h": 540,
+          "top": 210,
+          "avif": "playsemble-960-band.avif",
+          "quality": 50,
+          "psnr": 40.1
+        },
+        {
+          "w": 1104,
+          "h": 621,
+          "top": 242,
+          "avif": "playsemble-1104-band.avif",
+          "quality": 45,
+          "psnr": 40
+        },
+        {
+          "w": 1200,
+          "h": 675,
+          "top": 263,
+          "avif": "playsemble-1200-band.avif",
+          "quality": 44,
+          "psnr": 40.1
+        }
+      ]
+    },
+    "unity-keep-me-updated": {
+      "scene": "cj",
+      "sources": {
+        "engine.js": "6c72b10238e146abaa47bd2133c910688f7322f6fcee01f84c9a13205a6dd58a",
+        "scenes/cj.js": "b46d9880527c5489111bbf5b19894f4e3ab1d6f4d226806097237a7930e192a0",
+        "art/cj.js": "4b61b70b88f84647fba11798f4282453478506af16a2e95480600730e86fc183"
+      },
+      "square": [
+        {
+          "w": 191,
+          "avif": "unity-keep-me-updated-191.avif",
+          "webp": "unity-keep-me-updated-191.webp",
+          "quality": 72,
+          "psnr": 40.1
+        },
+        {
+          "w": 234,
+          "avif": "unity-keep-me-updated-234.avif",
+          "webp": "unity-keep-me-updated-234.webp",
+          "quality": 67,
+          "psnr": 40.2
+        },
+        {
+          "w": 239,
+          "avif": "unity-keep-me-updated-239.avif",
+          "webp": "unity-keep-me-updated-239.webp",
+          "quality": 67,
+          "psnr": 40.1
+        },
+        {
+          "w": 287,
+          "avif": "unity-keep-me-updated-287.avif",
+          "webp": "unity-keep-me-updated-287.webp",
+          "quality": 63,
+          "psnr": 40.2
+        },
+        {
+          "w": 293,
+          "avif": "unity-keep-me-updated-293.avif",
+          "webp": "unity-keep-me-updated-293.webp",
+          "quality": 62,
+          "psnr": 40.1
+        },
+        {
+          "w": 351,
+          "avif": "unity-keep-me-updated-351.avif",
+          "webp": "unity-keep-me-updated-351.webp",
+          "quality": 58,
+          "psnr": 40.3
+        },
+        {
+          "w": 384,
+          "avif": "unity-keep-me-updated-384.avif",
+          "webp": "unity-keep-me-updated-384.webp",
+          "quality": 55,
+          "psnr": 40.1
+        },
+        {
+          "w": 480,
+          "avif": "unity-keep-me-updated-480.avif",
+          "webp": "unity-keep-me-updated-480.webp",
+          "quality": 47,
+          "psnr": 40.3
+        },
+        {
+          "w": 576,
+          "avif": "unity-keep-me-updated-576.avif",
+          "webp": "unity-keep-me-updated-576.webp",
+          "quality": 40,
+          "psnr": 40.2
+        },
+        {
+          "w": 768,
+          "avif": "unity-keep-me-updated-768.avif",
+          "webp": "unity-keep-me-updated-768.webp",
+          "quality": 32,
+          "psnr": 40
+        }
+      ],
+      "band": [
+        {
+          "w": 576,
+          "h": 324,
+          "top": 63,
+          "avif": "unity-keep-me-updated-576-band.avif",
+          "quality": 42,
+          "psnr": 40.2
+        },
+        {
+          "w": 768,
+          "h": 432,
+          "top": 84,
+          "avif": "unity-keep-me-updated-768-band.avif",
+          "quality": 34,
+          "psnr": 40.1
+        },
+        {
+          "w": 960,
+          "h": 540,
+          "top": 105,
+          "avif": "unity-keep-me-updated-960-band.avif",
+          "quality": 30,
+          "psnr": 40.5
+        },
+        {
+          "w": 1104,
+          "h": 621,
+          "top": 121,
+          "avif": "unity-keep-me-updated-1104-band.avif",
+          "quality": 30,
+          "psnr": 41.4
+        },
+        {
+          "w": 1200,
+          "h": 675,
+          "top": 131,
+          "avif": "unity-keep-me-updated-1200-band.avif",
+          "quality": 30,
+          "psnr": 41.9
+        }
+      ]
+    },
+    "lost-in-traversals": {
+      "scene": "matryoshka",
+      "sources": {
+        "engine.js": "6c72b10238e146abaa47bd2133c910688f7322f6fcee01f84c9a13205a6dd58a",
+        "scenes/matryoshka.js": "0fadcfd909c7cb72d12167bd719270ef4820a94b7ba774ffb9e196225c1f3d00",
+        "art/matryoshka.js": "5812c6669016c0f0ab940f2e16159ba2b91ea53296eff138fd789368b04875aa"
+      },
+      "square": [
+        {
+          "w": 191,
+          "avif": "lost-in-traversals-191.avif",
+          "webp": "lost-in-traversals-191.webp",
+          "quality": 95,
+          "psnr": 40.9
+        },
+        {
+          "w": 234,
+          "avif": "lost-in-traversals-234.avif",
+          "webp": "lost-in-traversals-234.webp",
+          "quality": 95,
+          "psnr": 41.3
+        },
+        {
+          "w": 239,
+          "avif": "lost-in-traversals-239.avif",
+          "webp": "lost-in-traversals-239.webp",
+          "quality": 95,
+          "psnr": 41.4
+        },
+        {
+          "w": 287,
+          "avif": "lost-in-traversals-287.avif",
+          "webp": "lost-in-traversals-287.webp",
+          "quality": 94,
+          "psnr": 40.4
+        },
+        {
+          "w": 293,
+          "avif": "lost-in-traversals-293.avif",
+          "webp": "lost-in-traversals-293.webp",
+          "quality": 94,
+          "psnr": 40.5
+        },
+        {
+          "w": 351,
+          "avif": "lost-in-traversals-351.avif",
+          "webp": "lost-in-traversals-351.webp",
+          "quality": 94,
+          "psnr": 41
+        },
+        {
+          "w": 384,
+          "avif": "lost-in-traversals-384.avif",
+          "webp": "lost-in-traversals-384.webp",
+          "quality": 92,
+          "psnr": 40.3
+        },
+        {
+          "w": 480,
+          "avif": "lost-in-traversals-480.avif",
+          "webp": "lost-in-traversals-480.webp",
+          "quality": 91,
+          "psnr": 40.2
+        },
+        {
+          "w": 576,
+          "avif": "lost-in-traversals-576.avif",
+          "webp": "lost-in-traversals-576.webp",
+          "quality": 90,
+          "psnr": 40
+        },
+        {
+          "w": 768,
+          "avif": "lost-in-traversals-768.avif",
+          "webp": "lost-in-traversals-768.webp",
+          "quality": 87,
+          "psnr": 40.1
+        }
+      ],
+      "band": [
+        {
+          "w": 576,
+          "h": 324,
+          "top": 50,
+          "avif": "lost-in-traversals-576-band.avif",
+          "quality": 91,
+          "psnr": 40.5
+        },
+        {
+          "w": 768,
+          "h": 432,
+          "top": 67,
+          "avif": "lost-in-traversals-768-band.avif",
+          "quality": 88,
+          "psnr": 40.5
+        },
+        {
+          "w": 960,
+          "h": 540,
+          "top": 84,
+          "avif": "lost-in-traversals-960-band.avif",
+          "quality": 86,
+          "psnr": 40.4
+        },
+        {
+          "w": 1104,
+          "h": 621,
+          "top": 97,
+          "avif": "lost-in-traversals-1104-band.avif",
+          "quality": 82,
+          "psnr": 40.2
+        },
+        {
+          "w": 1200,
+          "h": 675,
+          "top": 105,
+          "avif": "lost-in-traversals-1200-band.avif",
+          "quality": 79,
+          "psnr": 40.2
+        }
+      ]
+    }
+  }
+}

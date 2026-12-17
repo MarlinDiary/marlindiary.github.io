@@ -17,7 +17,8 @@
     "generate:favicon": "node scripts/generate-favicon.mjs",
     "generate:console-art": "node scripts/generate-console-art.mjs",
     "generate:avatar-awake": "node scripts/generate-avatar-awake.mjs",
-    "generate:phone-bands": "node scripts/generate-phone-bands.mjs"
+    "generate:phone-bands": "node scripts/generate-phone-bands.mjs",
+    "render:covers": "node scripts/render-covers.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.4.0",

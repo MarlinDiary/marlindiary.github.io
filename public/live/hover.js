@@ -6,6 +6,11 @@
   const io=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
     for(const entry of entries)mounted.get(entry.target)?.visible(entry.isIntersecting);
   }):null;
+  // chenyeni.com: watches for a painting coming within a screen's height of
+  // view, to move its cover into the canvas while nobody can see it (below).
+  const near=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+    for(const entry of entries)mounted.get(entry.target)?.near(entry.isIntersecting);
+  },{rootMargin:'100% 0px'}):null;
   function bind(host){
     const canvas=host.querySelector('canvas');
     if(!canvas||mounted.has(host))return;
@@ -13,29 +18,80 @@
     // A longer crossfade leaves a second stationary outline on the textile.
     if(host.dataset.chenye==='matryoshka')canvas.style.transitionDuration='65ms';
     let loop=null,loading=false,mouse=false,touch=null,focus=false,inside=true,dead=false,timer;
+    let held=false,nearby=false;
     const ctrl=new AbortController(),opt={signal:ctrl.signal};
     const active=()=>!dead&&inside&&!document.hidden&&!reduced.matches&&(mouse||touch!==null||focus);
-    function hide(){canvas.style.opacity='0'}
+    const fade=canvas.style.transitionDuration;
+    function hide(){if(held)hold();else canvas.style.opacity='0'}
+    function show(){
+      if(held)return;
+      canvas.style.transition='';canvas.style.transitionDuration=fade;canvas.style.opacity='1';
+    }
     function reset(){
       clearTimeout(timer);
       if(loop?.playing){loop.pause();loop.seek(0)}
       hide();
     }
+    // chenyeni.com: the canvas is drawn the way the cover the browser picked
+    // was drawn (the site's scripts/render-covers.mjs), so it fades in over
+    // the very image it starts from: at that cover's size, and for a phone's
+    // 16:9 cover as just that band of the frame (data-bands lists each band as
+    // size:first row:height), shaped like the cover so both sit on the screen
+    // alike. A cover is named <paper>-<size>[-band].<hash>.avif or .webp.
+    // Without one, a square at the size the thumbnail needs, as before.
+    function shape(){
+      const m=/-(\d+)(-band)?\.[\w-]+\.(?:avif|webp)$/.exec(host.querySelector('.pub__frame img')?.currentSrc||'');
+      if(!m){
+        const bounds=host.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+        return {size:Math.min(960,Math.max(384,Math.round(Math.max(bounds.width,bounds.height||0)*Math.min(dpr,3))))};
+      }
+      const size=+m[1];
+      const band=m[2]&&(host.dataset.bands||'').split(',').map(b=>b.split(':').map(Number)).find(b=>b[0]===size);
+      return band?{size,top:band[1],height:band[2],cover:true}:{size,cover:true};
+    }
+    // chenyeni.com: the cover itself is shown in the canvas, drawn into it at
+    // its own size, pixel for pixel, while the painting is still out of sight.
+    // A browser puts a picture and a canvas onto the screen's pixels in its own
+    // ways, which part where a thumbnail falls between pixels (a 1.5x screen,
+    // most phones): a canvas fading in over the picture moved fine texture by
+    // up to half a pixel. In one canvas the painting takes over from its first
+    // frame, which is the cover, so nothing fades and nothing moves. Without a
+    // cover (or asking for less motion), the picture stays and the canvas
+    // fades in over it, as before.
+    function hold(){
+      if(dead||reduced.matches||loading||loop?.playing)return;
+      const img=host.querySelector('.pub__frame img'),want=shape();
+      if(!want.cover||!img?.complete||!img.naturalWidth)return;
+      img.decode().then(()=>{
+        if(dead||reduced.matches||loading||loop?.playing)return;
+        const now=shape();
+        if(now.size!==want.size||now.height!==want.height)return;
+        const w=want.size,h=want.height||want.size;
+        if(loop&&(canvas.width!==w||canvas.height!==h)){loop.destroy();loop=null}
+        canvas.width=w;canvas.height=h;
+        const c=canvas.getContext('2d',{alpha:false});
+        c.setTransform(1,0,0,1,0,0);c.drawImage(img,0,0,w,h);
+        canvas.style.transition='none';canvas.style.opacity='1';held=true;
+      },()=>{});
+    }
     async function start(){
       if(!active()||loading)return;
+      const want=shape();
+      // The browser has picked another cover since (the window was resized or
+      // turned): start again from that one.
+      if(loop&&!loop.playing&&(canvas.width!==want.size||canvas.height!==(want.height||want.size))){loop.destroy();loop=null}
       if(!loop){
         loading=true;
         try{
-          const bounds=host.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
-          const size=Math.min(960,Math.max(384,Math.round(Math.max(bounds.width,bounds.height||0)*Math.min(dpr,3))));
+          const dpr=window.devicePixelRatio||1;
           loop=await ChenyeLoops.create(canvas,host.dataset.chenye,{
-            size,fps:dpr>2?30:60,onrest:hide
+            ...want,fps:dpr>2?30:60,onrest:hide
           });
-        }catch(e){console.warn('Keeping the original picture.',e);hide();return}
+        }catch(e){console.warn('Keeping the original picture.',e);held=false;hide();return}
         finally{loading=false}
       }
       if(dead){loop.destroy();return}
-      if(active()){canvas.style.opacity='1';loop.play()}
+      if(active()){show();loop.play()}
     }
     function sync(){
       clearTimeout(timer);
@@ -75,12 +131,18 @@
     document.addEventListener('visibilitychange',()=>{
       if(document.hidden){mouse=focus=false;touch=null;reset()}else sync()
     },opt);
-    reduced.addEventListener('change',sync,opt);
+    host.querySelector('.pub__frame img')?.addEventListener('load',()=>{if(nearby||held)hold()},opt);
+    reduced.addEventListener('change',()=>{
+      if(reduced.matches){held=false;canvas.style.opacity='0'}else if(nearby)hold();
+      sync();
+    },opt);
     mounted.set(host,{
       visible(v){inside=v;if(!v)touch=null;sync()},
-      destroy(){dead=true;clearTimeout(timer);ctrl.abort();io?.unobserve(host);loop?.destroy();hide()}
+      near(v){nearby=v;if(v)hold()},
+      destroy(){dead=true;held=false;clearTimeout(timer);ctrl.abort();io?.unobserve(host);near?.unobserve(host);loop?.destroy();canvas.style.opacity='0'}
     });
     io?.observe(host);
+    near?.observe(host);
   }
   function mount(){document.querySelectorAll('[data-chenye]').forEach(bind)}
   function cleanup(){for(const item of mounted.values())item.destroy();mounted.clear()}
