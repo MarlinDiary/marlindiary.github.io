@@ -317,14 +317,22 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
 </article>
 
 <script>
+  // Each file of the paintings, with the start of a hash of what it holds
+  // (astro.config.mjs). The engine and hover.js are asked for by it here; the
+  // engine asks for its scenes and art by theirs, which it reads from
+  // data-versions. A changed file is fetched again as soon as it is deployed,
+  // and an unchanged one is kept for a year (public/_headers).
+  declare const __LIVE_VERSIONS__: Record<string, string>;
   // Astro bundles this initializer once, even on pages with several publications.
   if (!document.querySelector('script[data-chenye-engine]')) {
+    const versions = __LIVE_VERSIONS__;
     const engine = document.createElement('script');
     engine.dataset.chenyeEngine = '';
-    engine.src = '/live/engine.js';
+    engine.dataset.versions = JSON.stringify(versions);
+    engine.src = `/live/engine.js?v=${versions['engine.js']}`;
     engine.onload = () => {
       const hover = document.createElement('script');
-      hover.src = '/live/hover.js';
+      hover.src = `/live/hover.js?v=${versions['hover.js']}`;
       document.head.appendChild(hover);
     };
     document.head.appendChild(engine);

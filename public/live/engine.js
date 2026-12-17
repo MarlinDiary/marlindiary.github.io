@@ -4,6 +4,10 @@
   const TAU=Math.PI*2, S=1254;
   const sources=new Map(), scenes=new Map(), pending=new Map(), decoded=new Map();
   const base=document.currentScript?.src;
+  // chenyeni.com: the version to ask for each scene and art file by, the start
+  // of a hash of what it holds, which the page puts on this script's element
+  // (data-versions; see the site's Publication.astro). Without one, as before.
+  const versions=(()=>{try{return JSON.parse(document.currentScript?.dataset.versions||'{}')}catch{return {}}})();
   const clamp=(v,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v));
   const mix=(a,b,t)=>a+(b-a)*t;
   function step(a,b,x){const u=clamp((x-a)/(b-a));return u*u*(3-2*u)}
@@ -41,7 +45,7 @@
   function script(rel){
     if(!base)throw Error('Missing inline scene '+rel);
     if(!pending.has(rel))pending.set(rel,new Promise((yes,no)=>{
-      const s=document.createElement('script');s.src=new URL(rel,base).href;
+      const s=document.createElement('script');s.src=new URL(rel,base).href+(versions[rel]?'?v='+versions[rel]:'');
       s.onload=yes;s.onerror=()=>{pending.delete(rel);no(Error('Cannot load '+rel))};
       document.head.append(s);
     }));

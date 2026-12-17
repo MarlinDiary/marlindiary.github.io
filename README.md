@@ -85,6 +85,9 @@ painting's own first frame at every size it is shown at, rendered by
 `npm run render:covers` into `src/assets/covers/`. Run that again whenever
 `public/live/` changes; the build stops until the covers match. With a live
 painting, `imageHover` is shown only to visitors who ask for less motion.
+Every file in `public/live/` is asked for with a version, a hash of its content
+(`astro.config.mjs`), so browsers keep them for a year and a changed file
+reaches visitors as soon as it is deployed.
 
 ## Writing a post
 

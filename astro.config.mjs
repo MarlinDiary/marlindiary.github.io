@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
 import sitemap from '@astrojs/sitemap';
@@ -11,6 +12,27 @@ import { postDates } from './src/sitemap-lastmod';
 
 const SITE = 'https://chenyeni.com';
 const lastmods = postDates(SITE);
+
+/*
+ * The live paintings' files in public/live are asked for with a version, the
+ * start of a hash of what each holds: Publication.astro asks for the engine and
+ * hover.js so, and hands the engine the versions of the scenes and art. A file
+ * that changes is then fetched again by every browser once it is deployed, and
+ * one that does not can be kept for a year (public/_headers).
+ */
+const liveDir = new URL('./public/live/', import.meta.url);
+const liveVersions = Object.fromEntries(
+  [
+    'engine.js',
+    'hover.js',
+    ...['scenes', 'art'].flatMap((dir) =>
+      readdirSync(new URL(`${dir}/`, liveDir))
+        .filter((name) => name.endsWith('.js'))
+        .sort()
+        .map((name) => `${dir}/${name}`)
+    ),
+  ].map((file) => [file, createHash('sha256').update(readFileSync(new URL(file, liveDir))).digest('hex').slice(0, 12)])
+);
 
 const codeThemeLight = JSON.parse(
   readFileSync(new URL('./src/code-theme-light.json', import.meta.url), 'utf8')
@@ -45,6 +67,7 @@ export default defineConfig({
   // spelled out so that a script may import astro:prefetch: Base.astro
   // prefetches the nav once the page has loaded.
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
+  vite: { define: { __LIVE_VERSIONS__: JSON.stringify(liveVersions) } },
   markdown: {
     // Astro 7 defaults to Sätteri, which has no math support, so the pipeline
     // is switched back to remark/rehype. Math is rendered to HTML at build

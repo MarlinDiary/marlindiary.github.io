@@ -92,11 +92,12 @@
 /manifest.webmanifest
   Cache-Control: public, max-age=86400
 
-# The live paintings on the home page: their engine, scenes and pictures. Their
-# names carry no hash, so they are kept for a day, like the icons. A visitor
-# who comes back plays them without asking for them again; before, every page
-# view checked the engine with the server, and every first play of a painting
-# waited for a round trip to check it again. The cost: for up to a day after
-# the paintings are changed, a returning visitor may hold some old files.
+# The live paintings on the home page: their engine, scenes and pictures. The
+# site asks for each with a version, the start of a hash of what it holds
+# (?v=, astro.config.mjs), so a changed file gets a new address and reaches
+# every browser as soon as it is deployed. They are kept for a year, like
+# /_astro/: a visitor who comes back plays them without asking the server
+# again. Kept for a day before the versions, they were checked again after
+# that, a round trip before a phone's first hold of each painting.
 /live/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=31536000, immutable

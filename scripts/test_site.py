@@ -1,4 +1,5 @@
 """Mutation tests: prove the release checks reject broken output."""
+import hashlib
 import tempfile
 import unittest
 from pathlib import Path
@@ -36,6 +37,27 @@ class SiteChecks(unittest.TestCase):
     def test_verification_file_is_not_a_page(self):
         self.write('ownership.html', 'public-verification-value')
         self.assertEqual(check_site(self.root), ([], 1))
+
+    def live(self, engine, hover):
+        (self.root / 'live').mkdir(exist_ok=True)
+        self.write('live/engine.js', 'engine')
+        self.write('live/hover.js', 'hover')
+        loader = ('<script>const v={"engine.js":"%s","hover.js":"%s"};s.src=`/live/engine.js?v=${v["engine.js"]}`;'
+                  'h.src=`/live/hover.js?v=${v["hover.js"]}`</script></body>') % (engine, hover)
+        return self.html.replace('</body>', loader)
+
+    def test_live_paintings_at_their_versions(self):
+        version = lambda text: hashlib.sha256(text.encode()).hexdigest()[:12]
+        self.write('index.html', self.live(version('engine'), version('hover')))
+        self.assertEqual(check_site(self.root), ([], 1))
+
+    def test_live_painting_at_an_old_version(self):
+        version = lambda text: hashlib.sha256(text.encode()).hexdigest()[:12]
+        self.reject(self.live(version('engine'), 'abcdef123456'), '/live/hover.js is not asked for at its version')
+
+    def test_live_paintings_without_versions(self):
+        self.live('', '')
+        self.reject(self.html.replace('</body>', '<script>s.src="/live/engine.js"</script></body>'), 'without a version')
 
     def test_missing_description(self):
         self.reject(self.html.replace('name="description"', 'name="other"'), 'description')

@@ -1,4 +1,5 @@
 """Offline checks for Astro's generated site. Python 3 standard library only."""
+import hashlib
 import json
 import re
 import sys
@@ -83,6 +84,15 @@ def check_site(root, source=None):
         pages[file] = (url, Page(html), html)
     require(bool(pages), 'No HTML pages found')
 
+    # The paintings' files are asked for by the start of a hash of what each
+    # holds (astro.config.mjs) and kept for a year (public/_headers): a page
+    # asking for one at another version would hold browsers to old code.
+    live = root / 'live'
+    live_versions = {
+        file.relative_to(live).as_posix(): hashlib.sha256(file.read_bytes()).hexdigest()[:12]
+        for file in sorted(live.rglob('*.js'))
+    } if live.is_dir() else {}
+
     def resolve(href, base):
         url = urlsplit(urljoin(base, href))
         if url.scheme not in ('http', 'https') or url.netloc != urlsplit(origin).netloc:
@@ -130,6 +140,13 @@ def check_site(root, source=None):
             require(path is not None and path.is_file(), f'{url}: share image is not a file on this site: {shared[0]}')
         ids = [a['id'] for _, a in page.tags if 'id' in a]
         require(len(ids) == len(set(ids)), f'{url}: duplicate id')
+        if '/live/engine.js' in html:
+            require('/live/engine.js?v=' in html and '/live/hover.js?v=' in html,
+                    f"{url}: the paintings' scripts are asked for without a version")
+            for rel, digest in live_versions.items():
+                quoted = r'["\'`]'
+                require(re.search(quoted + re.escape(rel) + quoted + r'\s*:\s*' + quoted + digest + quoted, html),
+                        f'{url}: /live/{rel} is not asked for at its version, {digest}')
         for tag, attrs in page.tags:
             for key in ('href', 'src', 'poster'):
                 if attrs.get(key):
