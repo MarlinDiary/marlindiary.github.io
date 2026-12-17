@@ -51,8 +51,15 @@
     function cancel(){
       mouse=focus=false;touch=null;sync();
     }
+    // chenyeni.com: a mouse that arrives starts the painting's download at
+    // once, so the tenth of a second spent waiting for intent overlaps it. Not
+    // a finger: one that lands on a picture is mostly starting a scroll.
     host.addEventListener('pointerenter',e=>{
-      if(e.pointerType!=='touch'){mouse=true;sync()}
+      if(e.pointerType!=='touch'){
+        mouse=true;
+        if(!loop&&!reduced.matches)ChenyeLoops.load(host.dataset.chenye).catch(()=>{});
+        sync();
+      }
     },opt);
     host.addEventListener('pointerleave',e=>{
       if(e.pointerType!=='touch'){mouse=false;sync()}else release(e)

@@ -1,7 +1,12 @@
 /* Shallow-water refraction. Accumulate sun rays through time-varying surface slopes. */
 ChenyeLoops.scene('pool',16,({gpu,rig,c,n,S,img,TAU,surface,pixels,sample,step,clamp,data,mix,texture})=>{
   const {cos,sin,sqrt,exp}=Math;
-  const w=Math.min(n,768),g=Math.min(402,Math.max(218,Math.round(n*.59))),hop=S/g;
+  // chenyeni.com: the water's grid stops at 268 rather than 402. The field is
+  // worked out on the CPU every frame, and at a phone's 960px the larger grid
+  // kept the main thread busy all the time with the CPU slowed four times,
+  // dropping to 25 fps; at 268 it is half busy and holds its pace. The two
+  // differ by 44 dB, which the eye does not see.
+  const w=Math.min(n,768),g=Math.min(268,Math.max(218,Math.round(n*.59))),hop=S/g;
   const refl=[0,0,0],reflection=texture(img.sun);
   let layer,frame,rgba,bg,fade,sun;
   const field=()=>new Float32Array(g*g);

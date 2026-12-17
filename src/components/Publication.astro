@@ -159,8 +159,10 @@ const backSources = live ? [] : sources(videoBack, videoBackPhone);
 
 <article class="pub">
   <div class:list={['pub__thumb', { 'has-motion': live || videoHover }]} style={thumbStyle}
-    data-chenye={live} data-variant={live === 'matryoshka' ? 'opening' : undefined}
-    tabindex={live ? 0 : undefined}>
+    data-chenye={live} data-variant={live === 'matryoshka' ? 'opening' : undefined}>
+    {/* Not a tab stop. The painting is decoration with nothing to do: as a
+        stop it was five more presses of Tab, each read out as a plain group
+        named after a picture a screen reader has already described. */}
     {live && <canvas class="pub__live" aria-hidden="true" width="384" height="384"></canvas>}
     {
       image ? (
@@ -741,10 +743,6 @@ const backSources = live ? [] : sources(videoBack, videoBackPhone);
     opacity: 0;
     transition: opacity 180ms ease;
     z-index: 1;
-  }
-  .pub__thumb[data-chenye]:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 3px;
   }
   @media print {
     .pub__live { display: none; }

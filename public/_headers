@@ -91,3 +91,12 @@
 
 /manifest.webmanifest
   Cache-Control: public, max-age=86400
+
+# The live paintings on the home page: their engine, scenes and pictures. Their
+# names carry no hash, so they are kept for a day, like the icons. A visitor
+# who comes back plays them without asking for them again; before, every page
+# view checked the engine with the server, and every first play of a painting
+# waited for a round trip to check it again. The cost: for up to a day after
+# the paintings are changed, a returning visitor may hold some old files.
+/live/*
+  Cache-Control: public, max-age=86400
