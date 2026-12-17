@@ -1,9 +1,9 @@
 ---
 title: 'Lost in Traversals: Uncontrolled Resource Consumption in the Wild'
 authors: [shawnRasheed, elliottWen, me, jensDietrich]
-# Under double-blind review, so the conference is left off. The preprint is on
-# arXiv, which the conference allows.
-venue: Under review
+# Under double-blind review, so the conference is left off until a decision;
+# shown as its arXiv preprint, like Keep Me Updated.
+venue: arXiv preprint
 year: 2026
 arxiv: '2612.25497'
 order: 1
