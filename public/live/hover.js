@@ -35,13 +35,20 @@
   // arrives, as before.
   const computer=matchMedia('(any-hover: hover) and (pointer: fine)');
   const connection=navigator.connection;
+  // Mbit/s, the larger of the fastest single file of 20 KB or more and the
+  // whole load (its bytes over the time from first byte to last). A file
+  // shares the line with the others arriving beside it, so alone it read
+  // 4.4 on a 10 Mbit/s line and 3.9 on 9; the whole load read 8.1 and 6.6,
+  // and 1.2 on slow 4G (1.6). Files from the cache count for neither.
   function mbps(){
-    let best=0;
+    let best=0,bytes=0,first=Infinity,last=0;
     for(const e of performance.getEntriesByType('resource')){
+      if(!(e.transferSize>0))continue;
       const ms=e.responseEnd-e.responseStart;
       if(e.transferSize>20480&&ms>0)best=Math.max(best,e.transferSize*8/ms/1000);
+      bytes+=e.transferSize;first=Math.min(first,e.responseStart);last=Math.max(last,e.responseEnd);
     }
-    return best;
+    return last>first?Math.max(best,bytes*8/(last-first)/1000):best;
   }
   // How fast this page's own files came decides first; the browser's estimate
   // only stands in without them, as early in a session it can be far off
