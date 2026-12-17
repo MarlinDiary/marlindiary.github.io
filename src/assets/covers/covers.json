@@ -5,7 +5,7 @@
     "rustbuildeq": {
       "scene": "pool",
       "sources": {
-        "engine.js": "6c72b10238e146abaa47bd2133c910688f7322f6fcee01f84c9a13205a6dd58a",
+        "engine.js": "6051e95c84ed4b10ac7ba75d39aa6f3e609a7b6de733c53f0309869b7f446c69",
         "scenes/pool.js": "0e90ed4cd07611fcd9bbfb94edb7344c4c50d13dbf0133ffb555972de3151bbd",
         "art/pool.js": "e005893f2c97822e218be70cd8f8a9613ae16e5e624ef3f0f78beb6976db69e6"
       },
@@ -127,7 +127,7 @@
     "saner27-rebuild": {
       "scene": "fly",
       "sources": {
-        "engine.js": "6c72b10238e146abaa47bd2133c910688f7322f6fcee01f84c9a13205a6dd58a",
+        "engine.js": "6051e95c84ed4b10ac7ba75d39aa6f3e609a7b6de733c53f0309869b7f446c69",
         "scenes/fly.js": "36522f1a121768230c7843d15ac5a2a4d5e76362d0084cc90261aeaeb2eef045",
         "art/fly.js": "90d7b3160d5900cc86d009a35787363d667755b3483d4eca62ce617f90fdce2d"
       },
@@ -249,7 +249,7 @@
     "playsemble": {
       "scene": "pearl",
       "sources": {
-        "engine.js": "6c72b10238e146abaa47bd2133c910688f7322f6fcee01f84c9a13205a6dd58a",
+        "engine.js": "6051e95c84ed4b10ac7ba75d39aa6f3e609a7b6de733c53f0309869b7f446c69",
         "scenes/pearl.js": "eb4826262a01fe3c76ace97c321dada58e3fbb59f4528a7bdc60c2dd60ecef3a",
         "art/pearl.js": "2c13450a47b0d201aa7d902edae6fc2c7c2d0cc23102c802856ca66d544eb919"
       },
@@ -371,7 +371,7 @@
     "unity-keep-me-updated": {
       "scene": "cj",
       "sources": {
-        "engine.js": "6c72b10238e146abaa47bd2133c910688f7322f6fcee01f84c9a13205a6dd58a",
+        "engine.js": "6051e95c84ed4b10ac7ba75d39aa6f3e609a7b6de733c53f0309869b7f446c69",
         "scenes/cj.js": "b46d9880527c5489111bbf5b19894f4e3ab1d6f4d226806097237a7930e192a0",
         "art/cj.js": "4b61b70b88f84647fba11798f4282453478506af16a2e95480600730e86fc183"
       },
@@ -493,7 +493,7 @@
     "lost-in-traversals": {
       "scene": "matryoshka",
       "sources": {
-        "engine.js": "6c72b10238e146abaa47bd2133c910688f7322f6fcee01f84c9a13205a6dd58a",
+        "engine.js": "6051e95c84ed4b10ac7ba75d39aa6f3e609a7b6de733c53f0309869b7f446c69",
         "scenes/matryoshka.js": "0fadcfd909c7cb72d12167bd719270ef4820a94b7ba774ffb9e196225c1f3d00",
         "art/matryoshka.js": "5812c6669016c0f0ab940f2e16159ba2b91ea53296eff138fd789368b04875aa"
       },

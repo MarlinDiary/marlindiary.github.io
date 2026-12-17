@@ -243,7 +243,10 @@ vec2 coord(){return vec2(gl_FragCoord.x,P[0].x-gl_FragCoord.y)*(1254./P[0].x)-.5
     function tick(ms){
       job=null;
       if(!playing||dead||document.hidden)return;
-      if(last===null)last=ms;
+      // chenyeni.com: the first frame after starting is drawn at once, as
+      // one frame on, where it was drawn on the next animation frame: the same
+      // frame, a sixtieth of a second sooner (a thirtieth at 30 fps, a phone's).
+      if(last===null)last=ms-1000/fps;
       const dt=ms-last;
       if(dt>=1000/fps-.8){
         const elapsed=Math.floor((dt+.8)*fps/1000)*1000/fps;

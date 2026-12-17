@@ -15,9 +15,9 @@
   // page has loaded and the browser is idle, one painting at a time as each
   // comes within a screen of view: its art fetched and decoded, then its loop
   // built (for the pool and the doll, a fifth of a second of setting up that
-  // no download saves). The first hover then waits only for the intent, as
-  // every later one does. A painting made ready shows its first frame, which
-  // is its cover.
+  // no download saves). The first hover then starts it at once, as every
+  // later one does. A painting made ready shows its first frame, which is its
+  // cover.
   //
   // Only where it costs nothing a visitor would feel: not on a touch screen
   // (a finger that lands on a picture is mostly starting a scroll), with
@@ -94,7 +94,7 @@
     // A longer crossfade leaves a second stationary outline on the textile.
     if(host.dataset.chenye==='matryoshka')canvas.style.transitionDuration='65ms';
     let loop=null,loading=false,mouse=false,touch=null,focus=false,inside=true,dead=false,timer;
-    let held=false,nearby=false;
+    let held=false,nearby=false,soon,still=false,downX=0,downY=0;
     const ctrl=new AbortController(),opt={signal:ctrl.signal};
     const active=()=>!dead&&inside&&!document.hidden&&!reduced.matches&&(mouse||touch!==null||focus);
     const fade=canvas.style.transitionDuration;
@@ -104,7 +104,7 @@
       canvas.style.transition='';canvas.style.transitionDuration=fade;canvas.style.opacity='1';
     }
     function reset(){
-      clearTimeout(timer);
+      clearTimeout(timer);clearTimeout(soon);
       if(loop?.playing){loop.pause();loop.seek(0)}
       hide();
     }
@@ -151,10 +151,10 @@
       },()=>{});
     }
     // chenyeni.com: the loop is made in prepare(), which a mouse's arrival
-    // calls at once, so building it (fetching and decoding the art if that
-    // has not been done ahead, compiling the shaders) overlaps the tenth of a
-    // second spent waiting for intent. A painting made ready and then left
-    // shows its first frame, which is its cover.
+    // calls at once, so a painting not made ready ahead plays as soon as it
+    // is built (its art fetched and decoded if that has not been done ahead,
+    // its shaders compiled). A painting made ready and then left shows its
+    // first frame, which is its cover.
     let building=null;
     function prepare(){
       if(dead||reduced.matches)return Promise.resolve(null);
@@ -179,11 +179,27 @@
       if(active()){show();ready.play()}
     }
     function sync(){
-      clearTimeout(timer);
+      clearTimeout(timer);clearTimeout(soon);
       if(!inside||document.hidden||reduced.matches){reset();return}
       if(active()){
-        if(loop?.playing||focus)start();
-        else timer=setTimeout(start,touch!==null?200:100);
+        // chenyeni.com: a mouse starts it at once. It waited a tenth of a
+        // second for intent, so that a pointer only sweeping over would not
+        // stir it; a painting that stirs is better than one that waits. The
+        // exception is a picture the page is scrolling under a pointer at
+        // rest and that is still to be built: building it held up the scroll
+        // (up to 0.17 s on a slow machine), so that one is built once the
+        // page has been still for 0.3 s.
+        if(loop?.playing||focus||mouse&&touch===null&&(loop||building||performance.now()-scrolled>300))start();
+        else if(touch===null)timer=setTimeout(sync,100);
+        else{
+          timer=setTimeout(start,200);
+          // chenyeni.com: a finger held still on a painting for a tenth of a
+          // second is holding it, not starting a scroll (by then a scroll has
+          // moved it, if only a few pixels), so the painting is made ready
+          // then, during the hold rather than after it: the first hold of each
+          // starts a tenth of a second sooner, and a scroll downloads nothing.
+          if(!loop&&!building)soon=setTimeout(()=>{if(touch!==null&&still&&active())prepare()},100);
+        }
       }else if(loop?.playing&&!loop.returning)loop.home();
     }
     function release(e){
@@ -194,7 +210,7 @@
     }
     // chenyeni.com: a mouse that arrives has the painting made ready at once
     // (prepare, above). Not a finger: one that lands on a picture is mostly
-    // starting a scroll.
+    // starting a scroll. It does once it has been held still (sync, above).
     host.addEventListener('pointerenter',e=>{
       pointed=performance.now();
       if(e.pointerType!=='touch'){
@@ -210,7 +226,10 @@
       if(e.pointerType!=='touch'){mouse=false;sync()}else release(e)
     },opt);
     host.addEventListener('pointerdown',e=>{
-      if(e.pointerType==='touch'&&e.isPrimary!==false){touch=e.pointerId;sync()}
+      if(e.pointerType==='touch'&&e.isPrimary!==false){touch=e.pointerId;still=true;downX=e.clientX;downY=e.clientY;sync()}
+    },opt);
+    host.addEventListener('pointermove',e=>{
+      if(e.pointerId===touch&&Math.hypot(e.clientX-downX,e.clientY-downY)>6)still=false;
     },opt);
     for(const type of ['pointerup','pointercancel'])window.addEventListener(type,release,opt);
     window.addEventListener('blur',cancel,opt);
@@ -229,7 +248,7 @@
       visible(v){inside=v;if(!v)touch=null;sync()},
       near(v){nearby=v;if(v){hold();ahead(host)}},
       prepare,
-      destroy(){dead=true;held=false;clearTimeout(timer);ctrl.abort();io?.unobserve(host);near?.unobserve(host);loop?.destroy();canvas.style.opacity='0'}
+      destroy(){dead=true;held=false;clearTimeout(timer);clearTimeout(soon);ctrl.abort();io?.unobserve(host);near?.unobserve(host);loop?.destroy();canvas.style.opacity='0'}
     });
     io?.observe(host);
     near?.observe(host);
