@@ -446,17 +446,27 @@ const jsonLd = {
   // and the trackpad pointer would never get the hover swap. With any input
   // able to hover, the portrait behaves as on a desktop instead.
   //
-  // Timings follow a resting human blink: roughly 15–20 a minute, but the gaps
-  // between them are irregular rather than metronomic, and blinks cluster —
-  // a second often follows the first within a fifth of a second. The closed
-  // phase is short; most of a blink is the eyelid travelling.
+  // Timings follow a resting human blink: 17 a minute on average (Bentivoglio
+  // et al., Movement Disorders 1997, 150 people at rest), the gaps between
+  // them irregular rather than metronomic, and blinks cluster — a second
+  // often follows the first within a fifth of a second. The closed phase is
+  // short; most of a blink is the eyelid travelling.
+  //
+  // The gaps are log-normal, as measured in people: most short, a few long.
+  // Half are under 3.4 s and 5% under 1.3 s, while about one in thirteen runs
+  // past 8 s. They were spread evenly over 2.2–6.4 s before, which never let
+  // the eyes blink again soon or rest long. The median is set so that, the
+  // second blinks of the doubles counted, it comes to 17 a minute (16 before).
   const noHover = matchMedia('(any-hover: none)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
   const FIRST_BLINK_MS = 1000;
+  const FIRST_BLINK_SPREAD_MS = 1200;
   const CLOSED_MS = 120;
-  const MIN_GAP_MS = 2200;
-  const GAP_SPREAD_MS = 4200;
+  const GAP_MEDIAN_MS = 3410;
+  const GAP_SIGMA = 0.6;
+  const GAP_MIN_MS = 900;
+  const GAP_MAX_MS = 14000;
   const DOUBLE_CHANCE = 0.2;
   const DOUBLE_GAP_MS = 180;
 
@@ -486,8 +496,14 @@ const jsonLd = {
     gaze = gazeFor = gazeMode = undefined;
   }
 
+  /** The wait before the next blink: log-normal, from a normal (Box–Muller). */
+  function gap() {
+    const z = Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+    return Math.min(GAP_MAX_MS, Math.max(GAP_MIN_MS, GAP_MEDIAN_MS * Math.exp(GAP_SIGMA * z)));
+  }
+
   function schedule() {
-    timer = setTimeout(blink, MIN_GAP_MS + Math.random() * GAP_SPREAD_MS);
+    timer = setTimeout(blink, gap());
   }
 
   function blink(isSecond = false) {
@@ -556,7 +572,7 @@ const jsonLd = {
 
   function startBlinking() {
     clearTimeout(timer);
-    timer = setTimeout(blink, FIRST_BLINK_MS + Math.random() * (MIN_GAP_MS - FIRST_BLINK_MS));
+    timer = setTimeout(blink, FIRST_BLINK_MS + Math.random() * FIRST_BLINK_SPREAD_MS);
   }
 
   // The blink without the drawn eyes, for photos they were not measured on:
