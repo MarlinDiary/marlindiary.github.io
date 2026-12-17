@@ -61,10 +61,6 @@ arxiv: '2601.00010'             # optional, generates both PDF and arXiv links
 github: owner/repo              # optional, generates the Code link
 image: ./thumb.jpg              # optional, falls back to a placeholder
 imageHover: ./thumb-hover.jpg   # optional, a second still shown on hover
-videoHover: /video/name.mp4     # optional, a clip played on hover instead
-videoBack: /video/name-back.mp4 # optional, the clip's first half backwards
-videoHoverPhone: /video/name-phone.mp4     # optional, the clip as phones get it
-videoBackPhone: /video/name-phone-back.mp4 # optional, and its way back
 links:                          # anything else: Video, Poster, BibTeX
   - { label: Video, href: 'https://...' }
 ---
@@ -78,23 +74,17 @@ Referencing an unregistered author id **also fails the build**, naming the file
 at fault, rather than quietly dropping a co-author from the page.
 
 Thumbnails are optimised at build time by `astro:assets` (WebP/AVIF, correct
-dimensions), and so is `imageHover`. `videoHover` plays while the pointer is
-over the thumbnail, or a finger holds it; it is kept in `public/clips/`, named
-under `/video/` (see Hosting), and fetched only then. When the pointer leaves,
-the clip goes back to its first frame the shorter way: before halfway it plays
-`videoBack`, after halfway on to the end of the loop, both at two and a half
-times the speed. Its first frame is the picture itself, so that it fades in
-unseen. Phones, where the thumbnail spans the screen at 16:9, get
-`videoHoverPhone` and `videoBackPhone` instead: the same frames cropped to what
-the phone shows, 1080 wide, where a 720px clip would be softer than the
-picture. Each clip may also be kept in AV1 and HEVC beside it
-(`name.av1.mp4`, `name.hevc.mp4`), at no lower quality and a third smaller in
-all, which browsers that play them take instead. Every clip is tagged sRGB
-(`scripts/tag_clips.py`, which changes no frame), or Chrome shows it brighter
-than the picture it fades in over; the build checks. With a clip, `imageHover`
-is shown only to visitors who ask for less motion, who never see the clip.
-`src/content.config.ts` says how `videoBack`, the phone versions and the other
-encodings are made.
+dimensions), and so is `imageHover`. Phones, where the thumbnail spans the
+screen at 16:9, are offered just that band of the picture
+(`scripts/generate-phone-bands.mjs`, run before every build).
+
+A paper may instead have a live painting, which plays while the pointer is
+over the thumbnail or a finger holds it: `src/live-paintings.json` names its
+scene in `public/live/` (engine, scenes and art). Its cover is then the
+painting's own first frame at every size it is shown at, rendered by
+`npm run render:covers` into `src/assets/covers/`. Run that again whenever
+`public/live/` changes; the build stops until the covers match. With a live
+painting, `imageHover` is shown only to visitors who ask for less motion.
 
 ## Writing a post
 
@@ -145,15 +135,9 @@ changed. `public/92ac3c2989f38de4fdc2baec31d6a1f7.txt` is the key that proves
 those notices come from this site: it is meant to be public, and deleting it
 makes every notice fail.
 
-The clips go through the Worker as well. Safari plays a video only from a
-server that can send part of a file, and the static assets always send all of
-it. So the clips are kept in `public/clips/` and the pages ask for them under
-`/video/`, where there is no file: the Worker takes those requests, fetches the
-clip from `/clips/` and sends the part asked for (`src/worker.js`, tested by
-`scripts/test_worker.py`). Do not route `/video/` to the Worker with
-`run_worker_first` instead: given a list of addresses, Cloudflare then stops
-sending the Worker any other address with no file, and `/bite/` and `/cue/` go
-404.
+Do not set `run_worker_first` for any address: given a list of addresses,
+Cloudflare then stops sending the Worker any other address with no file, and
+`/bite/` and `/cue/` go 404.
 
 GitHub Pages stays on for this repository, under the domain
 `github.chenyeni.com` (a DNS-only record points it at GitHub). It has two jobs:

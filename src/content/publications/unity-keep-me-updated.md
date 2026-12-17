@@ -14,10 +14,6 @@ dataset: 'https://zenodo.org/records/25083300?preview=1&token=eyJhbGciOiJIUzUxMi
 image: ./unity-keep-me-updated.png
 imageAlt: A game character lying in bed with headphones on, holding a phone
 imageHover: ./unity-keep-me-updated-hover.png
-videoHover: /video/unity-keep-me-updated.mp4
-videoBack: /video/unity-keep-me-updated-back.mp4
-videoHoverPhone: /video/unity-keep-me-updated-phone.mp4
-videoBackPhone: /video/unity-keep-me-updated-phone-back.mp4
 # Phones crop the picture to 16:9; this keeps its subject in frame.
 imageFocus: '50% 25%'
 ---

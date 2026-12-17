@@ -332,10 +332,15 @@ const jsonLd = {
           )
         }
         {/* Native image loading also makes the paper portrait reliable when
-            printing from dark mode. Light-mode visits reuse the same asset. */}
-        {restLight && <img class="intro__avatar-print" src={restLight.src}
-          srcset={restLight.srcSet.attribute} alt={site.name}
-          width={252} height={252} data-dark-native />}
+            printing from dark mode. Light-mode visits reuse the same asset:
+            the AVIF the portrait above shows, at the same densities, so the
+            browser picks the very file it already has. (As WebP, after the
+            portrait went to AVIF, it was a second download on every visit:
+            54KB on a phone.) A browser without AVIF falls back to the WebP. */}
+        {restLight && <img class="intro__avatar-print" src={restLight.avif.src}
+          srcset={restLight.avif.srcSet.attribute} alt={site.name}
+          width={252} height={252} data-dark-native
+          onerror={`this.onerror=null;this.srcset=${JSON.stringify(restLight.srcSet.attribute)};this.src=${JSON.stringify(restLight.src)}`} />}
       </div>
       {/* The paper covers further down wait for the portrait. Lazy as they
           are, a browser fetches the first few at once (they are within its

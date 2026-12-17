@@ -43,62 +43,6 @@ const publications = defineCollection({
        * Applies to the hover frame too. Leave it out to crop from the centre.
        */
       imageFocus: z.string().optional(),
-      /**
-       * A clip played on hover instead, which fades in over the picture once
-       * its first frame is ready: one that begins on the picture itself comes
-       * in unnoticed. Kept in public/clips/ but asked for under /video/
-       * (/video/name.mp4), where no file is, so that the Worker serves it and
-       * Safari will play it (src/worker.js). Fetched only when the pointer
-       * arrives. A clip that changes takes a new name: browsers keep one for
-       * a day.
-       *
-       * Beside it, and beside each of the clip files below, the same name
-       * ending .av1.mp4 and .hevc.mp4 may be kept, which Publication.astro
-       * offers first: the same frames from the renderer, encoded with
-       * SVT-AV1 (preset 4) and x265 (slow, tagged hvc1) at the highest CRF
-       * whose VMAF, against lossless frames, reaches the H.264 file's. A
-       * third smaller in all, four fifths on the smoothest clips.
-       *
-       * Every clip is tagged sRGB with scripts/tag_clips.py, which changes no
-       * frame: untagged, Chrome shows it brighter than the picture it fades
-       * in over, and the build fails (check_site.py).
-       */
-      videoHover: z.string().optional(),
-      /**
-       * The clip's first half backwards, which takes it back to its first
-       * frame when the pointer leaves before halfway (Publication.astro).
-       * Without it, the clip just fades out. Made from the clip with a
-       * keyframe every two seconds, so that the way back starts at once
-       * wherever it starts, and at a CRF two above the clip's own:
-       *
-       *   ffmpeg -i name.mp4 -vf "trim=end_frame=HALF,setpts=PTS-STARTPTS,reverse"
-       *     -an -c:v libx264 -preset slow -profile:v high -crf 21 -g 60
-       *     -keyint_min 60 -sc_threshold 0 -pix_fmt yuv420p -colorspace bt709
-       *     -color_range tv -movflags +faststart name-back.mp4
-       *
-       * HALF is half the clip's frame count (ffprobe -count_frames).
-       */
-      videoBack: z.string().optional(),
-      /**
-       * The clip as phones get it, where the thumbnail spans the screen at
-       * 16:9 (below 768px) and a 720px clip shows softer than the picture:
-       * the same frames, cropped to the band a phone shows of the picture
-       * (imageFocus) and 1080 by 608. Rendered from the animations' own
-       * renderer, the times i/30 piped as raw RGBA into ffmpeg with
-       *
-       *   -vf "crop=1254:706:0:Y,scale=1080:608:in_range=full:out_range=tv:
-       *     out_color_matrix=bt709:flags=lanczos+accurate_rnd,format=yuv420p"
-       *
-       * and the clip's own CRF and keyframe gap, where Y is 548.625 times the
-       * vertical imageFocus (0.5 without one), rounded. Browsers that ignore
-       * a source's media query get videoHover instead.
-       */
-      videoHoverPhone: z.string().optional(),
-      /**
-       * Its way back, as videoBack is to videoHover: the first half rendered
-       * backwards, cropped and encoded the same way as videoBack.
-       */
-      videoBackPhone: z.string().optional(),
 
       // ── Links: give the shorthand, the template expands the full URL ──
       /** Paper landing page for the title link. Falls back to the arXiv abstract. */
