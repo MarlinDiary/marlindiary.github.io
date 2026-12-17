@@ -296,8 +296,8 @@ const jsonLd = {
             /* The resting photo with its eyes drawn open, exactly as the
                canvas draws them (scripts/generate-avatar-awake.mjs). A touch
                screen shows it from the first paint until the drawn eyes take
-               over at their first blink, so a reload never shows the eyes
-               shut. Anything else gets a blank pixel instead of a download. */
+               over, so a reload never shows the eyes shut. Anything else gets
+               a blank pixel instead of a download. */
             <picture class="intro__avatar-awake" aria-hidden="true">
               <source media="(any-hover: hover), (prefers-reduced-motion: reduce)" srcset={BLANK} />
               {awakeDark && (
@@ -466,7 +466,7 @@ const jsonLd = {
   // the ones it was measured on (data-gaze-calibrated, from the build); its
   // code is fetched after load. Where a pointer can hover, they open and
   // follow it. On a touch screen they rest open (the open-eyed frame, from
-  // the first paint, until the drawing takes over at the first blink; see the
+  // the first paint, until the drawing takes over once drawn; see the
   // styles), and each blink below sweeps the lids down and up. For photos the
   // eyes were not measured on, a touch screen falls back to the photo swap:
   // the open photo over the shut one (data-blink), faded out and in for a
@@ -657,8 +657,8 @@ const jsonLd = {
   /*
    * On a touch screen whose eyes are drawn, they rest open from the first
    * paint: the open-eyed frame stands over the resting photo until the
-   * drawing takes over at the first blink (data-gaze-live, set by
-   * src/avatar-gaze.ts). Set here rather than from script, so that a reload,
+   * drawing takes over (data-gaze-live, set by src/avatar-gaze.ts once it
+   * has drawn the eyes). Set here rather than from script, so that a reload,
    * which follows a page with the eyes open, never shows them shut.
    */
   .intro__avatar :global(.intro__avatar-awake) {
@@ -701,9 +701,9 @@ const jsonLd = {
   /*
    * Where the eyes follow the pointer (data-gaze, set by src/avatar-gaze.ts),
    * a canvas draws them over the portrait, and the swap above stands aside.
-   * The canvas shows only while the eyes are open; shut, the photo itself
-   * shows. It takes no pointer events, so the portrait keeps behaving as an
-   * image underneath.
+   * Once drawn, the canvas covers the photo for good, shut eyes and all (see
+   * the script: Safari puts the two a row of pixels apart). It takes no
+   * pointer events, so the portrait keeps behaving as an image underneath.
    */
   .intro__avatar[data-gaze]:hover :global(.intro__avatar-hover) {
     opacity: 0;

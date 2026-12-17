@@ -10,11 +10,11 @@
  * landed on it. There the eyes rest open, and blink now and then, the lids
  * sweeping down and up rather than one photo fading into the other
  * (index.astro keeps the time between blinks), and touches pass through.
- * Until the first blink the open photo itself shows, from the first paint
- * (index.astro): starting shut and opening once drawn made a reload, which
- * follows a page with the eyes open, close them for half a second and open
- * them again. The drawing takes over within that first blink, where the
- * change is lost in the lids' movement.
+ * Until the drawing is ready the open photo itself shows, from the first
+ * paint (index.astro): starting shut and opening once drawn made a reload,
+ * which follows a page with the eyes open, close them for half a second and
+ * open them again. The drawing takes over as soon as it is drawn, open as
+ * the photo is, and stays, shut eyes and all (see draw).
  *
  * How a frame is drawn. Only a strip across the eyes ever changes. Everything
  * else on the canvas is the resting photo, drawn once, so the canvas matches
@@ -502,9 +502,9 @@ export function mountGaze(
     picture = ctx.createImageData(built.w, built.h);
     eyes = { ...built, key };
     // On a touch screen the eyes are open already: the open photo shows them
-    // so until the first blink.
+    // so until the drawing takes over.
     if (mode === 'auto' && !live) phase = goal = 1;
-    draw();
+    takeOver();
   }
 
   /** Builds the drawing if it is missing or out of date; resolves when ready. */
@@ -521,14 +521,14 @@ export function mountGaze(
   }
 
   function draw() {
-    // On a touch screen, nothing until the drawing takes over (see blink).
-    if (mode === 'auto' && !live) return;
-    if (!phase && !goal) {
-      // Shut: the photo underneath is exactly this, so show the photo.
-      canvas.hidden = true;
-      return;
-    }
-    if (!eyes || !picture) return;
+    // Nothing until the drawing takes over (see takeOver). From then on the
+    // canvas stays and draws the shut eyes too, which are the photo's own
+    // pixels (see frame), rather than handing them back to the photo
+    // underneath. Safari puts a canvas and an image on different rows of
+    // device pixels when the portrait sits between rows, a whole row apart:
+    // each hand-back, at every blink and every hover, jumped the face up or
+    // down a pixel and back.
+    if (!live || !eyes || !picture) return;
     picture.data.set(eyes.frame(aperture(phase), eyeX, eyeY));
     ctx.putImageData(picture, eyes.x0, eyes.y0);
     canvas.hidden = false;
@@ -582,20 +582,24 @@ export function mountGaze(
     blinking = false;
     cancelAnimationFrame(raf);
     raf = goal = phase = eyeX = eyeY = toX = toY = shutAt = 0;
-    canvas.hidden = true;
+    draw();
+  }
+
+  /**
+   * A finished drawing takes over from the photo, for good (see draw). On a
+   * touch screen it is drawn open first, and the open-eyed photo put away in
+   * the same task, so no frame shows neither.
+   */
+  function takeOver() {
+    if (!eyes || abort.signal.aborted) return;
+    live = true;
+    draw();
+    if (mode === 'auto') box.setAttribute('data-gaze-live', '');
   }
 
   /** Closes the open eyes and opens them again (auto). */
   function blink() {
     if (mode !== 'auto' || !eyes || !goal || abort.signal.aborted) return;
-    if (!live) {
-      // The first blink: the drawing takes over from the open photo. Drawn
-      // open first, and the photo put away in the same task, so no frame
-      // shows neither; from there on the lids' movement hides the change.
-      live = true;
-      draw();
-      box.setAttribute('data-gaze-live', '');
-    }
     blinking = true;
     shutAt = 0;
     aim(false);
@@ -610,8 +614,11 @@ export function mountGaze(
   }
 
   if (mode === 'auto') {
-    // Drawn straight away, there being no pointer to wait for, ready for the
-    // first blink.
+    // Drawn straight away, there being no pointer to wait for, and shown as
+    // soon as it is drawn rather than at the first blink: where Safari puts
+    // the canvas a row of device pixels from the photo it takes over from
+    // (see draw), the face then moves that row as the page appears, not in
+    // the middle of a blink.
     ready();
     // A new image (the colour scheme changed), or a new size (the phone
     // turned): draw again, as open as the eyes are now.
@@ -620,7 +627,7 @@ export function mountGaze(
       // syncScheme in index.astro): nothing to draw again then.
       if (eyes && eyes.key === keyNow(pixels())) return;
       eyes = null;
-      ready().then(draw);
+      ready();
     };
     for (const img of [rest, awake]) on(img, 'load', redraw);
     const sizes = new ResizeObserver(() => eyes && eyes.key !== keyNow(pixels()) && redraw());
@@ -652,9 +659,15 @@ export function mountGaze(
     pointer = null;
     aim(false);
   });
-  // Getting ready as the pointer comes into the intro, rather than at load,
-  // so the first hover starts at once and a visit that never comes near the
-  // portrait costs nothing.
+  // Drawn once the page has loaded and gone quiet, and shown from then on
+  // (see draw), rather than when the pointer first comes: where Safari puts
+  // the canvas a row of device pixels from the photo, the face moves that row
+  // as the page settles, not as the eyes open. Or as the pointer comes into
+  // the intro, should it come first, so the first hover still starts at once.
+  const idle = (fn: () => void) =>
+    'requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 300);
+  if (document.readyState === 'complete') idle(ready);
+  else on(window, 'load', () => idle(ready));
   on<PointerEvent>(box.closest('.intro') ?? box, 'pointerover', (event) => {
     if (hovering(event)) ready();
   });
@@ -663,14 +676,36 @@ export function mountGaze(
   on(window, 'blur', shut);
   on(window, 'pagehide', shut);
   on(document, 'visibilitychange', () => document.hidden && shut());
-  // A new image (the colour scheme changed): draw again, at once if the eyes
-  // are open.
-  for (const img of [rest, awake]) {
-    on(img, 'load', () => {
-      eyes = null;
-      if (pointer) ready().then(track);
-    });
-  }
+  // A new image (the colour scheme changed), a new size, or a new zoom: the
+  // photo shows, its eyes shut as they are at rest, until drawn again, then
+  // the eyes open again if the pointer is on them.
+  const rebuild = () => {
+    // A 'load' also follows the page re-asking for the same image (see
+    // syncScheme in index.astro): nothing to draw again then.
+    if (eyes && eyes.key === keyNow(pixels())) return;
+    live = false;
+    canvas.hidden = true;
+    eyes = null;
+    ready().then(() => pointer && track());
+  };
+  for (const img of [rest, awake]) on(img, 'load', rebuild);
+  const sizes = new ResizeObserver(() => eyes && eyes.key !== keyNow(pixels()) && rebuild());
+  sizes.observe(box);
+  abort.signal.addEventListener('abort', () => sizes.disconnect());
+  // Zooming changes the pixels a CSS pixel takes, not the portrait's size:
+  // the resolution's media query says so, and so does the window's resize
+  // that comes with it.
+  on(window, 'resize', () => eyes && eyes.key !== keyNow(pixels()) && rebuild());
+  const zoom = () =>
+    matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener(
+      'change',
+      () => {
+        rebuild();
+        zoom();
+      },
+      { once: true, signal: abort.signal }
+    );
+  zoom();
 
   return { destroy, blink };
 }
