@@ -7,9 +7,14 @@
  * arrives, look towards it while it moves over the face, and close when it
  * leaves. A touch screen has no pointer to follow, and a portrait that took
  * touches for itself would stop the page scrolling under any finger that
- * landed on it. There the same eyes open on their own and blink now and then,
- * the lids sweeping down and up rather than one photo fading into the other
+ * landed on it. There the eyes rest open, and blink now and then, the lids
+ * sweeping down and up rather than one photo fading into the other
  * (index.astro keeps the time between blinks), and touches pass through.
+ * Until the first blink the open photo itself shows, from the first paint
+ * (index.astro): starting shut and opening once drawn made a reload, which
+ * follows a page with the eyes open, close them for half a second and open
+ * them again. The drawing takes over within that first blink, where the
+ * change is lost in the lids' movement.
  *
  * How a frame is drawn. Only a strip across the eyes ever changes. Everything
  * else on the canvas is the resting photo, drawn once, so the canvas matches
@@ -46,12 +51,18 @@
  * because on another photograph the eyes would be drawn in the wrong place.
  */
 
-/** SHA-256 of each file in src/assets the landmarks were measured on. */
+/**
+ * SHA-256 of each avatar file in src/assets: the four photos the landmarks
+ * were measured on, and the two open-eyed frames rendered from them
+ * (scripts/generate-avatar-awake.mjs), which a touch screen shows first.
+ */
 export const GAZE_PHOTOS: Readonly<Record<string, string>> = {
   'avatar.png': '74aafd6eb8ada0d5a916906aa03a0b961cb5d92480a77e813012c7544fa13a6d',
   'avatar-hover.png': '549c3d83dc9eb8c5129493bdca73c4ca43101ae9fcea25284fb2b27f4f5dd2a7',
   'avatar-dark.png': '8c5120d913b68c4766f9fe6e5ca45cb52e55a0ad43c78195149fc68d358bf3b2',
   'avatar-hover-dark.png': 'e79a585b9898852dcb8ca5e5331ceff1e6e997ed9783bfd3018dad080413c392',
+  'avatar-awake.png': 'f7529202dd6fa6aec2648413d7c810caa95d9d20a6748d204050bbc166591798',
+  'avatar-awake-dark.png': 'fac71b0d9fc4e40fdb92d2870cbade759d7ee67bb27ff0c322682311b4ac0de9',
 };
 
 /** The frame the landmarks are measured in: the resting photo's width. */
@@ -363,8 +374,6 @@ const FOLLOW_MS = 37;
 
 /** How long a blink holds the eyes shut, between closing and opening. */
 const SHUT_MS = 40;
-/** On a touch screen, how long after the eyes are ready they open. */
-const WAKE_MS = 350;
 
 export interface Gaze {
   destroy(): void;
@@ -377,8 +386,9 @@ export interface Gaze {
  * <picture> and the open photo's (.intro__avatar-hover).
  *
  * `follow`, for a device that can hover: the eyes open while a mouse or pen is
- * over the face and look towards it. `auto`, for a touch screen: they open on
- * their own once drawn, stay open, and blink when blink() is called.
+ * over the face and look towards it. `auto`, for a touch screen: the eyes are
+ * open (the page shows the open photo until the drawing takes over) and blink
+ * when blink() is called.
  *
  * Returns undefined when there is nothing to draw on. If the photos cannot be
  * drawn after all, the eyes take themselves away and call `failed`, so that
@@ -389,7 +399,13 @@ export function mountGaze(
   { mode = 'follow', failed }: { mode?: 'follow' | 'auto'; failed?: () => void } = {}
 ): Gaze | undefined {
   const restOrNull = box.querySelector<HTMLImageElement>('picture:not(.intro__avatar-hover) img');
-  const awakeOrNull = box.querySelector<HTMLImageElement>('.intro__avatar-hover img');
+  // The open eyes to draw from. A touch screen reads them from the open-eyed
+  // frame it is showing (.intro__avatar-awake), which it fetched instead of
+  // the open photo; drawn from again it comes out as itself, so the canvas
+  // takes over from it without a seam.
+  const awakeOrNull =
+    (mode === 'auto' && box.querySelector<HTMLImageElement>('.intro__avatar-awake img')) ||
+    box.querySelector<HTMLImageElement>('.intro__avatar-hover img');
   const canvas = document.createElement('canvas');
   const ctxOrNull = canvas.getContext('2d');
   if (!restOrNull || !awakeOrNull || !ctxOrNull) return undefined;
@@ -416,8 +432,8 @@ export function mountGaze(
   let pointer: { x: number; y: number } | null = null;
   // A blink under way (auto): when the lids met, or 0 until they do.
   let blinking = false, shutAt = 0;
-  // Whether the eyes have opened on their own yet (auto).
-  let woken = false;
+  // Whether the drawing has taken over from the open photo yet (auto).
+  let live = false;
 
   // The canvas is as many pixels across as the portrait is on screen.
   const pixels = () => Math.max(1, Math.round(box.getBoundingClientRect().width * devicePixelRatio));
@@ -481,14 +497,10 @@ export function mountGaze(
     for (const image of [restImage, awakeImage]) if (image instanceof ImageBitmap) image.close();
     picture = ctx.createImageData(built.w, built.h);
     eyes = { ...built, key };
+    // On a touch screen the eyes are open already: the open photo shows them
+    // so until the first blink.
+    if (mode === 'auto' && !live) phase = goal = 1;
     draw();
-    // On a touch screen the eyes open on their own, a moment after they are
-    // first drawn. Opened from here rather than when the first build was
-    // asked for: that one can be cut short, and the eyes never opened.
-    if (mode === 'auto' && !woken) {
-      woken = true;
-      setTimeout(() => !abort.signal.aborted && aim(true), WAKE_MS);
-    }
   }
 
   /** Builds the drawing if it is missing or out of date; resolves when ready. */
@@ -505,6 +517,8 @@ export function mountGaze(
   }
 
   function draw() {
+    // On a touch screen, nothing until the drawing takes over (see blink).
+    if (mode === 'auto' && !live) return;
     if (!phase && !goal) {
       // Shut: the photo underneath is exactly this, so show the photo.
       canvas.hidden = true;
@@ -570,6 +584,14 @@ export function mountGaze(
   /** Closes the open eyes and opens them again (auto). */
   function blink() {
     if (mode !== 'auto' || !eyes || !goal || abort.signal.aborted) return;
+    if (!live) {
+      // The first blink: the drawing takes over from the open photo. Drawn
+      // open first, and the photo put away in the same task, so no frame
+      // shows neither; from there on the lids' movement hides the change.
+      live = true;
+      draw();
+      box.setAttribute('data-gaze-live', '');
+    }
     blinking = true;
     shutAt = 0;
     aim(false);
@@ -580,16 +602,19 @@ export function mountGaze(
     shut();
     canvas.remove();
     box.removeAttribute('data-gaze');
+    box.removeAttribute('data-gaze-live');
   }
 
   if (mode === 'auto') {
-    // Drawn straight away, there being no pointer to wait for; build() opens
-    // the eyes a moment later. The page shows the resting photo until then,
-    // so they open from exactly what is on screen.
+    // Drawn straight away, there being no pointer to wait for, ready for the
+    // first blink.
     ready();
     // A new image (the colour scheme changed), or a new size (the phone
     // turned): draw again, as open as the eyes are now.
     const redraw = () => {
+      // A 'load' also follows the page re-asking for the same image (see
+      // syncScheme in index.astro): nothing to draw again then.
+      if (eyes && eyes.key === keyNow(pixels())) return;
       eyes = null;
       ready().then(draw);
     };

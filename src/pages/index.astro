@@ -31,6 +31,10 @@ const years = [...new Set(publications.map((entry) => entry.data.year))];
  * Any of the three optional files can be left out; each falls back to its light
  * counterpart, and with none of them present the slot behaves as a single still.
  * With no avatar at all it shows a placeholder.
+ *
+ * avatar-awake.png and avatar-awake-dark.png are not photos: they are rendered
+ * from the four above by scripts/generate-avatar-awake.mjs, for a touch
+ * screen's first paint (see the drawn eyes below).
  */
 const avatarFiles = import.meta.glob<{ default: ImageMetadata }>(
   '../assets/avatar*.{jpg,jpeg,png,webp,avif}',
@@ -48,6 +52,11 @@ const avatar = pickAvatar('avatar');
 const avatarHover = pickAvatar('avatar-hover');
 const avatarDark = pickAvatar('avatar-dark');
 const avatarHoverDark = pickAvatar('avatar-hover-dark');
+const avatarAwake = pickAvatar('avatar-awake');
+const avatarAwakeDark = pickAvatar('avatar-awake-dark');
+
+// A transparent pixel, for a <source> that should show nothing and fetch nothing.
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 
 /*
  * The box is 14rem (252px) wide at its largest, so 252 is the 1x width and the
@@ -58,11 +67,13 @@ const avatarHoverDark = pickAvatar('avatar-hover-dark');
 const renderAvatar = (image: ImageMetadata) =>
   getImage({ src: image, width: 252, densities: [2, 3], format: 'webp', quality: 90 });
 
-const [restLight, restDark, hoverLight, hoverDark] = await Promise.all([
+const [restLight, restDark, hoverLight, hoverDark, awakeLight, awakeDark] = await Promise.all([
   avatar && renderAvatar(avatar),
   avatarDark && renderAvatar(avatarDark),
   avatarHover && renderAvatar(avatarHover),
   avatarHoverDark && renderAvatar(avatarHoverDark),
+  avatarAwake && renderAvatar(avatarAwake),
+  avatarAwakeDark && renderAvatar(avatarAwakeDark),
 ]);
 
 /*
@@ -85,7 +96,8 @@ if (!gazeCalibrated && restLight && hoverLight) {
   console.warn(
     '[avatar] The portrait photos are not the ones the eye-following was measured on, so it is ' +
       'off and the portrait keeps the plain hover swap. To have it back, measure the landmarks ' +
-      'in src/avatar-gaze.ts on the new photos and update GAZE_PHOTOS there.'
+      'in src/avatar-gaze.ts on the new photos, run `npm run generate:avatar-awake`, and ' +
+      'update GAZE_PHOTOS there.'
   );
 }
 
@@ -208,6 +220,11 @@ const jsonLd = {
         {
           restLight && hoverLight && (
             <picture class="intro__avatar-hover">
+              {/* A touch screen whose eyes are drawn opens them from the
+                  open-eyed frame below instead, so it never needs this one. */}
+              {gazeCalibrated && awakeLight && (
+                <source media="(any-hover: none) and (prefers-reduced-motion: no-preference)" srcset={BLANK} />
+              )}
               {hoverDark && (
                 <source
                   media="screen and (prefers-color-scheme: dark)"
@@ -230,6 +247,36 @@ const jsonLd = {
                 height={252}
                 draggable={false}
                 fetchpriority="low"
+                data-dark-native
+              />
+            </picture>
+          )
+        }
+        {
+          restLight && awakeLight && gazeCalibrated && (
+            /* The resting photo with its eyes drawn open, exactly as the
+               canvas draws them (scripts/generate-avatar-awake.mjs). A touch
+               screen shows it from the first paint until the drawn eyes take
+               over at their first blink, so a reload never shows the eyes
+               shut. Anything else gets a blank pixel instead of a download. */
+            <picture class="intro__avatar-awake" aria-hidden="true">
+              <source media="(any-hover: hover), (prefers-reduced-motion: reduce)" srcset={BLANK} />
+              {awakeDark && (
+                <source
+                  media="screen and (prefers-color-scheme: dark)"
+                  srcset={`${awakeDark.src} 1x, ${awakeDark.srcSet.attribute}`}
+                  width={252}
+                  height={252}
+                />
+              )}
+              <img
+                src={awakeLight.src}
+                srcset={awakeLight.srcSet.attribute}
+                alt=""
+                width={252}
+                height={252}
+                draggable={false}
+                fetchpriority="high"
                 data-dark-native
               />
             </picture>
@@ -306,12 +353,13 @@ const jsonLd = {
   // The eyes themselves are drawn by src/avatar-gaze.ts where the photos are
   // the ones it was measured on (data-gaze-calibrated, from the build); its
   // code is fetched after load. Where a pointer can hover, they open and
-  // follow it. On a touch screen they open on their own shortly after load,
-  // and each blink below sweeps the lids down and up. Where that cannot run,
-  // a touch screen falls back to the photo swap: the open photo over the shut
-  // one (data-blink), faded out and in for a blink (is-blinking). With
-  // reduced motion the portrait keeps the plain swap, with no transition and
-  // no blinking.
+  // follow it. On a touch screen they rest open (the open-eyed frame, from
+  // the first paint, until the drawing takes over at the first blink; see the
+  // styles), and each blink below sweeps the lids down and up. For photos the
+  // eyes were not measured on, a touch screen falls back to the photo swap:
+  // the open photo over the shut one (data-blink), faded out and in for a
+  // blink (is-blinking). With reduced motion the portrait keeps the plain
+  // swap, with no transition and no blinking.
   let gaze: Gaze | undefined;
   let gazeFor: HTMLElement | undefined;
   let gazeMode: 'auto' | 'follow' | undefined;
@@ -378,19 +426,19 @@ const jsonLd = {
       ({ mountGaze }) => {
         // Mount once, and only on the page still shown.
         if (gazeFor !== box || gaze) return;
+        // Should the eyes not be drawn after all (failed, or nothing to draw
+        // on), a desktop keeps the plain hover swap, and a touch screen the
+        // open-eyed frame, still: it has fetched no open photo to blink with.
         gaze = mountGaze(box, {
           mode,
           failed: () => {
             gaze = undefined;
-            if (touch && gazeFor === box) photoBlink(box);
+            clearTimeout(timer);
           },
         });
-        if (touch) {
-          if (gaze) startBlinking();
-          else photoBlink(box);
-        }
+        if (touch && gaze) startBlinking();
       },
-      () => touch && gazeFor === box && photoBlink(box)
+      () => {}
     );
   }
 
@@ -399,7 +447,8 @@ const jsonLd = {
     timer = setTimeout(blink, FIRST_BLINK_MS + Math.random() * (MIN_GAP_MS - FIRST_BLINK_MS));
   }
 
-  // The blink without the drawn eyes: the open photo shown over the shut one.
+  // The blink without the drawn eyes, for photos they were not measured on:
+  // the open photo shown over the shut one.
   function photoBlink(box: HTMLElement) {
     box.toggleAttribute('data-blink', true);
     startBlinking();
@@ -489,6 +538,25 @@ const jsonLd = {
 
   @media (any-hover: hover) {
     .intro__avatar:hover :global(.intro__avatar-hover) {
+      opacity: 1;
+    }
+  }
+
+  /*
+   * On a touch screen whose eyes are drawn, they rest open from the first
+   * paint: the open-eyed frame stands over the resting photo until the
+   * drawing takes over at the first blink (data-gaze-live, set by
+   * src/avatar-gaze.ts). Set here rather than from script, so that a reload,
+   * which follows a page with the eyes open, never shows them shut.
+   */
+  .intro__avatar :global(.intro__avatar-awake) {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+
+  @media (any-hover: none) and (prefers-reduced-motion: no-preference) {
+    .intro__avatar[data-gaze-calibrated]:not([data-gaze-live]) :global(.intro__avatar-awake) {
       opacity: 1;
     }
   }
