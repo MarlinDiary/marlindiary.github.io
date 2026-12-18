@@ -28,7 +28,7 @@
     "@iconify-json/heroicons": "^1.2.3",
     "@iconify-json/simple-icons": "^1.2.107",
     "astro": "^7.5.2",
-    "katex": "^0.18.10",
+    "katex": "^0.19.1",
     "rehype-external-links": "^3.0.0",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0"
