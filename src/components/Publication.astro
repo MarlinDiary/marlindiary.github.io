@@ -337,17 +337,22 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
     };
     document.head.appendChild(engine);
   }
-  // Holding a thumbnail on a touch screen shows its second frame (imageHover),
-  // for a paper without a live painting: hover.js has those. Delegated on
-  // document: ClientRouter swaps only the body, so the listeners survive
-  // navigation. The flag stops astro:page-load from registering them twice.
+  // Holding a thumbnail on a touch screen shows its second frame (imageHover).
+  // A paper with a live painting is hover.js's instead, which plays it on a
+  // hold, except for a reader who asks for less motion: the painting never
+  // plays for them, so a hold shows its still second frame, as on a paper
+  // without one. Delegated on document: ClientRouter swaps only the body, so
+  // the listeners survive navigation. The flag stops astro:page-load from
+  // registering them twice.
   if (!(window as any).__hoverFrameBound) {
     (window as any).__hoverFrameBound = true;
 
-    const SEL = '.pub__thumb:not([data-chenye])';
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const hostOf = (event: Event) => {
       const target = event.target;
-      return target instanceof Element ? target.closest(SEL) : null;
+      const host = target instanceof Element ? target.closest('.pub__thumb') : null;
+      if (host?.hasAttribute('data-chenye') && !reducedMotion.matches) return null;
+      return host;
     };
 
     // A pointer that can hover is back, so hover may show the frame again
