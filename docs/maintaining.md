@@ -144,6 +144,14 @@ anything else waits for a person to merge it. The footer's "Updated" date
 passes over those commits (`src/updated.ts`), so it still says when a person
 last changed the site.
 
+Once a month `.github/workflows/links.yml` follows every external link on the
+live site (`scripts/check_links.py`). If some no longer work, it opens an issue
+called "Broken links" that names them and the pages they are on; once they all
+work again, it closes the issue. ACM's Digital Library, LinkedIn and Google
+Scholar refuse automated requests, so their links are reported as unchecked
+rather than broken. To run it now: `python3 scripts/check_links.py`, or "Run
+workflow" on the Links workflow in GitHub's Actions tab.
+
 Do not set `run_worker_first` for any address: given a list of addresses,
 Cloudflare then stops sending the Worker any other address with no file, and
 `/bite/` and `/cue/` go 404.

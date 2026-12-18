@@ -1,0 +1,54 @@
+name: Links
+
+# Once a month, follows every external link on the live site
+# (scripts/check_links.py). When some no longer work, it opens an issue naming
+# them and the pages they are on, which GitHub tells the owner about. If that
+# issue is still open and the list has changed, it updates it and says so; once
+# every link works again, it closes it.
+on:
+  schedule:
+    # The 1st at 21:00 UTC: the morning of the 2nd in Auckland.
+    - cron: '0 21 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The script uses only Python's standard library: nothing is installed.
+      - name: Check the links, and open, update or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: Broken links
+        run: |
+          set +e
+          python3 scripts/check_links.py --markdown report.md
+          code=$?
+          set -e
+          open=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --json number,title \
+            --jq ".[] | select(.title == \"$TITLE\") | .number" | head -1)
+          case $code in
+            0)
+              if [ -n "$open" ]; then
+                gh issue close "$open" -R "$GITHUB_REPOSITORY" --comment "Every link works again."
+              fi ;;
+            1)
+              if [ -z "$open" ]; then
+                gh issue create -R "$GITHUB_REPOSITORY" --title "$TITLE" --body-file report.md
+              elif [ "$(gh issue view "$open" -R "$GITHUB_REPOSITORY" --json body --jq .body)" != "$(cat report.md)" ]; then
+                gh issue edit "$open" -R "$GITHUB_REPOSITORY" --body-file report.md
+                gh issue comment "$open" -R "$GITHUB_REPOSITORY" --body "The list has changed; it is updated above."
+              fi ;;
+            *)
+              echo "The check itself failed (exit $code)."
+              exit "$code" ;;
+          esac
