@@ -147,9 +147,11 @@ last changed the site.
 Once a month `.github/workflows/links.yml` follows every external link on the
 live site (`scripts/check_links.py`). If some no longer work, it opens an issue
 called "Broken links" that names them and the pages they are on; once they all
-work again, it closes the issue. ACM's Digital Library, LinkedIn and Google
-Scholar refuse automated requests, so their links are reported as unchecked
-rather than broken. To run it now: `python3 scripts/check_links.py`, or "Run
+work again, it closes the issue. A few sites refuse automated requests or don't
+answer GitHub's servers (ACM's Digital Library, LinkedIn, Google Scholar, X,
+and the Education University of Hong Kong); only a 404 from them counts, and
+their other failures are reported as unchecked rather than broken (`REFUSE` in
+the script). To run it now: `python3 scripts/check_links.py`, or "Run
 workflow" on the Links workflow in GitHub's Actions tab.
 
 Do not set `run_worker_first` for any address: given a list of addresses,

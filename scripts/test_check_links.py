@@ -27,8 +27,13 @@ class Verdict(unittest.TestCase):
         # A DOI that resolves to ACM, which then refuses: the DOI itself worked.
         self.assertEqual(verdict(403, 'https://doi.org/10.1145/1', 'https://dl.acm.org/doi/10.1145/1'), 'unchecked')
 
+    def test_sites_that_ignore_github_are_unchecked_not_broken(self):
+        self.assertEqual(verdict(403, 'https://x.com/someone', 'https://x.com/someone'), 'unchecked')
+        self.assertEqual(verdict(None, 'https://www.eduhk.hk/a', 'https://www.eduhk.hk/a'), 'unchecked')
+
     def test_a_refusing_site_still_breaks_on_a_missing_page(self):
         self.assertEqual(verdict(404, 'https://dl.acm.org/doi/x', 'https://dl.acm.org/doi/x'), 'broken')
+        self.assertEqual(verdict(410, 'https://x.com/gone', 'https://x.com/gone'), 'broken')
 
 
 class Mask(unittest.TestCase):

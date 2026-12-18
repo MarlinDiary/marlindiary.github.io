@@ -12,9 +12,11 @@ Exits 0 when every link works, 1 when some are broken, and 2 when the site
 itself could not be read.
 
 A link is broken when its address answers with an error twice, a minute
-apart, or not at all. Some sites turn away every automated request whatever
-the address: ACM's Digital Library, LinkedIn and Google Scholar. Their refusals
-say nothing about the link, so those are listed as unchecked, not broken.
+apart, or not at all. Some sites turn away automated requests whatever the
+address, or don't answer GitHub's servers at all: ACM's Digital Library,
+LinkedIn, Google Scholar, X, and the Education University of Hong Kong. Only a
+404 or 410 from them means anything, so their other failures are listed as
+unchecked, not broken.
 """
 
 from __future__ import annotations
@@ -32,8 +34,11 @@ from urllib.parse import urlsplit
 
 SITE = 'https://chenyeni.com'
 AGENT = 'chenyeni-links (+https://chenyeni.com)'
-# Hosts that refuse automated requests: a 403, 429 or 999 from them is not news.
-REFUSE = {'dl.acm.org', 'www.linkedin.com', 'linkedin.com', 'scholar.google.com'}
+# Hosts that refuse automated requests, or don't answer GitHub's runners: seen
+# from a GitHub runner on 2026-12-18, x.com answered 403 and www.eduhk.hk
+# nothing, while both open normally in a browser.
+REFUSE = {'dl.acm.org', 'www.linkedin.com', 'linkedin.com', 'scholar.google.com',
+          'x.com', 'twitter.com', 'www.eduhk.hk'}
 SITEMAP = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
 
 
@@ -78,7 +83,7 @@ def verdict(status: int | None, url: str, final: str) -> str:
     """'ok', 'unchecked' (a site that refuses robots) or 'broken'."""
     if status is not None and 200 <= status < 400:
         return 'ok'
-    if status in (403, 429, 999) and {urlsplit(url).hostname, urlsplit(final).hostname} & REFUSE:
+    if status not in (404, 410) and {urlsplit(url).hostname, urlsplit(final).hostname} & REFUSE:
         return 'unchecked'
     return 'broken'
 
@@ -112,7 +117,7 @@ def main() -> int:
     broken = {u: r for u, r in results.items() if r[0] == 'broken'}
     unchecked = [u for u, r in results.items() if r[0] == 'unchecked']
     print(f'{len(results)} external links: {len(results) - len(broken) - len(unchecked)} work, '
-          f'{len(unchecked)} unchecked (the site refuses robots), {len(broken)} broken.')
+          f'{len(unchecked)} unchecked (sites that turn robots away), {len(broken)} broken.')
     for url, (_, status, final) in sorted(broken.items()):
         print(f'  {status or "no answer"}  {mask(url)}  on {", ".join(sorted(where[url]))}')
     if markdown:
