@@ -77,9 +77,9 @@ export default defineConfig({
     //
     // The markup and the stylesheet have to come from one KaTeX version.
     // rehype-katex asks for its own older KaTeX, so package.json overrides it
-    // with the `katex` dependency, and public/katex holds that same version's
-    // katex.min.css and fonts. Copy them again from node_modules/katex/dist
-    // whenever `katex` is upgraded.
+    // with the `katex` dependency, and scripts/sync-katex.mjs copies that same
+    // version's katex.min.css and fonts into public/katex before every build,
+    // so an upgrade of `katex` needs nothing else done by hand.
     processor: unified({
       remarkPlugins: [remarkMath],
       rehypePlugins: [

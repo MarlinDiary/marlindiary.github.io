@@ -5,6 +5,9 @@ dist/
 # Cut from the paper pictures before every build (scripts/generate-phone-bands.mjs).
 src/generated/
 
+# Copied from the installed KaTeX before every build (scripts/sync-katex.mjs).
+public/katex/
+
 # wrangler's local state
 .wrangler/
 
