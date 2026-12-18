@@ -41,8 +41,13 @@ export const siteUpdated = lastChanged();
  * Month and year only. To the day it reads like a changelog entry and invites
  * the reader to work out how stale the site is; the month is enough to answer
  * the only question being asked, which is whether anyone is still here.
+ *
+ * Named in Auckland's time, where the site is written, not the build
+ * machine's: GitHub's runners keep UTC, which on the morning of the 1st in
+ * New Zealand is still the month before.
  */
 export const siteUpdatedLabel = new Intl.DateTimeFormat('en-NZ', {
   month: 'long',
   year: 'numeric',
+  timeZone: 'Pacific/Auckland',
 }).format(siteUpdated);
