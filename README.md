@@ -1,7 +1,15 @@
-# marlindiary.github.io
+# chenyeni.com
 
-Personal academic homepage. Astro, fully static, deployed to
-<https://chenyeni.com> by GitHub Actions on every push to `main`.
+The source of [chenyeni.com](https://chenyeni.com), my academic homepage.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/home-dark.webp">
+  <img alt="The homepage of chenyeni.com" src=".github/assets/home-light.webp">
+</picture>
+
+Astro, fully static, served by Cloudflare. Each paper's picture is a small
+painting that stirs when the cursor reaches it, and the portrait follows the
+cursor.
 
 ## Local development
 
@@ -167,3 +175,10 @@ GitHub Pages stays on for this repository, under the domain
 
 Turning Pages off, or pointing its domain back at chenyeni.com, would take the
 apps' pages and Bite's update feed offline.
+
+## License
+
+The code is under the [MIT License](LICENSE). The writing, photographs and
+pictures are not; please ask before reusing them. The papers follow their
+publishers' terms, and the fonts the
+[SIL Open Font License](src/assets/fonts/OFL.txt).
