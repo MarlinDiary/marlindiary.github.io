@@ -1,0 +1,38 @@
+# Dependency updates, as pull requests, once a month.
+#
+# Each pull request is built and checked by .github/workflows/check.yml, the
+# same way a deploy is. One that holds only patch releases of npm packages is
+# then merged and deployed with no one involved
+# (.github/workflows/merge-patch-updates.yml). Minor and major releases, and new
+# versions of the workflows' actions, wait for a person to merge them.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+      time: '09:00'
+      timezone: Pacific/Auckland
+    # A version is proposed only once it has been out for a week. A hijacked
+    # release is usually found and pulled within days, and a patch release is
+    # deployed here without anyone looking at it first.
+    cooldown:
+      default-days: 7
+    # All patch releases in one pull request, all minor releases in another.
+    # A major release gets a pull request of its own.
+    groups:
+      patch:
+        patterns: ['*']
+        update-types: [patch]
+      minor:
+        patterns: ['*']
+        update-types: [minor]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+      time: '09:00'
+      timezone: Pacific/Auckland
+    cooldown:
+      default-days: 7

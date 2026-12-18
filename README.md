@@ -138,6 +138,15 @@ changed. `public/92ac3c2989f38de4fdc2baec31d6a1f7.txt` is the key that proves
 those notices come from this site: it is meant to be public, and deleting it
 makes every notice fail.
 
+Dependencies are kept up to date by Dependabot (`.github/dependabot.yml`):
+once a month it opens pull requests for versions that have been out for at
+least a week. `.github/workflows/check.yml` builds and checks each one the way
+a deploy does. A pull request that holds only patch releases of npm packages is
+then merged and deployed by `.github/workflows/merge-patch-updates.yml`;
+anything else waits for a person to merge it. The footer's "Updated" date
+passes over those commits (`src/updated.ts`), so it still says when a person
+last changed the site.
+
 Do not set `run_worker_first` for any address: given a list of addresses,
 Cloudflare then stops sending the Worker any other address with no file, and
 `/bite/` and `/cue/` go 404.

@@ -22,6 +22,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          # The footer's date is that of the last commit a person made
+          # (src/updated.ts), so the history has to reach back past
+          # Dependabot's commits: the last 50, without their files.
+          fetch-depth: 50
+          filter: blob:none
 
       - name: Set up Node
         uses: actions/setup-node@v7

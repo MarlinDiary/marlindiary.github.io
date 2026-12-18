@@ -1,0 +1,72 @@
+name: Merge patch updates
+
+# Merges a Dependabot pull request that holds only patch releases of npm
+# packages, once Check (check.yml) has passed on it, and deploys the result.
+# Anything else Dependabot proposes waits for a person.
+#
+# This is a workflow of its own, started when Check finishes, because the
+# workflows a Dependabot pull request starts get a token that can only read.
+# It always runs as it is on main, never as the pull request has it, and it
+# runs none of the pull request's code: it reads what Dependabot says the
+# update is, in Dependabot's own signed commit, and merges.
+on:
+  workflow_run:
+    workflows: [Check]
+    types: [completed]
+
+permissions:
+  contents: write       # to merge
+  pull-requests: write  # to merge
+  actions: write        # to start deploy.yml
+
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'dependabot/npm_and_yarn/')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge if every update is a patch release, then deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+
+          # The open pull request Dependabot made whose head is the commit
+          # Check passed. A newer commit would need its own Check first.
+          pr=$(gh pr list -R "$REPO" --head "$BRANCH" --state open --json number,author,headRefOid |
+            jq -r --arg sha "$SHA" '.[] | select(.headRefOid == $sha and .author.is_bot and (.author.login | test("dependabot"))) | .number')
+          if [ -z "$pr" ]; then
+            echo "No open Dependabot pull request has $SHA as its head; nothing to do."
+            exit 0
+          fi
+
+          # Dependabot's own commit, signed by GitHub, so no one else has
+          # pushed to the branch.
+          commit=$(gh api "repos/$REPO/commits/$SHA")
+          author=$(jq -r '.author.login // ""' <<<"$commit")
+          verified=$(jq -r '.commit.verification.verified' <<<"$commit")
+          if [ "$author" != "dependabot[bot]" ] || [ "$verified" != "true" ]; then
+            echo "The head of #$pr is not Dependabot's signed commit; leaving it for a person."
+            exit 0
+          fi
+
+          # Every update the commit lists must be a patch release.
+          types=$(jq -r '.commit.message' <<<"$commit" | sed -n 's/^ *update-type: *//p' | sort -u)
+          if [ "$types" != "version-update:semver-patch" ]; then
+            echo "#$pr is not only patch releases ($(echo $types)); leaving it for a person."
+            exit 0
+          fi
+
+          gh pr merge "$pr" -R "$REPO" --squash --delete-branch --match-head-commit "$SHA"
+
+          # A merge made with this workflow's token starts no other workflow,
+          # so the deploy that a push to main would start is started here.
+          gh workflow run deploy.yml -R "$REPO" --ref main
+          echo "Merged #$pr and started the deploy."
