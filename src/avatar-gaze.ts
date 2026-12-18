@@ -363,17 +363,39 @@ export function gazeTarget(u: number, v: number): [number, number] {
   return [9.35 * tx * (1 - 0.16 * ty * ty), (ty < 0 ? 4.1 : 6.1) * ty * (1 - 0.095 * tx * tx)];
 }
 
-/** How open the lids are at a point of the blink: quick at first, settling gently. */
+/** How open the lids are at a point of opening or closing: quick at first, settling gently. */
 const aperture = (p: number) => 1 - (1 - p) ** 3 * (1 + 3 * p);
 
-/** Time to open fully, and to close; a lid shuts faster than it opens. */
+/** Time to open fully, and to close, as the pointer comes and goes; a lid shuts faster than it opens. */
 const OPEN_MS = 220;
 const CLOSE_MS = 140;
 /** How quickly the eyes catch up with the pointer (time constant). */
 const FOLLOW_MS = 37;
 
-/** How long a blink holds the eyes shut, between closing and opening. */
-const SHUT_MS = 40;
+/*
+ * A blink on a touch screen, timed on people's own spontaneous blinks
+ * (Trutoiu et al., "Modeling and animating eye blinks", ACM Transactions on
+ * Applied Perception 2011, from 300 fps video): the lids meet a tenth of a
+ * second after they start, part again at once, and open quickly at first,
+ * then ever more slowly, 86% of the way by 300 ms and the rest unnoticed.
+ * Blinks that moved this way and took 300 ms were judged the most natural
+ * there; longer ones, and the curves eased at both ends that animators use,
+ * much less so. This one took 400 ms before, eased in and out, the eyes held
+ * shut in the middle, and read as slow and drowsy: in conversation, blinks
+ * of 410 ms and more are the longest quarter, and people take long ones for
+ * a signal rather than a blink (Hömke et al., PLOS ONE 2018).
+ */
+const BLINK_CLOSE_MS = 100;
+/** How quickly the lids part (time constant): 63% open this long after they meet. */
+const BLINK_OPEN_MS = 100;
+/** When a blink is over: the lids within a quarter of a percent of open. */
+const BLINK_END_MS = BLINK_CLOSE_MS + 6 * BLINK_OPEN_MS;
+
+/** How open the lids are `ms` into a blink that began with them `from` open. */
+function blinkLids(ms: number, from: number): number {
+  if (ms < BLINK_CLOSE_MS) return (from * (1 + Math.cos((Math.PI * ms) / BLINK_CLOSE_MS))) / 2;
+  return 1 - Math.exp(-(ms - BLINK_CLOSE_MS) / BLINK_OPEN_MS);
+}
 
 export interface Gaze {
   destroy(): void;
@@ -433,8 +455,9 @@ export function mountGaze(
   let building: Promise<void> | null = null;
   let goal = 0, phase = 0, eyeX = 0, eyeY = 0, toX = 0, toY = 0, raf = 0, last = 0;
   let pointer: { x: number; y: number } | null = null;
-  // A blink under way (auto): when the lids met, or 0 until they do.
-  let blinking = false, shutAt = 0;
+  // A blink under way (auto): when it began, or 0 when there is none, and how
+  // open the eyes were then.
+  let blinkAt = 0, blinkFrom = 1;
   // Whether the drawing has taken over from the open photo yet (auto).
   let live = false;
 
@@ -523,7 +546,7 @@ export function mountGaze(
     return building;
   }
 
-  function draw() {
+  function draw(now = performance.now()) {
     // Nothing until the drawing takes over (see takeOver). From then on the
     // canvas stays and draws the shut eyes too, which are the photo's own
     // pixels (see frame), rather than handing them back to the photo
@@ -532,9 +555,14 @@ export function mountGaze(
     // each hand-back, at every blink and every hover, jumped the face up or
     // down a pixel and back.
     if (!live || !eyes || !picture) return;
-    picture.data.set(eyes.frame(aperture(phase), eyeX, eyeY));
+    picture.data.set(eyes.frame(lids(now), eyeX, eyeY));
     ctx.putImageData(picture, eyes.x0, eyes.y0);
     canvas.hidden = false;
+  }
+
+  /** How open the lids are at `now`: as far as a blink has gone, or as the pointer has opened them. */
+  function lids(now: number) {
+    return blinkAt ? blinkLids(Math.max(0, now - blinkAt), blinkFrom) : aperture(phase);
   }
 
   function update(now: number) {
@@ -548,17 +576,9 @@ export function mountGaze(
     if (Math.abs(toX - eyeX) < 0.012) eyeX = toX;
     if (Math.abs(toY - eyeY) < 0.012) eyeY = toY;
     if (!phase && !goal) eyeX = eyeY = toX = toY = 0;
-    // A blink: once the lids have met, hold them a moment, then open.
-    if (blinking && !phase && !goal) {
-      shutAt ||= now;
-      if (now - shutAt >= SHUT_MS) {
-        blinking = false;
-        shutAt = 0;
-        goal = 1;
-      }
-    }
-    draw();
-    if (blinking || phase !== goal || eyeX !== toX || eyeY !== toY) raf = requestAnimationFrame(update);
+    if (blinkAt && now - blinkAt >= BLINK_END_MS) blinkAt = 0;
+    draw(now);
+    if (blinkAt || phase !== goal || eyeX !== toX || eyeY !== toY) raf = requestAnimationFrame(update);
   }
 
   function aim(open: boolean, x = 0, y = 0) {
@@ -582,9 +602,8 @@ export function mountGaze(
 
   function shut() {
     pointer = null;
-    blinking = false;
     cancelAnimationFrame(raf);
-    raf = goal = phase = eyeX = eyeY = toX = toY = shutAt = 0;
+    raf = goal = phase = eyeX = eyeY = toX = toY = blinkAt = 0;
     draw();
   }
 
@@ -603,9 +622,14 @@ export function mountGaze(
   /** Closes the open eyes and opens them again (auto). */
   function blink() {
     if (mode !== 'auto' || !eyes || !goal || abort.signal.aborted) return;
-    blinking = true;
-    shutAt = 0;
-    aim(false);
+    const now = performance.now();
+    // A second blink can come before the eyes are open again after the
+    // first: the lids close from where they are.
+    blinkFrom = lids(now);
+    blinkAt = now;
+    if (raf) return;
+    last = now;
+    raf = requestAnimationFrame(update);
   }
 
   function destroy() {
