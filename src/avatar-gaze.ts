@@ -414,6 +414,9 @@ export function mountGaze(
   const ctx: CanvasRenderingContext2D = ctxOrNull;
 
   canvas.className = 'intro__gaze';
+  // Drawn from the portrait's own photos, dark exposure included, so the
+  // dark-mode dimming of pictures (global.css) passes it by, as it does them.
+  canvas.dataset.darkNative = '';
   canvas.hidden = true;
   canvas.setAttribute('aria-hidden', 'true');
   box.append(canvas);

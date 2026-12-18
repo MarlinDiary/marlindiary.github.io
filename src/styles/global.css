@@ -565,11 +565,18 @@ img {
    the edge off a bright picture; it cannot rescue one that is mostly white
    field, and for those the answer is a second exposure of the file itself —
    what the portrait does, and why the portrait opts out here.
+
+   A canvas is a picture too. Each paper's live painting covers its cover as
+   soon as it is ready, which on a computer is moments after load. Left out of
+   this rule, it put every thumbnail back at full brightness, a quarter
+   brighter than the cover it replaced (measured 2026-12-18). The portrait's
+   eyes are drawn from its own dark exposure, so their canvas opts out with it.
    ───────────────────────────────────────────────────────────────── */
 
 @media screen and (prefers-color-scheme: dark) {
   img:not([data-dark-native]),
-  video {
+  video,
+  canvas:not([data-dark-native]) {
     filter: brightness(0.8);
   }
 }
