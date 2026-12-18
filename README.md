@@ -7,9 +7,8 @@ The source of [chenyeni.com](https://chenyeni.com), my academic homepage.
   <img alt="The homepage of chenyeni.com" src=".github/assets/home-light.webp">
 </picture>
 
-Astro, fully static, served by Cloudflare. Each paper's picture is a small
-painting that stirs when the cursor reaches it, and the portrait follows the
-cursor.
+Built with Astro. Each paper's picture is a small painting that stirs when the
+cursor reaches it, and the portrait follows the cursor.
 
 How it is built, and how to change it: [docs/maintaining.md](docs/maintaining.md).
 
