@@ -83,6 +83,10 @@ html {
      Zooming in still works. */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* Where the scroll bar takes up room, as on Windows, a page too short to
+     have one keeps its place, so that going to and from the blog's list does
+     not shift everything sideways. */
+  scrollbar-gutter: stable;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
