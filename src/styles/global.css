@@ -78,6 +78,11 @@ html {
    * 24px, a plain page set its text at 24px while this site stayed at 18px.
    */
   font-size: 112.5%;
+  /* Held sideways or unfolded, an iPhone enlarges some of the text and not
+     the rest: on the CV a paper's authors came out as large as its title.
+     Zooming in still works. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
