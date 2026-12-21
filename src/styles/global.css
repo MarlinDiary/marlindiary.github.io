@@ -494,8 +494,12 @@ main:focus {
   gap: 1.5rem; /* 27px */
 }
 
+/* Wraps only for a reader who has zoomed in: from 150% on a phone, the row is
+   wider than the screen. */
 .site-footer__links {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 1.25rem;
 }
 

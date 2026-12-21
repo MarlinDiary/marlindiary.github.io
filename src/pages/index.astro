@@ -633,8 +633,9 @@ const jsonLd = {
   /* Square, sharp-cornered, 12rem on mobile and 14rem from md up. */
   .intro__avatar {
     position: relative;
-    flex: 0 0 12rem;
+    flex: none;
     width: 12rem;
+    max-width: 100%; /* zoomed in to 200% on a phone */
     aspect-ratio: 1 / 1;
     overflow: hidden;
     background: var(--fill);

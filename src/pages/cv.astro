@@ -108,7 +108,8 @@ const contact = site.links.filter((link) => !isCurrentPage(link.href, Astro.url.
             contact.map((link) => (
               <a href={link.href} {...linkAttrs(link.href)}>
                 <Icon name={link.icon ?? 'link'} />
-                <span>{link.handle ?? link.label}</span>
+                {/* Zoomed in to 200% on a phone, the address may break after its @. */}
+                <span set:html={(link.handle ?? link.label).replace(/(?<=\w)@/, '@<wbr>')} />
               </a>
             ))
           }
