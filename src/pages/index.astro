@@ -141,7 +141,7 @@ const [portraitLarge, ...thumbLarge] = await Promise.all([
   ),
 ]);
 
-const greeting = site.greeting || `Hello, I'm ${site.name}`;
+const greeting = site.greeting || `Hello, I’m ${site.name}`;
 
 // An em dash stays at the end of a line with the word before it and never
 // opens the next one: "work—" may break before "though", but "work" may not
@@ -744,6 +744,14 @@ const jsonLd = {
 
   .intro__text h1 {
     margin-bottom: 1rem;
+  }
+
+  /* The greeting is 304.7px wide on a phone, and a 344px screen (a folded
+     Galaxy Fold) leaves it 304. Centred there, it takes 2px more each side. */
+  @media screen and (max-width: 767px) {
+    .intro__text h1 {
+      margin-inline: -2px;
+    }
   }
 
   .intro__text :global(.nobreak) {

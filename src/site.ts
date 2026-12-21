@@ -22,8 +22,13 @@ export const site = {
   givenName: 'Chenye',
   familyName: 'Ni',
 
-  /** Homepage headline. Falls back to `Hello, I'm ${name}` when empty. */
-  greeting: "Kia ora, I'm Chenye Ni",
+  /**
+   * Homepage headline. Falls back to `Hello, I’m ${name}` when empty.
+   *
+   * The text in this file is printed as it is typed, so an apostrophe is ’.
+   * Only a post, written in Markdown, has ' turned into it.
+   */
+  greeting: 'Kia ora, I’m Chenye Ni',
 
   /** <meta name="description">, also used for social sharing. */
   description:
@@ -48,7 +53,7 @@ export const site = {
 
   /** Homepage bio. One array item per paragraph. Inline <a> tags are allowed. */
   bio: [
-    `I'm a Ph.D. student at the <a href="https://www.auckland.ac.nz">University of Auckland</a>, advised by <a href="https://www.elliottwen.info/">Elliott Wen</a> and <a href="https://valerio-terragni.github.io/">Valerio Terragni</a>. My work focuses on software supply chain security and reproducible builds—checking whether software matches its source code.`,
+    `I’m a Ph.D. student at the <a href="https://www.auckland.ac.nz">University of Auckland</a>, advised by <a href="https://www.elliottwen.info/">Elliott Wen</a> and <a href="https://valerio-terragni.github.io/">Valerio Terragni</a>. My work focuses on software supply chain security and reproducible builds—checking whether software matches its source code.`,
     `Outside research, I enjoy films and have a soft spot for salmon. I also like trying out new gadgets and finding better ways to work—though I sometimes spend more time refining my workflow than doing the work.`,
   ],
 
