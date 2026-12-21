@@ -254,7 +254,10 @@
     near?.observe(host);
   }
   function mount(){document.querySelectorAll('[data-chenye]').forEach(bind)}
-  function cleanup(){for(const item of mounted.values())item.destroy();mounted.clear()}
+  // chenyeni.com: the queue is emptied too. Where nothing is made ready ahead
+  // (a phone), nothing is ever taken off it, and it kept every home page left
+  // behind in memory, pictures and all.
+  function cleanup(){for(const item of mounted.values())item.destroy();mounted.clear();queue.length=0}
   document.addEventListener('astro:before-swap',cleanup);
   document.addEventListener('astro:page-load',mount);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
