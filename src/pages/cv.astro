@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import Title from '../components/Title.astro';
 import { lookupAuthor, shortName } from '../authors';
 import { site, alsoKnownAs } from '../site';
 import { linkAttrs } from '../links';
@@ -125,11 +126,9 @@ const contact = site.links.filter((link) => !isCurrentPage(link.href, Astro.url.
                   <div class="row__main">
                     <div class="row__title">
                       {item.href ? (
-                        <a href={item.href} {...linkAttrs(item.href)}>
-                          {item.title}
-                        </a>
+                        <a href={item.href} {...linkAttrs(item.href)}><Title text={item.title} /></a>
                       ) : (
-                        item.title
+                        <Title text={item.title} />
                       )}
                     </div>
                     {item.detail && <p class="row__detail">{item.detail}</p>}
@@ -149,17 +148,15 @@ const contact = site.links.filter((link) => !isCurrentPage(link.href, Astro.url.
         {
           publications.map((entry) => {
             const href = primaryLink(entry.data);
-            const byline = entry.data.authors
-              .map((id) => shortName(lookupAuthor(id, `${entry.id}.md`)))
-              .join(', ');
+            const byline = entry.data.authors.map((id) => shortName(lookupAuthor(id, `${entry.id}.md`)));
 
             return (
               <div class="row">
                 <div class="row__main">
                   <div class="row__title">
-                    {href ? <a href={href} {...linkAttrs(href)}>{entry.data.title}</a> : entry.data.title}
+                    {href ? <a href={href} {...linkAttrs(href)}><Title text={entry.data.title} /></a> : <Title text={entry.data.title} />}
                   </div>
-                  <p class="row__byline">{byline}</p>
+                  <p class="row__byline">{byline.map((name, i) => <>{i > 0 && ', '}<span>{name}</span></>)}</p>
                   <p class="row__detail row__detail--muted">{entry.data.blurb}</p>
                 </div>
                 <div class="row__aside">
@@ -302,6 +299,11 @@ const contact = site.links.filter((link) => !isCurrentPage(link.href, Astro.url.
     font-size: 0.875rem; /* 15.75px */
     line-height: 1.4286; /* 22.5px */
     color: var(--body);
+  }
+
+  /* A name is never split between two lines, least of all after its initial. */
+  .row__byline span {
+    white-space: nowrap;
   }
 
   .row__detail--muted {

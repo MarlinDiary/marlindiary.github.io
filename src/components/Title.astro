@@ -1,0 +1,22 @@
+---
+/*
+ * A title with what must not part kept on one line: a hyphenated word
+ * ("Third-Party"), and the "A" or "An" after a colon with the word it
+ * introduces. On a phone, where titles wrap, lines ended in "Third-" and in
+ * a lone "A".
+ */
+interface Props {
+  text: string;
+}
+
+// Odd entries are the parts to keep whole.
+const parts = Astro.props.text.split(/((?<=: )An? \S+|\S*\w-\w\S*)/);
+---
+
+{parts.map((part, index) => (index % 2 ? <span class="whole">{part}</span> : part))}
+
+<style>
+  .whole {
+    white-space: nowrap;
+  }
+</style>

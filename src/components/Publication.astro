@@ -7,6 +7,7 @@ import type { CollectionEntry } from 'astro:content';
 import { lookupAuthor, fullName } from '../authors';
 import Icon from './Icon.astro';
 import Placeholder from './Placeholder.astro';
+import Title from './Title.astro';
 import { linkAttrs } from '../links';
 import { publicationLinks, primaryLink } from '../publications';
 import liveScenes from '../live-paintings.json';
@@ -44,11 +45,6 @@ const byline = authors.map((id) => lookupAuthor(id, `${entry.id}.md`));
 // The title destination is shared with the CV, independently of resource-link order.
 const links = publicationLinks(entry.data);
 const titleHref = primaryLink(entry.data);
-
-// The title split so that every hyphenated word can be kept whole: on a phone,
-// where the heading wraps and balances its lines, it would otherwise break
-// "Third-Party" into "Third-" and "Party". Odd entries are those words.
-const titleParts = title.split(/(\S*\w-\w\S*)/);
 
 // Said after each resource link's label to a screen reader, which can list
 // every link on a page with no surrounding text. The page had four links
@@ -269,7 +265,7 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
   <div class="pub__body">
     {/* The tooltip carries the whole title where the line ends in an ellipsis. */}
     <h3 title={title}>
-      {titleHref ? <a class="pub__title" href={titleHref} {...linkAttrs(titleHref)}>{titleParts.map((part, index) => (index % 2 ? <span class="pub__word">{part}</span> : part))}</a> : titleParts.map((part, index) => (index % 2 ? <span class="pub__word">{part}</span> : part))}
+      {titleHref ? <a class="pub__title" href={titleHref} {...linkAttrs(titleHref)}><Title text={title} /></a> : <Title text={title} />}
     </h3>
 
     <p class="pub__authors">
@@ -282,7 +278,7 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
             ) : author.website ? (
               <a href={author.website} {...linkAttrs(author.website)}>{fullName(author)}</a>
             ) : (
-              fullName(author)
+              <span>{fullName(author)}</span>
             )}
           </>
         ))
@@ -497,10 +493,6 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
     }
   }
 
-  .pub__word {
-    white-space: nowrap;
-  }
-
   /* Below 1000px, 20% of the column is too small a square for the text beside
      it: with the title on one line, the authors and the blurb still wrap to
      two lines each, and the tallest entry measured 231px at 768px against a
@@ -621,6 +613,11 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
     margin: 0.375rem 0 0;
     font-size: 0.875rem;
     color: var(--body);
+  }
+
+  /* A name is never split between two lines. */
+  .pub__authors :is(a, b, span) {
+    white-space: nowrap;
   }
 
   .pub__authors b {
