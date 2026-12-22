@@ -503,6 +503,19 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
     }
   }
 
+  /* In the upper part of that range a title was only a few letters too long,
+     so it is set small enough to show whole: the longest is 30.85em. Measured
+     from its own column (cqi), not the window, which counts the scroll bar. */
+  @media screen and (min-width: 880px) and (max-width: 999px) {
+    .pub__body {
+      container-type: inline-size;
+    }
+
+    .pub h3 {
+      font-size: clamp(1rem, 100cqi / 31, 1.25rem);
+    }
+  }
+
   .pub__live {
     position: absolute;
     inset: 0;
@@ -666,6 +679,29 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
 
     .pub__thumb :global(img) {
       object-position: var(--pub-focus, center);
+    }
+
+    /* Every title takes two lines. At 1.25rem some took two and some three on
+       a phone: the longest needs 17.24em to fit in two. The limit on the width
+       is for the shortest, which would otherwise fit on one line by itself
+       just short of 600px. */
+    .pub__body {
+      container-type: inline-size;
+    }
+
+    .pub h3 {
+      max-width: 24em;
+      font-size: clamp(1rem, 100cqi / 17.4, 1.25rem);
+      line-height: 1.4;
+    }
+  }
+
+  /* Wide enough, as on an unfolded phone, every title takes one line: the
+     longest is 30.85em. */
+  @media screen and (min-width: 600px) and (max-width: 767px) {
+    .pub h3 {
+      max-width: none;
+      font-size: clamp(1rem, 100cqi / 31, 1.25rem);
     }
   }
   @media print {
