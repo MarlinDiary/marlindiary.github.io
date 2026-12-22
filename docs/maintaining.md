@@ -78,8 +78,10 @@ screen at 16:9, are offered just that band of the picture
 A paper may instead have a live painting, which plays while the pointer is
 over the thumbnail or a finger holds it, and by itself on a phone while it is
 in view: `src/live-paintings.json` names its scene in `public/live/` (engine,
-scenes and art). Its cover is then the painting's own first frame at every size
-it is shown at, rendered by `npm run render:covers` into `src/assets/covers/`.
+scenes and art). A phone shows only a 16:9 band of it, for which a scene is given
+`opts.height`; there the two crabs take a flatter course, so that they stay in
+the picture. Its cover is then the painting's own first frame at every size it
+is shown at, rendered by `npm run render:covers` into `src/assets/covers/`.
 Run that again whenever `public/live/` changes; the build stops until the
 covers match. With a live painting, `imageHover` is shown only to visitors who
 ask for less motion.

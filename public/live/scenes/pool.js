@@ -16,14 +16,22 @@ ChenyeLoops.scene('pool',16,({opts,gpu,rig,c,n,S,img,TAU,surface,pixels,sample,s
   const field=()=>new Float32Array(g*g);
   const xs=field(),ys=field(),rays=field(),light=field(),coeff=new Map();
   // Collapse the 44 original waves that share a temporal frequency.
+  // chenyeni.com: each wave's angle is a column's plus a row's, so its sine and
+  // cosine come from those of the two, 268 of each, rather than being worked out
+  // at every point: that took most of the time the pool needs to be made ready.
+  const across=new Float64Array(g),along=new Float64Array(g);
   for(let m=0;m<data.water.length;m+=7){
     const [kx,ky,phase,amp,dx,dy,frequency]=data.water.slice(m,m+7);
     const speed=m>=27*7?-frequency:frequency;
     if(!coeff.has(speed))coeff.set(speed,[field(),field(),field(),field()]);
     const [a,b,d,e]=coeff.get(speed);
-    for(let j=first,k=first*g;j<end;j++)for(let i=0;i<g;i++,k++){
-      const ph=phase+hop*(i*kx+j*ky),p=cos(ph)*amp,q=sin(ph)*amp;
-      a[k]+=p*dx;b[k]+=q*dx;d[k]+=p*dy;e[k]+=q*dy;
+    for(let i=0;i<g;i++){across[i]=cos(hop*i*kx)*amp;along[i]=sin(hop*i*kx)*amp}
+    for(let j=first,k=first*g;j<end;j++){
+      const u=cos(phase+hop*j*ky),v=sin(phase+hop*j*ky);
+      for(let i=0;i<g;i++,k++){
+        const p=across[i]*u-along[i]*v,q=along[i]*u+across[i]*v;
+        a[k]+=p*dx;b[k]+=q*dx;d[k]+=p*dy;e[k]+=q*dy;
+      }
     }
   }
   function prepareCPU(){
@@ -62,10 +70,20 @@ void main(){
 `,[img.tiles,{w:g,h:g,bytes:packed,dynamic:true},img.sun,{w:g,h:g,bytes:fine,dynamic:true}]);
   const uniforms=new Float32Array([0,g,0,0]);
   const trail=new Float32Array(25);
+  // chenyeni.com: in a phone's band of the painting the crab swims the same
+  // round laid out to the band's shape, a fifth wider and a third flatter about
+  // where it starts from. The square's own round took it partly out of the band
+  // for a third of the time.
+  const [startX,startY]=sample(0);
+  const route=opts.height?(t,out)=>{
+    const q=sample(t,out);
+    q[0]=startX+(q[0]-startX)*1.2;q[1]=startY+(q[1]-startY)*.68;
+    return q;
+  }:sample;
   // Store the body oscillation itself. Its unwrapped phase rotates eighteen
   // times per loop and must never be interpolated as a linear position.
   rig.pose=(t,out)=>{
-    const q=sample(t,out);q[8]=sin(q[8]);return q;
+    const q=route(t,out);q[8]=sin(q[8]);return q;
   };
   rig.span=(q,rest,home,quiet)=>{
     const d=Math.hypot(rest[0]-q[0],rest[1]-q[1]);
@@ -124,7 +142,7 @@ void main(){
   }
   function wake(t,gain,resting){
     if(gain<.00001)return;
-    const past=(age,out)=>resting?sample(-age,out):rig.trail(age,out);
+    const past=(age,out)=>resting?route(-age,out):rig.trail(age,out);
     const period=16/36,stroke=16/30,mod=(a,b)=>a-b*Math.floor(a/b);
     for(let j=0;j<4;j++){
       const age=mod(t-.208,period)+period*j;

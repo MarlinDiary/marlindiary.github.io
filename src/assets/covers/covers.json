@@ -6,7 +6,7 @@
       "scene": "pool",
       "sources": {
         "engine.js": "98861de50576a3028ca5bb4aee83e680a14c101fca81e82774c0bd23060fbfd6",
-        "scenes/pool.js": "c2e07c23747b35fd56708cb9ffccc6ee18ef2eaa7b35c39b1409202cefbdfad2",
+        "scenes/pool.js": "1806b6679af1e70a4cfb0bbcf87de7c21d95cef4b3229009fcfce1f9d3aa8fe2",
         "art/pool.js": "e005893f2c97822e218be70cd8f8a9613ae16e5e624ef3f0f78beb6976db69e6"
       },
       "square": [
@@ -88,7 +88,7 @@
           "top": 126,
           "avif": "rustbuildeq-576-band.avif",
           "quality": 76,
-          "psnr": 40.1
+          "psnr": 40
         },
         {
           "w": 768,
@@ -128,7 +128,7 @@
       "scene": "fly",
       "sources": {
         "engine.js": "98861de50576a3028ca5bb4aee83e680a14c101fca81e82774c0bd23060fbfd6",
-        "scenes/fly.js": "36522f1a121768230c7843d15ac5a2a4d5e76362d0084cc90261aeaeb2eef045",
+        "scenes/fly.js": "fbfb8994102a73f430f314f69d38676ff305cb559645882306e7bea355c5fad5",
         "art/fly.js": "90d7b3160d5900cc86d009a35787363d667755b3483d4eca62ce617f90fdce2d"
       },
       "square": [

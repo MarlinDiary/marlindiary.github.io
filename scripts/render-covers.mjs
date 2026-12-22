@@ -16,15 +16,15 @@
 //     AVIF quality that keeps it within 40 dB of its frame, found picture by
 //     picture. At 40 dB a cover cannot be told from its frame even enlarged.
 //
-// Phones are offered the 16:9 band their layout shows, cut at the paper's
-// imageFocus from the same frame; laptops and tablets the square. A band
-// starts on a whole row of the frame, where the CSS crop of the square canvas
-// would start between two (96.6 for the doll at 1104px), and a square
-// cropped by CSS lands on the screen's pixels differently from a band: on
-// fine texture the two were 28 dB apart. So covers.json keeps each band's
+// Phones are offered the 16:9 band their layout shows, at the paper's
+// imageFocus, drawn by the engine as that band; laptops and tablets the
+// square. A band starts on a whole row of the frame, where the CSS crop of the
+// square canvas would start between two (96.6 for the doll at 1104px), and a
+// square cropped by CSS lands on the screen's pixels differently from a band:
+// on fine texture the two were 28 dB apart. So covers.json keeps each band's
 // first row and height, and hover.js has the canvas draw just that band,
-// shaped like the cover. Squares are
-// also written as WebP (quality 90) for browsers without AVIF.
+// shaped like the cover. Squares are also written as WebP (quality 90) for
+// browsers without AVIF.
 //
 // Writes src/assets/covers/ (the pictures and covers.json, which
 // Publication.astro reads) and replaces each paper's picture in
@@ -160,10 +160,14 @@ try {
   if (!renderer) throw Error('This Chrome has no WebGL 2, so it would not draw the frames a visitor sees.');
   if (/swiftshader|llvmpipe/i.test(renderer)) console.warn(`[covers] Drawing in software (${renderer}): the frames may differ slightly from a GPU's.`);
 
-  // The first frame at n×n: what create() draws, before anything plays.
-  const frame = async (scene, n) => {
+  // The first frame at n×n, or a phone's band of it: what create() draws,
+  // before anything plays. A band is drawn as one, not cut from the square: in
+  // it the crabs take a course of their own, and the pool's shows in the water
+  // behind it from the first frame.
+  const frame = async (scene, n, band) => {
+    const opts = { size: n, ...(band && { top: band.top, height: band.height }) };
     const url = await run(`(async () => { const c = document.createElement('canvas');
-      const loop = await ChenyeLoops.create(c, ${JSON.stringify(scene)}, { size: ${n} });
+      const loop = await ChenyeLoops.create(c, ${JSON.stringify(scene)}, ${JSON.stringify(opts)});
       const u = c.toDataURL('image/png'); loop.destroy(); return u; })()`);
     return Buffer.from(url.split(',')[1], 'base64');
   };
@@ -182,11 +186,19 @@ try {
       square: [],
       band: [],
     };
-    const frames = new Map();
-    for (const n of new Set([...SQUARES, ...BANDS])) frames.set(n, await frame(scene, n));
+    // Drawn smallest first: once Chrome has scaled a layer for a large frame it
+    // draws the smaller ones from that, slightly otherwise than a visitor's
+    // browser, which draws one size.
+    const squares = new Map(), bands = new Map();
+    for (const n of [...new Set([...SQUARES, ...BANDS])].sort((a, b) => a - b)) {
+      if (SQUARES.includes(n)) squares.set(n, await frame(scene, n));
+      if (BANDS.includes(n)) {
+        const crop = cover(n, n, 16 / 9, focus);
+        bands.set(n, { crop, png: await frame(scene, n, crop) });
+      }
+    }
 
-    for (const n of SQUARES) {
-      const png = frames.get(n);
+    for (const [n, png] of squares) {
       const a = await avif(png);
       const webp = await sharp(png).webp({ quality: WEBP_QUALITY }).toBuffer();
       const name = `${paper}-${n}`;
@@ -194,9 +206,7 @@ try {
       await writeFile(join(out, `${name}.webp`), webp);
       entry.square.push({ w: n, avif: `${name}.avif`, webp: `${name}.webp`, quality: a.q, psnr: +a.p.toFixed(1) });
     }
-    for (const n of BANDS) {
-      const crop = cover(n, n, 16 / 9, focus);
-      const png = await sharp(frames.get(n)).extract(crop).png().toBuffer();
+    for (const [n, { crop, png }] of bands) {
       const a = await avif(png);
       const name = `${paper}-${n}-band`;
       await writeFile(join(out, `${name}.avif`), a.data);

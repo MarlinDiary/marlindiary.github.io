@@ -1,9 +1,18 @@
 /* Garden. 27 hinged rigid parts, a moving shaft of light, fireflies and a shooting star. */
-ChenyeLoops.scene('fly',12,({gpu,rig,c,n,S,img,TAU,surface,pixels,sample,step,clamp,mix,data})=>{
+ChenyeLoops.scene('fly',12,({opts,gpu,rig,c,n,S,img,TAU,surface,pixels,sample,step,clamp,mix,data})=>{
   const {sin,cos,exp}=Math,bell=x=>exp(-x*x);
   const w=Math.min(n,800);let layer,back,dest;
   const order=[11,10,9,14,13,12,17,16,15,20,19,18,23,22,21,26,25,24,3,4,7,8,5,6,0,1,2];
   const stars=[],distant=[];
+  // chenyeni.com: a phone's band leaves out the top of the painting, where the
+  // crab flies up to meet a falling star: a third of the time it showed no
+  // crab, or half of one, and never the star. There the crab rises a little
+  // over half as high, and the star comes down to it. sink is how much lower
+  // than in the painting it flies, and nothing on the ground, where its feet
+  // stay as they were; low is that where the two meet.
+  const ground=sample(0)[1];
+  const sink=y=>{const h=ground-y;return opts.height&&h>0?.46*(h-60*(1-exp(-h/60))):0};
+  const low=sink(sample(4.79)[1]);
   const rgb=values=>'rgb('+values.map(v=>Math.round(clamp(v,0,255))).join(',')+')';
   for(let i=0;i<data.stars.length;i+=9){
     const [x,y,r,R,G,B,cross,a,b]=data.stars.slice(i,i+9),mode=data.modes[i/9];
@@ -61,7 +70,7 @@ ChenyeLoops.scene('fly',12,({gpu,rig,c,n,S,img,TAU,surface,pixels,sample,step,cl
       if(s.cross){power=step(1031,890,y)*step(-39,35,y)*(.5+.5*blink);r=s.r*(.6+.54*blink)}
       else if(s.r<2.7){power*=1.05;r=Math.max(.96,s.r)*(.84+.56*blink)}
       power*=1-(front?.99:.71)*bell((x-q[0])/132)*bell((y-q[1])/112);
-      power*=energy*(1-hit*bell((x-608)/70)*bell((y-160)/66));
+      power*=energy*(1-hit*bell((x-608)/70)*bell((y-160-low)/66));
       if(power<.015)continue;
       const color=s.colors[Math.round(8*blink)];
       if(s.cross||r>=2.5){
@@ -215,7 +224,7 @@ void main(){
     const power=step(2.23,3.11,t)*step(5.77,5.11,t)*(1-quiet);if(!power)return;
     const hit=bell((t-4.84)/.107);
     const x=curve(t,[[2.24,756],[2.9,702],[4.1,644],[4.81,619],[5.14,646],[5.85,723]]);
-    const y=curve(t,[[2.24,26],[3.28,104],[4.14,136],[4.79,173],[5.15,107],[5.66,-49]]);
+    const y=low+curve(t,[[2.24,26],[3.28,104],[4.14,136],[4.79,173],[5.15,107],[5.66,-49]]);
     const r=(17.3+3.1*cos(9*p+2)+8*bell((t-4.61)/.6))*(1+.7*hit);
     c.globalCompositeOperation='screen';
     halo(x,y,104+hit*75,'#f3a552',(.205+.41*hit)*power);
@@ -229,6 +238,8 @@ void main(){
   const touchdown=10.49,tail=.51;
   rig.pose=(t,out=new Float32Array(172))=>{
     sample(t,out);
+    const d=sink(out[1]);
+    if(d){out[1]+=d;for(let j=9;j<170;j+=6)out[j]+=d}
     out[170]=t-touchdown;out[171]=1;
     return out;
   };
@@ -345,7 +356,7 @@ void main(){
         const life=event===0?.88+b:.53+.78*b;if(u<=0||u>life)continue;
         const rad=air?(156+198*b)*u/(1+1.67*u):83+58*a+(1-exp(-u*3))*89*b;
         const x=(air?614:627)+cos(f)*rad;
-        const y=air?172+sin(f)*.87*rad+u*u*52-u*40:1028+37*sin(f)-248*(a+.28)*u+35*u*u;
+        const y=air?low+172+sin(f)*.87*rad+u*u*52-u*40:1028+37*sin(f)-248*(a+.28)*u+35*u*u;
         star(x,y,(i%8?2.6:10)*(.67+.4*a)*(1-.4*u/life),['#fff8b7','#b2ffeb','#ffb977','#ffd7f5'][i%4],step(0,.087,u)*step(life,life*.27,u)*(1-quiet),i%8===0);
       }
     }
