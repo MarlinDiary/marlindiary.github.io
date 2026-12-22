@@ -76,12 +76,13 @@ screen at 16:9, are offered just that band of the picture
 (`scripts/generate-phone-bands.mjs`, run before every build).
 
 A paper may instead have a live painting, which plays while the pointer is
-over the thumbnail or a finger holds it: `src/live-paintings.json` names its
-scene in `public/live/` (engine, scenes and art). Its cover is then the
-painting's own first frame at every size it is shown at, rendered by
-`npm run render:covers` into `src/assets/covers/`. Run that again whenever
-`public/live/` changes; the build stops until the covers match. With a live
-painting, `imageHover` is shown only to visitors who ask for less motion.
+over the thumbnail or a finger holds it, and by itself on a phone while it is
+in view: `src/live-paintings.json` names its scene in `public/live/` (engine,
+scenes and art). Its cover is then the painting's own first frame at every size
+it is shown at, rendered by `npm run render:covers` into `src/assets/covers/`.
+Run that again whenever `public/live/` changes; the build stops until the
+covers match. With a live painting, `imageHover` is shown only to visitors who
+ask for less motion.
 Every file in `public/live/` is asked for with a version, a hash of its content
 (`astro.config.mjs`), so browsers keep them for a year and a changed file
 reaches visitors as soon as it is deployed.

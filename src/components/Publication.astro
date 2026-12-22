@@ -334,12 +334,12 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
     document.head.appendChild(engine);
   }
   // Holding a thumbnail on a touch screen shows its second frame (imageHover).
-  // A paper with a live painting is hover.js's instead, which plays it on a
-  // hold, except for a reader who asks for less motion: the painting never
-  // plays for them, so a hold shows its still second frame, as on a paper
-  // without one. Delegated on document: ClientRouter swaps only the body, so
-  // the listeners survive navigation. The flag stops astro:page-load from
-  // registering them twice.
+  // A paper with a live painting is hover.js's instead, which plays it by
+  // itself on a phone and on a hold elsewhere, except for a reader who asks
+  // for less motion: the painting never plays for them, so a hold shows its
+  // still second frame, as on a paper without one. Delegated on document:
+  // ClientRouter swaps only the body, so the listeners survive navigation. The
+  // flag stops astro:page-load from registering them twice.
   if (!(window as any).__hoverFrameBound) {
     (window as any).__hoverFrameBound = true;
 

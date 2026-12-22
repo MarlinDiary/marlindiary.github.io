@@ -8,7 +8,7 @@ The source of [chenyeni.com](https://chenyeni.com), my academic homepage.
 </picture>
 
 Built with Astro. Each paper's picture is a small painting that stirs when the
-cursor reaches it, and the portrait follows the cursor.
+cursor reaches it, or by itself on a phone, and the portrait follows the cursor.
 
 How it is built, and how to change it: [docs/maintaining.md](docs/maintaining.md).
 
