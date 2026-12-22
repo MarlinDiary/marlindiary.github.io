@@ -263,12 +263,17 @@ const contact = site.links.filter((link) => !isCurrentPage(link.href, Astro.url.
     font-size: 1rem; /* 18px */
     font-weight: 600;
     /* 1.65 in all, but a title's own lines sit closer to one another than to
-       the authors below. Not balanced as a heading is: that would break
-       "Rust Crates: An Empirical Study" somewhere other than its colon. */
+       the authors below. */
     line-height: 1.3;
     padding-block: 0.175em;
-    text-wrap-style: pretty;
+    text-wrap-style: balance;
     color: var(--ink);
+  }
+
+  /* A paper's is not balanced: that would break "Rust Crates: An Empirical
+     Study" somewhere other than its colon. */
+  .row__title:has(+ .row__byline) {
+    text-wrap-style: pretty;
   }
 
   .row__title a {
@@ -360,6 +365,21 @@ const contact = site.links.filter((link) => !isCurrentPage(link.href, Astro.url.
 
     .row__aside {
       text-align: left;
+    }
+
+    /* A paper's venue goes under its authors, as on the homepage. After the
+       blurb, in the same grey, it read as the blurb's last line. */
+    .row:has(.row__byline) {
+      gap: 0;
+    }
+
+    .row:has(.row__byline) .row__main {
+      display: contents;
+    }
+
+    .row:has(.row__byline) .row__detail {
+      order: 1;
+      margin-top: 0.25rem;
     }
   }
 

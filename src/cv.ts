@@ -30,7 +30,7 @@ export const sections: { heading: string; items: Entry[] }[] = [
       },
       {
         title: 'University of Auckland',
-        detail: 'Master of Science in Computer Science, First Class Honours.',
+        detail: 'Master of Science in Computer Science, First\u00a0Class\u00a0Honours.',
         when: 'Nov 2024 – Feb 2026',
         where: 'Auckland, New Zealand',
       },
