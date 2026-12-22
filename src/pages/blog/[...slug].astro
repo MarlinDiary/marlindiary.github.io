@@ -43,7 +43,7 @@ const jsonLd = {
 // $$display$$, $inline$, and the \( \) / \[ \] forms remark-math accepts.
 const hasMath = /\$\$[\s\S]+?\$\$|\$[^$\n]+\$|\\\(|\\\[/.test(post.body ?? '');
 
-const fmt = new Intl.DateTimeFormat('en-US', {
+const fmt = new Intl.DateTimeFormat('en-NZ', {
   year: 'numeric',
   month: 'long',
   day: 'numeric',
@@ -241,6 +241,14 @@ const fmt = new Intl.DateTimeFormat('en-US', {
     padding-left: 1em;
     border-left: 2px solid var(--rule);
     color: var(--body);
+  }
+
+  /* Quoted lines of verse keep to one line each on a 360px phone: the longest
+     is 317px at the text's own size, and there is room for 299. */
+  @media screen and (max-width: 389px) {
+    .prose :global(blockquote) {
+      font-size: 0.93em;
+    }
   }
 
   /* The marker is punctuation, not content — it should not sit at the same
