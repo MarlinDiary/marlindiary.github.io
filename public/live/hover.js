@@ -47,13 +47,19 @@
   // so it is moving already when it comes into view, and has moved on when it
   // comes back. Only those in view or about to be are drawn, as the rest would
   // use the battery and show nothing. A tap brings one to rest, and another
-  // sets it going. Wider touch screens show three at once and keep to holding,
-  // as does a phone that saves data, is on a 2G or 3G line, or cannot keep up
-  // (lagging, below).
+  // sets it going. Nothing else stops one. A rule that brought them all to rest
+  // under 20 frames a second did so on any phone after a few quick flicks up
+  // and down the page, and for good. Wider touch screens show three at once and
+  // keep to holding, as does a phone that saves data or is on a 2G or 3G line.
   const phone=matchMedia('screen and (max-width: 767px)');
   const handheld=()=>phone.matches&&!computer.matches;
-  const sparing=()=>connection?.saveData||/2g|3g/.test(connection?.effectiveType||'');
-  let lagging=false;
+  // The browser's estimate of a line comes and goes. Once good it counts as good
+  // for the whole visit, or a painting already here would stop for it.
+  let good=false;
+  const sparing=()=>{
+    if(!good)good=!connection?.saveData&&!/2g|3g/.test(connection?.effectiveType||'');
+    return !good;
+  };
   // That time, in seconds. It stands still while the page is hidden, so that
   // each goes on from the frame it was left at.
   let gone=0,left=document.hidden?performance.now():null;
@@ -142,11 +148,11 @@
     // For a phone. staged: in view, or about to be; seen: half of it has been
     // in view; resting: tapped to a stop; since: when its loop began, by the
     // clock above, had it been drawn all along.
-    let staged=false,seen=false,resting=false,since=null,last=0,spent=0,frames=0;
+    let staged=false,seen=false,resting=false,since=null,losses=0,lostAt=-1e9;
     const cover=host.querySelector('.pub__frame img');
     const ctrl=new AbortController(),opt={signal:ctrl.signal};
     // By itself only from its cover (held), so the cover always comes first.
-    const auto=()=>held&&!resting&&loaded&&phone.matches&&!reduced.matches&&!lagging&&!sparing();
+    const auto=()=>held&&!resting&&loaded&&phone.matches&&!reduced.matches&&!sparing();
     const active=()=>!dead&&!document.hidden&&!reduced.matches&&(auto()?staged:inside&&(mouse||touch!==null||focus));
     const fade=canvas.style.transitionDuration;
     function hide(){if(held)hold();else canvas.style.opacity='0'}
@@ -169,15 +175,14 @@
       if(document.hidden)letgo();
     }
     function letgo(){if(loop){loop.destroy();loop=null}}
-    // chenyeni.com: under 20 frames a second over two seconds is a phone that
-    // cannot keep up, and none plays by itself there again. A gap counts for
-    // a quarter of a second at most: the phone was elsewhere for a moment.
-    function pace(){
-      const now=performance.now();
-      spent+=Math.min(now-last,250);last=now;frames++;
-      if(spent<2000)return;
-      if(frames<spent/50&&auto()){lagging=true;setTimeout(syncAll)}
-      spent=frames=0;
+    // chenyeni.com: a phone short of memory may take the graphics chip away from
+    // a page in view too. The painting is then made again, from the frame it had
+    // come to. Taken away four times in quick succession, it stays the picture.
+    function lost(){
+      if(!phone.matches)return;
+      halt();letgo();
+      losses=clock()-lostAt<5?losses+1:1;lostAt=clock();
+      if(losses<4)sync();else fail(Error('The graphics chip keeps being taken away.'));
     }
     // chenyeni.com: the canvas is drawn the way the cover the browser picked
     // was drawn (the site's scripts/render-covers.mjs), so it fades in over
@@ -240,7 +245,7 @@
       if(building)return building;
       loading=true;
       const dpr=window.devicePixelRatio||1;
-      building=ChenyeLoops.create(canvas,host.dataset.chenye,{...want,fps:dpr>2||handheld()?30:60,start:since===null?0:clock()-since,onrest(){since=null;hide()},onframe:pace})
+      building=ChenyeLoops.create(canvas,host.dataset.chenye,{...want,fps:dpr>2||handheld()?30:60,start:since===null?0:clock()-since,gpu:phone.matches||undefined,onrest(){since=null;hide()},onlost:lost})
         .then(made=>{
           // Left, or a screen behind by now.
           if(dead||handheld()&&!nearby){made.destroy();return null}
