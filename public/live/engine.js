@@ -132,6 +132,9 @@ vec2 coord(){return vec2(gl_FragCoord.x,P[0].x-gl_FragCoord.y)*(1254./P[0].x)-.5
       gl.useProgram(program);
       loc=gl.getUniformLocation(program,'P[0]');
       gl.viewport(0,0,n,n);
+      // chenyeni.com: of a band (create, below) only its own rows are drawn, and
+      // one more either way, rather than the whole square it is cut from.
+      if(opts.height<n){gl.enable(gl.SCISSOR_TEST);gl.scissor(0,n-opts.top-opts.height-1,n,opts.height+2)}
       gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
       images.forEach((a,i)=>{
         const tex=gl.createTexture();textures.push(tex);
@@ -181,7 +184,7 @@ vec2 coord(){return vec2(gl_FragCoord.x,P[0].x-gl_FragCoord.y)*(1254./P[0].x)-.5
     if(!c)throw Error('Canvas 2D unavailable');
     const sample=data.controls.data?controls(data.controls,duration):null;
     const release=[];
-    const gpu=(code,images)=>makePass(c,n,code,images,opts,release);
+    const gpu=(code,images)=>makePass(c,n,code,images,{...opts,top,height:high},release);
     // Each scene owns a small vector of pose parameters. The clock always
     // advances, including during an exit. Only the pose moves towards rest.
     const rig={pose:sample};
@@ -189,7 +192,7 @@ vec2 coord(){return vec2(gl_FragCoord.x,P[0].x-gl_FragCoord.y)*(1254./P[0].x)-.5
     const rest=new Float32Array(rig.pose(0)),copy=()=>new Float32Array(rest.length);
     const pose=copy(),work=copy(),velocity=copy(),previous=copy(),drawing=copy();
     const fps=clamp(opts.fps||60,1,60);
-    let clock=0,last=null,job=null,playing=false,dead=false,leg=null,quiet=0;
+    let clock=0,last=null,before=0,beat=1000/60,job=null,playing=false,dead=false,leg=null,quiet=0;
     const history=[];
     // A short list of recent turns lets wakes follow the route actually swum.
     function sampleAt(time,segment,out){
@@ -251,10 +254,18 @@ vec2 coord(){return vec2(gl_FragCoord.x,P[0].x-gl_FragCoord.y)*(1254./P[0].x)-.5
       // one frame on, where it was drawn on the next animation frame: the same
       // frame, a sixtieth of a second sooner (a thirtieth at 30 fps, a phone's).
       if(last===null)last=ms-1000/fps;
-      const dt=ms-last;
-      if(dt>=1000/fps-.8){
-        const elapsed=Math.floor((dt+.8)*fps/1000)*1000/fps;
-        last+=elapsed;
+      else beat+=(Math.min(ms-before,50)-beat)/8;
+      before=ms;
+      // chenyeni.com: a frame is drawn if it comes nearer its time than the
+      // next one would (beat: how far apart they come), and those times are
+      // drawn towards the display's own. One over 0.8 ms early was turned away
+      // before, so on a display that gives no more frames than are drawn (an
+      // iPhone saving power gives a page 30 a second, never quite on time) up
+      // to a third of them were missed.
+      const dt=ms-last,early=beat/2;
+      if(dt>=1000/fps-early){
+        const elapsed=Math.max(1,Math.floor((dt+early)*fps/1000))*1000/fps;
+        last+=elapsed;last+=(ms-last)/8;
         const delta=Math.min(.12,elapsed/1000);
         clock+=delta;
         if(leg&&clock>=leg.end-1e-7){

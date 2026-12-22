@@ -1,5 +1,5 @@
 /* Shallow-water refraction. Accumulate sun rays through time-varying surface slopes. */
-ChenyeLoops.scene('pool',16,({gpu,rig,c,n,S,img,TAU,surface,pixels,sample,step,clamp,data,mix,texture})=>{
+ChenyeLoops.scene('pool',16,({opts,gpu,rig,c,n,S,img,TAU,surface,pixels,sample,step,clamp,data,mix,texture})=>{
   const {cos,sin,sqrt,exp}=Math;
   // chenyeni.com: the water's grid stops at 268 rather than 402. The field is
   // worked out on the CPU every frame, and at a phone's 960px the larger grid
@@ -7,6 +7,10 @@ ChenyeLoops.scene('pool',16,({gpu,rig,c,n,S,img,TAU,surface,pixels,sample,step,c
   // dropping to 25 fps; at 268 it is half busy and holds its pace. The two
   // differ by 44 dB, which the eye does not see.
   const w=Math.min(n,768),g=Math.min(268,Math.max(218,Math.round(n*.59))),hop=S/g;
+  // chenyeni.com: a phone shows only a band of the painting (engine.js), so only
+  // that band's rows of the grid are worked out, and 14 beyond it either way for
+  // the light bent in from there. On a whole square, first is 0 and end is g.
+  const [first,end]=opts.height?[Math.max(0,Math.floor(opts.top/n*g)-14),Math.min(g,Math.ceil((opts.top+opts.height)/n*g)+14)]:[0,g];
   const refl=[0,0,0],reflection=texture(img.sun);
   let layer,frame,rgba,bg,fade,sun;
   const field=()=>new Float32Array(g*g);
@@ -17,7 +21,7 @@ ChenyeLoops.scene('pool',16,({gpu,rig,c,n,S,img,TAU,surface,pixels,sample,step,c
     const speed=m>=27*7?-frequency:frequency;
     if(!coeff.has(speed))coeff.set(speed,[field(),field(),field(),field()]);
     const [a,b,d,e]=coeff.get(speed);
-    for(let j=0,k=0;j<g;j++)for(let i=0;i<g;i++,k++){
+    for(let j=first,k=first*g;j<end;j++)for(let i=0;i<g;i++,k++){
       const ph=phase+hop*(i*kx+j*ky),p=cos(ph)*amp,q=sin(ph)*amp;
       a[k]+=p*dx;b[k]+=q*dx;d[k]+=p*dy;e[k]+=q*dy;
     }
@@ -99,7 +103,7 @@ void main(){
   function ring(cx,cy,radius,power,width,ratio,variation,age){
     if(power<.008)return;
     const limit=radius+5*width+12;
-    for(let j=Math.max(0,Math.floor((cy-limit*ratio)/hop));j<Math.min(g,(cy+limit*ratio)/hop);j++){
+    for(let j=Math.max(first,Math.floor((cy-limit*ratio)/hop));j<Math.min(end,(cy+limit*ratio)/hop);j++){
       const dy=(j*hop-cy)/ratio,span=sqrt(Math.max(0,limit*limit-dy*dy));
       const lo=Math.max(0,Math.floor((cx-span)/hop)),hi=Math.min(g,(cx+span)/hop);
       for(let i=lo;i<hi;i++){
@@ -150,7 +154,7 @@ void main(){
     for(const [key,[a,b,d,e]] of coeff){
       const u=mix(cos(key*t*TAU/16),1,quiet),v=sin(Math.abs(key)*t*TAU/16)*(1-quiet);
       const xx=key>0?xs:sx,yy=key>0?ys:sy;
-      for(let k=0;k<xx.length;k++){
+      for(let k=first*g;k<end*g;k++){
         xx[k]+=u*a[k]+v*b[k];yy[k]+=u*d[k]+v*e[k];
       }
     }
@@ -159,16 +163,16 @@ void main(){
     const calm=step(.36,1,quiet);
     wake(t,1-calm,false);wake(0,calm,true);
     // Project the two sets of slopes onto the tiles, then splat each ray bilinearly.
-    for(let j=0,k=0;j<g;j++)for(let i=0;i<g;i++,k++){
+    for(let j=first,k=first*g;j<end;j++)for(let i=0;i<g;i++,k++){
       const x=i+(xs[k]*1.31+sx[k]*.53)/hop,y=j+(ys[k]*1.31+sy[k]*.53)/hop;
-      if(x<0||y<0||x>=g-1||y>=g-1)continue;
+      if(x<0||y<first||x>=g-1||y>=end-1)continue;
       const dx=x-(x|0),dy=y-(y|0),l=(y|0)*g+(x|0);
       rays[l]+=(1-dx)*(1-dy);rays[l+1]+=dx*(1-dy);
       rays[l+g]+=(1-dx)*dy;rays[l+g+1]+=dx*dy;
     }
-    for(let k=g+1;k<g*g-g-1;k++)
+    for(let k=(first+1)*g+1;k<(end-1)*g-1;k++)
       light[k]=rays[k]*.39+.116*(rays[k-1]+rays[k+1]+rays[k-g]+rays[k+g])+.0365*(rays[k-1-g]+rays[k+1+g]+rays[k-g+1]+rays[k+g-1]);
-    for(let j=0;j<g*g;j++){
+    for(let j=first*g;j<end*g;j++){
       const dx=.137*xs[j]+.93*sx[j],dy=.137*ys[j]+.93*sy[j];
       const sheen=exp(-(((.13*xs[j]+sx[j]-2.6)/1.51)**2+((.125*ys[j]+sy[j]+1)/.7)**2));
       const gleam=step(1.15,5.4,trailLight[j])*(.25+.95*sheen),ripple=step(2,10,height[j])*(.31+.6*sheen);
