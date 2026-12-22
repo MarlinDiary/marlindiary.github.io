@@ -1,16 +1,28 @@
 ---
 /*
- * A title with what must not part kept on one line: a hyphenated word
- * ("Third-Party"), and the "A" or "An" after a colon with the word it
- * introduces. On a phone, where titles wrap, lines ended in "Third-" and in
- * a lone "A".
+ * A title, or a line of the CV, that divides where it reads well when it takes
+ * two lines, and at the same place on both pages. Kept on one line: a
+ * hyphenated word ("Third-Party"), the "A" or "An" after a colon with the word
+ * it introduces, and the phrases below. Add one for a new paper whose title
+ * divides badly on a phone. "Programming Through" is there for Chrome, which
+ * overlooks a break that comes straight after a word kept whole.
  */
 interface Props {
   text: string;
 }
 
+const phrases = [
+  'Rebuilding of Rust Crates:',
+  'Programming Through',
+  'Third-Party Dependencies',
+  'Resource Consumption',
+  'Binary Equivalence',
+  'advised by .+',
+];
+
 // Odd entries are the parts to keep whole.
-const parts = Astro.props.text.split(/((?<=: )An? \S+|\S*\w-\w\S*)/);
+const whole = new RegExp(`(${phrases.join('|')}|(?<=: )An? \\S+|\\S*\\w-\\w\\S*)`);
+const parts = Astro.props.text.split(whole);
 ---
 
 {parts.map((part, index) => (index % 2 ? <span class="whole">{part}</span> : part))}
@@ -18,5 +30,13 @@ const parts = Astro.props.text.split(/((?<=: )An? \S+|\S*\w-\w\S*)/);
 <style>
   .whole {
     white-space: nowrap;
+  }
+
+  /* A phone that is zoomed in, or set to larger text, can be narrower than the
+     longest of them. In em, which grows with the reader's text size: 319px. */
+  @media screen and (max-width: 19.9375em) {
+    .whole {
+      white-space: normal;
+    }
   }
 </style>

@@ -132,7 +132,7 @@ const contact = site.links.filter((link) => !isCurrentPage(link.href, Astro.url.
                         <Title text={item.title} />
                       )}
                     </div>
-                    {item.detail && <p class="row__detail">{item.detail}</p>}
+                    {item.detail && <p class="row__detail"><Title text={item.detail} /></p>}
                   </div>
                   <div class="row__aside">
                     <div>{item.when}</div>
@@ -270,12 +270,6 @@ const contact = site.links.filter((link) => !isCurrentPage(link.href, Astro.url.
     color: var(--ink);
   }
 
-  /* A paper's is not balanced: that would break "Rust Crates: An Empirical
-     Study" somewhere other than its colon. */
-  .row__title:has(+ .row__byline) {
-    text-wrap-style: pretty;
-  }
-
   .row__title a {
     color: var(--ink);
     text-decoration: none;
@@ -309,6 +303,7 @@ const contact = site.links.filter((link) => !isCurrentPage(link.href, Astro.url.
     margin: 0;
     font-size: 0.875rem; /* 15.75px */
     line-height: 1.4286; /* 22.5px */
+    text-wrap-style: balance;
     color: var(--body);
   }
 
@@ -361,6 +356,7 @@ const contact = site.links.filter((link) => !isCurrentPage(link.href, Astro.url.
     .row {
       flex-direction: column;
       gap: 0.25rem; /* 4.5px */
+      container-type: inline-size;
     }
 
     .row__aside {
@@ -380,6 +376,29 @@ const contact = site.links.filter((link) => !isCurrentPage(link.href, Astro.url.
     .row:has(.row__byline) .row__detail {
       order: 1;
       margin-top: 0.25rem;
+    }
+  }
+
+  /* On a phone a paper's title and its blurb take two lines each, divided as
+     on the homepage: see Publication.astro for the numbers. */
+  @media screen and (max-width: 619px) {
+    .row__title {
+      font-size: clamp(0.95rem, 100cqi / 17.7, 1rem);
+    }
+
+    .row__title:has(+ .row__byline) {
+      max-width: 24em;
+    }
+
+    .row__detail--muted {
+      max-width: 26em;
+    }
+  }
+
+  /* An upright iPad leaves the longest blurb 560px of the 569 it needs. */
+  @media screen and (min-width: 768px) and (max-width: 799px) {
+    .row__detail--muted {
+      font-size: 0.855rem;
     }
   }
 

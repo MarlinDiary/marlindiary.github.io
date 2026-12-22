@@ -649,10 +649,29 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
     color: var(--ink);
   }
 
+  /* Balanced, as the titles are: where it divides then depends on its words
+     and not on the screen, so it divides alike on every phone and on the CV. */
   .pub__blurb {
     margin: 0.75rem 0 0;
     color: var(--body);
     max-width: var(--line-length);
+    text-wrap-style: balance;
+  }
+
+  /* Beside the larger square every blurb takes two lines (the shortest fitted
+     on one from 834px), and from 900px one: the longest is 36.1em, and two of
+     the five left "was packaged." and "miss them." on a line of their own.
+     Never smaller than the authors, for a reader who sets larger text. */
+  @media screen and (min-width: 768px) and (max-width: 899px) {
+    .pub__blurb {
+      max-width: 26em;
+    }
+  }
+
+  @media screen and (min-width: 900px) and (max-width: 999px) {
+    .pub__blurb {
+      font-size: clamp(0.875rem, 100cqi / 36.3, 1rem);
+    }
   }
 
   .pub__body .meta-links {
@@ -681,27 +700,51 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
       object-position: var(--pub-focus, center);
     }
 
-    /* Every title takes two lines. At 1.25rem some took two and some three on
-       a phone: the longest needs 17.24em to fit in two. The limit on the width
-       is for the shortest, which would otherwise fit on one line by itself
-       just short of 600px. */
+    /* On a phone every title takes two lines, and so does every blurb. At one
+       size some took two and some three: divided where they read well, the
+       longest title needs 17.61em and the longest blurb 19em. The limits on
+       the width are for the shortest, which would otherwise fit on one line by
+       themselves just short of 600px. The authors shrink a little on the
+       narrowest phones, so that four names keep to one line: 21.5em, and 21.6em
+       in the font shown until ours arrives. */
     .pub__body {
       container-type: inline-size;
     }
 
     .pub h3 {
       max-width: 24em;
-      font-size: clamp(1rem, 100cqi / 17.4, 1.25rem);
+      font-size: clamp(0.95rem, 100cqi / 17.7, 1.25rem);
       line-height: 1.4;
+    }
+
+    .pub__blurb {
+      max-width: 26em;
+      font-size: clamp(0.875rem, 100cqi / 19.1, 1rem);
+    }
+
+    .pub__authors,
+    .pub__venue {
+      font-size: clamp(0.8rem, 100cqi / 21.8, 0.875rem);
+    }
+
+    .pub__authors {
+      text-wrap-style: balance;
     }
   }
 
-  /* Wide enough, as on an unfolded phone, every title takes one line: the
-     longest is 30.85em. */
+  /* Wide enough, as on an unfolded phone, every title takes one line, and then
+     every blurb: the longest are 30.85em and 36.1em. */
   @media screen and (min-width: 600px) and (max-width: 767px) {
     .pub h3 {
       max-width: none;
       font-size: clamp(1rem, 100cqi / 31, 1.25rem);
+    }
+  }
+
+  @media screen and (min-width: 640px) and (max-width: 767px) {
+    .pub__blurb {
+      max-width: none;
+      font-size: clamp(0.875rem, 100cqi / 36.3, 1rem);
     }
   }
   @media print {
