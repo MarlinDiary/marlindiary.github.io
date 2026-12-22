@@ -1,9 +1,9 @@
 export const role = 'Ph.D. Student';
 
 /**
- * `detail` and `where` are both optional: a teaching entry has no location to
- * give, and an award is often just a name and a year. Sections with no items
- * are skipped entirely rather than leaving a stranded heading.
+ * `detail` and `where` are both optional: an award is often just a name and a
+ * year. Sections with no items are skipped entirely rather than leaving a
+ * stranded heading.
  */
 interface Entry {
   title: string;
@@ -30,7 +30,7 @@ export const sections: { heading: string; items: Entry[] }[] = [
       },
       {
         title: 'University of Auckland',
-        detail: 'Master of Science in Computer Science, First\u00a0Class\u00a0Honours.',
+        detail: 'M.Sc. in Computer Science, First Class Honours.',
         when: 'Nov 2024 – Feb 2026',
         where: 'Auckland, New Zealand',
       },
@@ -58,22 +58,25 @@ export const sections: { heading: string; items: Entry[] }[] = [
     heading: 'Teaching',
     items: [
       {
-        title: 'SOFTENG 325 — Software Architecture',
+        title: 'Software Architecture',
         href: 'https://study.auckland.ac.nz/ords/r/uoa/catalogue/course?p6_code=SOFTENG+325&p0_catalogue_year=2026&p0_catalogue_term=Two',
-        detail: 'Teaching Assistant, University of Auckland.',
+        detail: 'Teaching Assistant, SOFTENG 325.',
         when: 'Aug – Nov 2026',
+        where: 'University of Auckland',
       },
       {
-        title: 'COMPSCI 331 — Large-Scale Software Development',
+        title: 'Large-Scale Software Development',
         href: 'https://study.auckland.ac.nz/ords/r/uoa/catalogue/course?p6_code=COMPSCI+331&p0_catalogue_year=2026&p0_catalogue_term=One',
-        detail: 'Teaching Assistant, University of Auckland.',
+        detail: 'Teaching Assistant, COMPSCI 331.',
         when: 'Mar – Jun 2026',
+        where: 'University of Auckland',
       },
       {
-        title: 'COMPSCI 702 — Security for Smart-Devices',
+        title: 'Security for Smart-Devices',
         href: 'https://study.auckland.ac.nz/ords/r/uoa/catalogue/course?p6_code=COMPSCI+702&p0_catalogue_year=2026&p0_catalogue_term=One',
-        detail: 'Teaching Assistant, University of Auckland.',
+        detail: 'Teaching Assistant, COMPSCI 702.',
         when: 'Mar – Jun 2026',
+        where: 'University of Auckland',
       },
     ],
   },
