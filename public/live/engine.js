@@ -118,9 +118,7 @@ vec2 coord(){return vec2(gl_FragCoord.x,P[0].x-gl_FragCoord.y)*(1254./P[0].x)-.5
     let gl,program,loc,textures=[],lost=false;
     try{
       gl=el.getContext('webgl2',{alpha:false,depth:false,stencil:false,antialias:false,preserveDrawingBuffer:false});
-      // chenyeni.com: asked for with gpu:true, it is the graphics chip or
-      // nothing. The CPU renderer would keep a phone busy all the time.
-      if(!gl){if(opts.gpu)throw Error('No graphics chip');return null}
+      if(!gl)return null;
       gl.disable(gl.DITHER);
       program=gl.createProgram();
       for(const [kind,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]){
@@ -150,11 +148,9 @@ vec2 coord(){return vec2(gl_FragCoord.x,P[0].x-gl_FragCoord.y)*(1254./P[0].x)-.5
         gl.uniform1i(gl.getUniformLocation(program,'tex'+i),i);
       });
       if(gl.getError()!==gl.NO_ERROR)throw Error('Texture upload failed');
-      // chenyeni.com: onlost is told when the browser takes the chip away.
-      el.addEventListener('webglcontextlost',()=>{if(!lost){lost=true;opts.onlost?.()}});
+      el.addEventListener('webglcontextlost',()=>{lost=true});
       release.push(()=>{lost=true;for(const tex of textures)gl.deleteTexture(tex);gl.deleteProgram(program);gl.getExtension('WEBGL_lose_context')?.loseContext()});
     }catch(error){
-      if(opts.gpu){gl?.getExtension('WEBGL_lose_context')?.loseContext();throw error}
       if(gl)console.warn('Falling back to the CPU renderer.',error);
       return null;
     }
