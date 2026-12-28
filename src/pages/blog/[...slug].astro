@@ -345,6 +345,10 @@ const fmt = new Intl.DateTimeFormat('en-NZ', {
    * overflow, so height and overflow are reset for the asterisks to take up a
    * line of their own.
    *
+   * The gaps between them are ordinary spaces, widened to 1em. An em space
+   * would be the character for it, but Crimson Pro has none, and Safari on a
+   * Mac then drew one hardly wider than an ordinary space.
+   *
    * `content` is written twice. The second gives the asterisks empty
    * alternative text, so a screen reader announces the separator the element
    * already is rather than reading out three asterisks; a browser that does
@@ -361,8 +365,9 @@ const fmt = new Intl.DateTimeFormat('en-NZ', {
   }
 
   .prose :global(hr)::before {
-    content: '*\2003*\2003*';
-    content: '*\2003*\2003*' / '';
+    content: '* * *';
+    content: '* * *' / '';
+    word-spacing: 0.8125em;
   }
 
   /*
