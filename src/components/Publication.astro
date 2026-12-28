@@ -419,9 +419,9 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
   /*
    * Every entry is exactly as tall as its square thumbnail, with the text
    * centred against it. The thumbnail is sized to hold the text beside it (the
-   * title kept to one line below, and a larger square between 768 and 999px),
-   * so the entries come out the same height and the thumbnail never ends short
-   * of its text, as it once did, floating beside a taller column. Not the
+   * title on one line, as today's all are, and a larger square between 768 and
+   * 999px), so the entries come out the same height and the thumbnail never ends
+   * short of its text, as it once did, floating beside a taller column. Not the
    * default `stretch`: that would pull the thumbnail out of square whenever
    * the text ran taller.
    */
@@ -463,11 +463,14 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
     background: var(--fill);
   }
 
-  @media screen and (min-width: 768px) {
-    /* Beside the thumbnail a title keeps to one line and ends in an ellipsis
-       when it runs out of room; the h3's tooltip has it whole, and on a phone,
-       stacked, it wraps in full. Two lines made an entry taller than its
-       thumbnail, and often left one word alone on the second. */
+  @media screen and (min-width: 768px) and (max-width: 879px) {
+    /* Beside the larger square a title keeps to one line and ends in an
+       ellipsis when it runs out of room; the h3's tooltip has it whole, and on
+       a phone, stacked, it wraps in full. Two lines made an entry taller than
+       its thumbnail, and often left one word alone on the second. From 880px
+       up every title so far fits on one line, unless the reader has set larger
+       text: then it takes a second, since the end of a title cut off there
+       could be read only with a mouse. */
     .pub h3 {
       overflow: hidden;
       white-space: nowrap;
@@ -499,20 +502,23 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
      154px thumbnail. 13rem (234px) holds it, at every width up to 999px. */
   @media screen and (min-width: 768px) and (max-width: 999px) {
     .pub__thumb {
-      flex-basis: 13rem;
+      /* No more than a third, or with larger text the picture, which grows
+         with it, leaves the words no room. */
+      flex-basis: min(13rem, 34%);
     }
   }
 
   /* In the upper part of that range a title was only a few letters too long,
      so it is set small enough to show whole: the longest is 30.85em. Measured
-     from its own column (cqi), not the window, which counts the scroll bar. */
+     from its own column (cqi), not the window, which counts the scroll bar:
+     where that takes 17px, a title at 880px needs a little less than 1rem. */
   @media screen and (min-width: 880px) and (max-width: 999px) {
     .pub__body {
       container-type: inline-size;
     }
 
     .pub h3 {
-      font-size: clamp(1rem, 100cqi / 31, 1.25rem);
+      font-size: clamp(0.975rem, 100cqi / 31, 1.25rem);
     }
   }
 

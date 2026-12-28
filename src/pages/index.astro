@@ -798,9 +798,11 @@ const jsonLd = {
       text-align: left;
     }
 
+    /* The share is for readers who have set larger text: the photo grows with
+       it, and left the words beside it a strip. */
     .intro__avatar {
-      flex-basis: 14rem;
-      width: 14rem;
+      flex-basis: min(14rem, 38%);
+      width: min(14rem, 38%);
     }
 
     .intro__text p {
