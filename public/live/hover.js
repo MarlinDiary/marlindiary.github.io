@@ -236,6 +236,13 @@
     // came up after half a second and ended it. iOS has it switched off for
     // every picture in global.css.
     host.addEventListener('contextmenu',e=>{if(touch!==null)e.preventDefault()},opt);
+    // chenyeni.com: when the browser's graphics process stops (a driver reset, a
+    // crash, or the system reclaiming it from a tab in the background), what the
+    // canvas held is gone: an opaque one turns black, and it covers its picture.
+    // So the picture shows until the browser hands the canvas back. The cover
+    // is then drawn again, and the loop made anew when it is next played.
+    canvas.addEventListener('contextlost',()=>{held=false;reset();canvas.style.transition='none'},opt);
+    canvas.addEventListener('contextrestored',()=>{loop?.destroy();loop=null;if(nearby)hold();sync()},opt);
     for(const type of ['pointerup','pointercancel'])window.addEventListener(type,release,opt);
     window.addEventListener('blur',cancel,opt);
     host.addEventListener('focus',()=>{focus=host.matches(':focus-visible');sync()},opt);
