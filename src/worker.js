@@ -66,8 +66,17 @@ export default {
 
     // Nothing at GitHub either: handed back, the request gets the site's own
     // 404 page, as any address that matches no file does (not_found_handling
-    // in wrangler.jsonc).
-    if (answer.status === 404) return env.ASSETS.fetch(request);
+    // in wrangler.jsonc). Browsers are told not to keep it. Under /_astro/ and
+    // /live/ they were told to keep it for a year, as they are the files there
+    // (public/_headers), and for about a minute after a deploy a new file can
+    // be missing: Chrome, having asked for a picture or a font in that minute,
+    // never asked for it again, nor did Safari for a font.
+    if (answer.status === 404) {
+      const missing = await env.ASSETS.fetch(request);
+      const page = new Response(missing.body, missing);
+      page.headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
+      return page;
+    }
 
     const response = new Response(answer.body, answer);
     // GitHub's own redirects, such as /bite to /bite/, name github.chenyeni.com.
