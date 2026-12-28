@@ -54,11 +54,24 @@
   // only stands in without them, as early in a session it can be far off
   // (1.45 Mbit/s reported where files were arriving at gigabits).
   function frugal(){
-    if(reduced.matches||!computer.matches||connection?.saveData)return true;
+    if(reduced.matches||!computer.matches||connection?.saveData||!readable())return true;
     if(/2g|3g/.test(connection?.effectiveType||''))return true;
     const seen=mbps();
     if(seen>0)return seen<5;
     return connection?.downlink>0&&connection.downlink<5;
+  }
+  // Tor Browser, and Firefox set to resist fingerprinting, answer a page that
+  // reads a canvas back with noise. The paintings are built from what is read
+  // back and came out marred, so there the covers stay still. A few levels off
+  // would not show, so they pass.
+  let honest;
+  function readable(){
+    if(honest===undefined){
+      const c=document.createElement('canvas').getContext('2d',{willReadFrequently:true}),mark=[51,102,153,255];
+      c.fillStyle='#336699';c.fillRect(0,0,8,1);
+      honest=c.getImageData(0,0,8,1).data.every((v,i)=>Math.abs(v-mark[i%4])<=16);
+    }
+    return honest;
   }
   const idle=fn=>'requestIdleCallback' in window?requestIdleCallback(fn,{timeout:2000}):setTimeout(fn,200);
   const queue=[];let fetching=false,loaded=document.readyState==='complete',pointed=-1e9,scrolled=-1e9,slow=false;
@@ -157,7 +170,7 @@
     // first frame, which is its cover.
     let building=null;
     function prepare(){
-      if(dead||reduced.matches)return Promise.resolve(null);
+      if(dead||reduced.matches||!readable())return Promise.resolve(null);
       const want=shape();
       // The browser has picked another cover since (the window was resized or
       // turned): start again from that one.
