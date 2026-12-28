@@ -95,7 +95,11 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-/* Crimson Pro 400 — latin */
+/* Crimson Pro 400 — latin. In this file the capital J stands 51/1024 em further
+   to the right, and is that much wider, than its designer drew it. The hook
+   hung so far out under the space before it that "C. Ni, J. Dietrich", "Mar –
+   Jun" and "Updated January" looked as if the space were missing. A newer copy
+   of the font will need the same. */
 @font-face {
   font-family: 'Crimson Pro';
   font-style: normal;
