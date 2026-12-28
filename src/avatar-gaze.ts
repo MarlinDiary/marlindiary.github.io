@@ -461,6 +461,11 @@ export function mountGaze(
   // Whether the drawing has taken over from the open photo yet (auto).
   let live = false;
 
+  // While the page is printed the portrait takes the light photos, and their
+  // 'load' asked for the eyes to be drawn again. Decoding a photo for that kept
+  // Safari from printing it: from dark mode the portrait's place was blank.
+  const printing = matchMedia('print');
+
   // The canvas is as many pixels across as the portrait is on screen.
   const pixels = () => Math.max(1, Math.round(box.getBoundingClientRect().width * devicePixelRatio));
 
@@ -514,6 +519,17 @@ export function mountGaze(
       const g = scratch.getContext('2d', { willReadFrequently: true }) as
         | CanvasRenderingContext2D
         | OffscreenCanvasRenderingContext2D;
+      // Tor Browser, and Firefox set to resist fingerprinting, answer a page
+      // that reads a canvas back with noise, which came out as a coloured bar
+      // across the eyes. So a known colour is read back first, and where it
+      // comes back as something else the portrait is left to the photos. A few
+      // levels off would not show, so they pass.
+      const mark = [51, 102, 153, 255];
+      g.fillStyle = '#336699';
+      g.fillRect(0, 0, 8, 1);
+      if (!g.getImageData(0, 0, 8, 1).data.every((v, i) => Math.abs(v - mark[i % 4]) <= 16)) {
+        throw new Error('The browser does not say what a canvas holds.');
+      }
       g.imageSmoothingQuality = 'high';
       // Drawn at the canvas's own size and offset, so these pixels line up
       // exactly with the ones the canvas shows.
@@ -652,7 +668,7 @@ export function mountGaze(
     const redraw = () => {
       // A 'load' also follows the page re-asking for the same image (see
       // syncScheme in index.astro): nothing to draw again then.
-      if (eyes && eyes.key === keyNow(pixels())) return;
+      if (printing.matches || (eyes && eyes.key === keyNow(pixels()))) return;
       eyes = null;
       ready();
     };
@@ -709,7 +725,7 @@ export function mountGaze(
   const rebuild = () => {
     // A 'load' also follows the page re-asking for the same image (see
     // syncScheme in index.astro): nothing to draw again then.
-    if (eyes && eyes.key === keyNow(pixels())) return;
+    if (printing.matches || (eyes && eyes.key === keyNow(pixels()))) return;
     live = false;
     canvas.hidden = true;
     eyes = null;
