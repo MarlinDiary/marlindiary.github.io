@@ -133,13 +133,13 @@ const contact = site.links.filter((link) => !isCurrentPage(link.href, Astro.url.
               {section.items.map((item) => (
                 <div class="row">
                   <div class="row__main">
-                    <div class="row__title">
+                    <h3 class="row__title">
                       {item.href ? (
                         <a href={item.href} {...linkAttrs(item.href)}><Title text={item.title} /></a>
                       ) : (
                         <Title text={item.title} />
                       )}
-                    </div>
+                    </h3>
                     {item.detail && <p class="row__detail"><Title text={item.detail} /></p>}
                   </div>
                   <div class="row__aside">
@@ -162,9 +162,9 @@ const contact = site.links.filter((link) => !isCurrentPage(link.href, Astro.url.
             return (
               <div class="row">
                 <div class="row__main">
-                  <div class="row__title">
+                  <h3 class="row__title">
                     {href ? <a href={href} {...linkAttrs(href)}><Title text={entry.data.title} /></a> : <Title text={entry.data.title} />}
-                  </div>
+                  </h3>
                   <p class="row__byline">{byline.map((name, i) => <>{i > 0 && ', '}<span>{name}</span></>)}</p>
                   <p class="row__detail row__detail--muted">{entry.data.blurb}</p>
                 </div>
