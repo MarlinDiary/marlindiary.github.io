@@ -39,11 +39,20 @@ const parts = Astro.props.text.split(whole);
     white-space: nowrap;
   }
 
-  /* A phone that is zoomed in, or set to larger text, can be narrower than the
-     longest of them. In em, which grows with the reader's text size: 319px. */
+  /* On a phone that is zoomed in, or set to larger text, the column can be
+     narrower than the longest of them, 27ch, and they may divide after all.
+     WeChat enlarges the text alone, which em does not see in every browser; ch,
+     the width of a figure as it is drawn, does. The first rule is for browsers
+     that do not know the second. */
   @media screen and (max-width: 19.9375em) {
     .whole {
-      white-space: normal;
+      white-space: inherit;
+    }
+  }
+
+  @container (max-width: 27.2ch) {
+    .whole {
+      white-space: inherit;
     }
   }
 </style>
