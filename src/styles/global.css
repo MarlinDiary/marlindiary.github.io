@@ -718,6 +718,21 @@ img {
     break-after: avoid;
   }
 
+  /* Safari ignores break-after: it left "Publications" on the CV and "2026" on
+     the homepage alone at the foot of the first page. So each h2 is given the
+     room of the entry that follows it, taken back by the margin below; where
+     that much is not left on the page, heading and entry go to the next. */
+  h2 {
+    break-inside: avoid;
+  }
+
+  h2::after {
+    content: '';
+    display: block;
+    height: 40mm;
+    margin-bottom: -40mm;
+  }
+
   h1 {
     font-size: 26pt;
     line-height: 1.1;
