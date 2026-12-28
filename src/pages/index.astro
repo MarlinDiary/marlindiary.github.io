@@ -382,6 +382,9 @@ const jsonLd = {
                 el.removeAttribute('data-wait-src');
               });
             });
+            // Let go of, or the list would keep this whole page in memory,
+            // paintings and all, after the reader has moved on to another.
+            wait.list = [];
           }
           var portrait = Array.prototype.filter.call(
             document.querySelectorAll('.intro__avatar picture img'),
