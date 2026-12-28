@@ -59,6 +59,15 @@ class SiteChecks(unittest.TestCase):
         self.live('', '')
         self.reject(self.html.replace('</body>', '<script>s.src="/live/engine.js"</script></body>'), 'without a version')
 
+    def test_media_query_older_browsers_cannot_read(self):
+        style = '<style>@media screen and (%s){h1{margin:0}}</style></head>'
+        self.reject(self.html.replace('</head>', style % 'width<=767px'), 'older browsers')
+        self.reject(self.html.replace('</head>', style % '768px<=width<=879px'), 'older browsers')
+        # A post may write about them.
+        post = self.html.replace('</body>', '<p>The <code>@media</code> rule</p></body>')
+        self.write('index.html', post.replace('</head>', style % 'max-width:767px'))
+        self.assertEqual(check_site(self.root), ([], 1))
+
     def test_missing_description(self):
         self.reject(self.html.replace('name="description"', 'name="other"'), 'description')
 

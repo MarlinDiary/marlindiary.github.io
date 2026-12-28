@@ -67,7 +67,16 @@ export default defineConfig({
   // spelled out so that a script may import astro:prefetch: Base.astro
   // prefetches the nav once the page has loaded.
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
-  vite: { define: { __LIVE_VERSIONS__: JSON.stringify(liveVersions) } },
+  vite: {
+    // The oldest browsers the styles are written out for. Left to itself the
+    // build shortens `(max-width: 767px)` to `(width<=767px)`, which Safari
+    // before 16.4 and Chrome before 104 do not know: an iPhone that stops at
+    // iOS 15 (the 6s, the 7, the first SE) got the desktop's rows and type
+    // sizes on its small screen. This also adds back the prefixed forms Safari
+    // still needs.
+    build: { cssTarget: ['safari15', 'ios15', 'chrome99', 'firefox102'] },
+    define: { __LIVE_VERSIONS__: JSON.stringify(liveVersions) },
+  },
   markdown: {
     // Astro 7 defaults to Sätteri, which has no math support, so the pipeline
     // is switched back to remark/rehype. Math is rendered to HTML at build

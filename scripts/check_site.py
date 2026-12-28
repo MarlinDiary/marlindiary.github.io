@@ -140,6 +140,11 @@ def check_site(root, source=None):
             require(path is not None and path.is_file(), f'{url}: share image is not a file on this site: {shared[0]}')
         ids = [a['id'] for _, a in page.tags if 'id' in a]
         require(len(ids) == len(set(ids)), f'{url}: duplicate id')
+        # `(width<=767px)`, as the build writes it unless told which browsers to
+        # write for (cssTarget in astro.config.mjs): an older iPhone does not
+        # know it and drops the whole phone layout.
+        styles = ' '.join(re.findall(r'<style\b[^>]*>(.*?)</style>', html, re.S))
+        require(not re.search(r'@media[^{}]*[<>]', styles), f'{url}: a media query older browsers cannot read')
         if '/live/engine.js' in html:
             require('/live/engine.js?v=' in html and '/live/hover.js?v=' in html,
                     f"{url}: the paintings' scripts are asked for without a version")
