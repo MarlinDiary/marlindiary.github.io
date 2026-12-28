@@ -106,8 +106,27 @@ html {
      have one keeps its place, so that going to and from the blog's list does
      not shift everything sideways. */
   scrollbar-gutter: stable;
+}
+
+/* On a Mac, thinner strokes than the system draws by itself. */
+html,
+h1,
+h2,
+h3,
+.skip-link {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Not for the text on a screen of ordinary density: thinned there, the small
+   grey lines were pale and hard to read. The headings, large and dark, keep
+   the weight they are designed at, and so does light text on dark, which the
+   system draws too heavy. */
+@media (max-resolution: 1.49dppx) and (prefers-color-scheme: light) {
+  html {
+    -webkit-font-smoothing: auto;
+    -moz-osx-font-smoothing: auto;
+  }
 }
 
 /*
