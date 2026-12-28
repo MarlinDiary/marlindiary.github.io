@@ -61,6 +61,25 @@
   }
 }
 
+/* For a reader whose system is set to increase contrast: the underlines, too
+   faint to show which words are links, take the grey of the dates, and the
+   dates go about halfway to the body's. */
+@media screen and (prefers-contrast: more) {
+  :root {
+    --muted: #525252;
+    --rule: #666666;
+    --hair: #8c8c8c;
+  }
+}
+
+@media screen and (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root {
+    --muted: #b8b8c0;
+    --rule: #a1a1aa;
+    --hair: #71717a;
+  }
+}
+
 *,
 *::before,
 *::after {
