@@ -588,9 +588,13 @@ main:focus {
 
    This is friction, not protection: the file URL is in the HTML, and any
    viewer can still reach it. Nothing on the open web can prevent that.
+
+   The canvases too: Safari tints those a selection runs over, and with all
+   selected the paintings and the portrait turned blue.
    ───────────────────────────────────────────────────────────────── */
 
-img {
+img,
+canvas {
   -webkit-user-drag: none;
   user-select: none;
   -webkit-touch-callout: none;
