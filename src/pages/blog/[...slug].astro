@@ -62,13 +62,10 @@ const fmt = new Intl.DateTimeFormat('en-NZ', {
             {
               post.data.tags.length > 0 && (
                 <>
-                  <span class="post-head__sep" aria-hidden="true">
-                    ·
-                  </span>
-                  {/* What a screen reader says in place of the dot. The markup
-                      has no space between the date and the labels, so they
-                      were read as "December 15, 2026personal". */}
-                  <span class="visually-hidden">, </span>
+                  {/* A dot to look at, drawn by the styles; a comma to be read
+                      aloud and copied, as in the list of posts. */}
+                  <span class="post-head__sep" aria-hidden="true"></span>
+                  <span class="unseen">, </span>
                   <span class="post-head__tags">{post.data.tags.join(', ')}</span>
                 </>
               )
@@ -134,6 +131,10 @@ const fmt = new Intl.DateTimeFormat('en-NZ', {
    */
   .post-head__sep {
     margin-inline: 0.5em;
+  }
+
+  .post-head__sep::before {
+    content: '·';
   }
 
   /*

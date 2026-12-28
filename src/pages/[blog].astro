@@ -73,11 +73,11 @@ const fmt = new Intl.DateTimeFormat('en-NZ', {
                 <time datetime={post.data.date.toISOString()}>{fmt.format(post.data.date)}</time>
                 {post.data.tags.length > 0 && (
                   <>
-                    <span class="post__sep" aria-hidden="true">·</span>
-                    {/* What a screen reader says in place of the dot. The markup
-                        has no space between the date and the labels, so the
-                        link was read as "December 15, 2026personal". */}
-                    <span class="visually-hidden">, </span>
+                    {/* A dot to look at, drawn by the styles; a comma to be read
+                        aloud and copied. With the dot in the text too, a copied
+                        line came out as "2026·, personal". */}
+                    <span class="post__sep" aria-hidden="true"></span>
+                    <span class="unseen">, </span>
                     <span class="post__tags">{post.data.tags.join(', ')}</span>
                   </>
                 )}
@@ -157,6 +157,10 @@ const fmt = new Intl.DateTimeFormat('en-NZ', {
    */
   .post__sep {
     margin-inline: 0.5em;
+  }
+
+  .post__sep::before {
+    content: '·';
   }
 
   /* One step darker than the date, the same distinction the post page makes. */

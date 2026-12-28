@@ -348,6 +348,15 @@ main:focus {
   border: 0;
 }
 
+/* The same, for a word in the middle of a line: kept in the line, at no size
+   and with no line break after it. Safari on iOS 27 reads a line as one text
+   and leaves out what is lifted out of it, as above, so a post's date ran into
+   its label: "2026personal". */
+.unseen {
+  font-size: 0;
+  white-space: nowrap;
+}
+
 /* ── Skip link ───────────────────────────────────────────────── */
 
 /* Moved by `transform`, not `translate`: a browser without that property
