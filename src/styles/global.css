@@ -347,11 +347,13 @@ main:focus {
 
 /* ── Skip link ───────────────────────────────────────────────── */
 
+/* Moved by `transform`, not `translate`: a browser without that property
+   (Chrome before 104) left the link standing over the menu on every page. */
 .skip-link {
   position: absolute;
   left: 50%;
-  top: 0.5rem;
-  translate: -50% -200%;
+  top: 1rem;
+  transform: translate(-50%, -200%);
   z-index: 10;
   padding: 0.5rem 1rem;
   background: var(--ink);
@@ -359,11 +361,12 @@ main:focus {
   font-family: var(--sans);
   font-size: 0.875rem;
   text-decoration: none;
+  white-space: nowrap;
   border-radius: 0.25rem;
 }
 
 .skip-link:focus {
-  translate: -50% 0;
+  transform: translate(-50%, 0);
 }
 
 /* ── Navigation ───────────────────────────────────────────────────── */
@@ -413,7 +416,7 @@ main:focus {
     top: 50%;
     width: max(100%, 44px);
     height: max(100%, 44px);
-    translate: -50% -50%;
+    transform: translate(-50%, -50%);
   }
 }
 
@@ -572,7 +575,7 @@ main:focus {
     top: 50%;
     width: max(100%, 44px);
     height: max(100%, 44px);
-    translate: -50% -50%;
+    transform: translate(-50%, -50%);
   }
 }
 
