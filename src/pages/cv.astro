@@ -106,7 +106,15 @@ const contact = site.links.filter((link) => !isCurrentPage(link.href, Astro.url.
         <div class="cv-contact">
           {
             contact.map((link) => (
-              <a href={link.href} {...linkAttrs(link.href)}>
+              /* Only the icon says whose handle it is, and a screen reader does
+                 not see it: two of the four were read out as "MarlinDiary" and
+                 "@MarlinDiary". So the name is said first, where the handle
+                 does not hold it already, as "Google Scholar" does. */
+              <a
+                href={link.href}
+                {...linkAttrs(link.href)}
+                aria-label={link.handle && !link.handle.includes(link.label) ? `${link.label}: ${link.handle}` : undefined}
+              >
                 <Icon name={link.icon ?? 'link'} />
                 {/* Zoomed in to 200% on a phone, the address may break after its @. */}
                 <span set:html={(link.handle ?? link.label).replace(/(?<=\w)@/, '@<wbr>')} />
