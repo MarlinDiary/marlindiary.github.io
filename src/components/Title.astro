@@ -25,9 +25,16 @@ const whole = new RegExp(`(${phrases.join('|')}|(?<=: )An? \\S+|\\S*\\w-\\w\\S*)
 const parts = Astro.props.text.split(whole);
 ---
 
-{parts.map((part, index) => (index % 2 ? <span class="whole">{part}</span> : part))}
+<span class="title">{parts.map((part, index) => (index % 2 ? <span class="whole">{part}</span> : part))}</span>
 
 <style>
+  /* The spaces between the spans are kept as written. Collapsed as usual, one
+     at the end of a line went missing in Safari from what a screen reader is
+     given: "A Study ofThird-Party Dependencies". */
+  .title {
+    white-space-collapse: preserve;
+  }
+
   .whole {
     white-space: nowrap;
   }
