@@ -304,6 +304,9 @@ a {
   text-decoration-color: var(--rule);
   text-decoration-thickness: 1px;
   text-underline-offset: 2px;
+  /* Room for the focus ring below when Tab scrolls a link into view: stopped
+     at the link's own edge, one side of the ring lay outside the window. */
+  scroll-margin-block: 0.75rem;
 }
 
 @media (hover: hover) {
