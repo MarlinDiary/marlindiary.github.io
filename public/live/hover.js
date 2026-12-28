@@ -231,6 +231,11 @@
     host.addEventListener('pointermove',e=>{
       if(e.pointerId===touch&&Math.hypot(e.clientX-downX,e.clientY-downY)>6)still=false;
     },opt);
+    // chenyeni.com: a finger held on a painting is how it is played, so the hold
+    // must not also open the browser's menu for the picture, which on Android
+    // came up after half a second and ended it. iOS has it switched off for
+    // every picture in global.css.
+    host.addEventListener('contextmenu',e=>{if(touch!==null)e.preventDefault()},opt);
     for(const type of ['pointerup','pointercancel'])window.addEventListener(type,release,opt);
     window.addEventListener('blur',cancel,opt);
     host.addEventListener('focus',()=>{focus=host.matches(':focus-visible');sync()},opt);
