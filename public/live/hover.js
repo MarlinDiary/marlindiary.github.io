@@ -77,10 +77,14 @@
   const queue=[];let fetching=false,loaded=document.readyState==='complete',pointed=-1e9,scrolled=-1e9,slow=false;
   addEventListener('scroll',()=>{scrolled=performance.now()},{passive:true,capture:true});
   const HEAVY=['matryoshka','pool'];
+  // The time a program took to compile to one side is left out (waited,
+  // engine.js): the page is free meanwhile. Counted in, every computer looked
+  // slow on a first visit, and only one of the five paintings was made ready
+  // ahead.
   function built(host){
     const t=performance.now();
-    return Promise.resolve(mounted.get(host)?.prepare()).then(()=>{
-      if(performance.now()-t>(HEAVY.includes(host.dataset.chenye)?100:60))slow=true;
+    return Promise.resolve(mounted.get(host)?.prepare()).then(loop=>{
+      if(loop&&performance.now()-t-loop.waited>(HEAVY.includes(host.dataset.chenye)?100:60))slow=true;
     });
   }
   function pump(){
@@ -182,7 +186,11 @@
       building=ChenyeLoops.create(canvas,host.dataset.chenye,{...want,fps:dpr>2?30:60,onrest:hide})
         .then(made=>{if(dead){made.destroy();return null}loop=made;return made})
         .catch(e=>{console.warn('Keeping the original picture.',e);held=false;hide();return null})
-        .finally(()=>{loading=false;building=null});
+        .finally(()=>{
+          loading=false;building=null;
+          // The browser may have picked another cover meanwhile.
+          if(nearby)hold();
+        });
       return building;
     }
     async function start(){

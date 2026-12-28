@@ -115,19 +115,35 @@ float arc(float u){return sqrt(max(0.,1.-u*u));}
 vec2 rot(vec2 p,float a){float s=sin(a),c=cos(a);return vec2(c*p.x-s*p.y,s*p.x+c*p.y);}
 vec2 coord(){return vec2(gl_FragCoord.x,P[0].x-gl_FragCoord.y)*(1254./P[0].x)-.5;}
 `+code;
-    let gl,program,loc,textures=[],lost=false;
+    let gl,program,loc,textures=[],lost=false,ready=false;
+    // chenyeni.com: a program a browser has not met before takes it a tenth of
+    // a second or more to compile, and asking at once whether it worked held
+    // the whole page for that long, once for each painting. So the browser is
+    // left to compile it to one side (opts.compiling, which create waits for),
+    // and what needs the finished program (finish, below) is done at the first
+    // frame. Without the extension it is all done at the first frame, and holds
+    // the page as before.
     try{
       gl=el.getContext('webgl2',{alpha:false,depth:false,stencil:false,antialias:false,preserveDrawingBuffer:false});
       if(!gl)return null;
       gl.disable(gl.DITHER);
+      const parallel=gl.getExtension('KHR_parallel_shader_compile');
       program=gl.createProgram();
       for(const [kind,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]){
         const shader=gl.createShader(kind);
         gl.shaderSource(shader,source);gl.compileShader(shader);
-        if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
         gl.attachShader(program,shader);gl.deleteShader(shader);
       }
       gl.linkProgram(program);
+      if(parallel)opts.compiling.push(new Promise(done=>{(function look(){
+        if(lost||gl.isContextLost()||gl.getProgramParameter(program,parallel.COMPLETION_STATUS_KHR))done();
+        else setTimeout(look,4);
+      })()}));
+    }catch(error){
+      if(gl)console.warn('Falling back to the CPU renderer.',error);
+      return null;
+    }
+    function finish(){
       if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
       gl.useProgram(program);
       loc=gl.getUniformLocation(program,'P[0]');
@@ -148,14 +164,13 @@ vec2 coord(){return vec2(gl_FragCoord.x,P[0].x-gl_FragCoord.y)*(1254./P[0].x)-.5
         gl.uniform1i(gl.getUniformLocation(program,'tex'+i),i);
       });
       if(gl.getError()!==gl.NO_ERROR)throw Error('Texture upload failed');
-      el.addEventListener('webglcontextlost',()=>{lost=true});
-      release.push(()=>{lost=true;for(const tex of textures)gl.deleteTexture(tex);gl.deleteProgram(program);gl.getExtension('WEBGL_lose_context')?.loseContext()});
-    }catch(error){
-      if(gl)console.warn('Falling back to the CPU renderer.',error);
-      return null;
+      ready=true;
     }
+    el.addEventListener('webglcontextlost',()=>{lost=true});
+    release.push(()=>{lost=true;for(const tex of textures)gl.deleteTexture(tex);gl.deleteProgram(program);gl.getExtension('WEBGL_lose_context')?.loseContext()});
     return params=>{
       if(lost||gl.isContextLost())return false;
+      if(!ready)try{finish()}catch(error){console.warn('Falling back to the CPU renderer.',error);lost=true;return false}
       for(let i=0;i<images.length;i++){
         const a=images[i];
         if(a.dynamic){
@@ -179,16 +194,23 @@ vec2 coord(){return vec2(gl_FragCoord.x,P[0].x-gl_FragCoord.y)*(1254./P[0].x)-.5
     // `top` to `top + height` (a phone's 16:9 thumbnail). The frame is drawn
     // moved up by whole rows, so the band's pixels are the frame's own.
     const top=Math.round(clamp(opts.top||0,0,n-1)),high=Math.round(clamp(opts.height||n,1,n-top));
-    canvas.width=n;canvas.height=high;
     const c=canvas.getContext('2d',{alpha:false});
     if(!c)throw Error('Canvas 2D unavailable');
     const sample=data.controls.data?controls(data.controls,duration):null;
-    const release=[];
-    const gpu=(code,images)=>makePass(c,n,code,images,{...opts,top,height:high},release);
+    const release=[],compiling=[];
+    const gpu=(code,images)=>makePass(c,n,code,images,{...opts,top,height:high,compiling},release);
     // Each scene owns a small vector of pose parameters. The clock always
     // advances, including during an exit. Only the pose moves towards rest.
     const rig={pose:sample};
     const paint=build({opts,c,n,gpu,rig,img,data,sample,S,TAU,clamp,mix,wrap,step,surface,pixels,texture,draw});
+    // chenyeni.com: the program compiles meanwhile (makePass, above), with the
+    // page free. `waited` is how long that took, for hover.js, which judges the
+    // machine by the time building costs the page. The canvas is given its size
+    // only afterwards: that empties it, and it is showing the cover.
+    const since=performance.now();
+    if(compiling.length)await Promise.all(compiling);
+    const waited=performance.now()-since;
+    canvas.width=n;canvas.height=high;
     const rest=new Float32Array(rig.pose(0)),copy=()=>new Float32Array(rest.length);
     const pose=copy(),work=copy(),velocity=copy(),previous=copy(),drawing=copy();
     const fps=clamp(opts.fps||60,1,60);
@@ -298,7 +320,7 @@ vec2 coord(){return vec2(gl_FragCoord.x,P[0].x-gl_FragCoord.y)*(1254./P[0].x)-.5
     function destroy(){if(dead)return;dead=true;pause();release.forEach(fn=>fn());document.removeEventListener('visibilitychange',schedule)}
     seek(opts.start||0);
     document.addEventListener('visibilitychange',schedule);
-    return {id,duration,seek,play,pause,home,destroy,get time(){return wrap(clock,duration)},
+    return {id,duration,waited,seek,play,pause,home,destroy,get time(){return wrap(clock,duration)},
       get playing(){return playing},get returning(){return !!leg?.home}};
   }
   root.ChenyeLoops={create,load,art:(k,v)=>sources.set(k,v),scene:(k,d,fn)=>scenes.set(k,{duration:d,build:fn})};
