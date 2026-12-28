@@ -107,7 +107,7 @@
     // A longer crossfade leaves a second stationary outline on the textile.
     if(host.dataset.chenye==='matryoshka')canvas.style.transitionDuration='65ms';
     let loop=null,loading=false,mouse=false,touch=null,focus=false,inside=true,dead=false,timer;
-    let held=false,nearby=false,soon,still=false,downX=0,downY=0;
+    let held=false,nearby=false,over=false,soon,still=false,downX=0,downY=0;
     const ctrl=new AbortController(),opt={signal:ctrl.signal};
     const active=()=>!dead&&inside&&!document.hidden&&!reduced.matches&&(mouse||touch!==null||focus);
     const fade=canvas.style.transitionDuration;
@@ -227,7 +227,7 @@
     host.addEventListener('pointerenter',e=>{
       pointed=performance.now();
       if(e.pointerType!=='touch'){
-        mouse=true;
+        mouse=over=true;
         // Not when the page has just scrolled under a pointer at rest: that
         // is the picture arriving, not the pointer, and building it then
         // broke up the scroll. A pointer that stays starts it as before.
@@ -236,7 +236,7 @@
       }
     },opt);
     host.addEventListener('pointerleave',e=>{
-      if(e.pointerType!=='touch'){mouse=false;sync()}else release(e)
+      if(e.pointerType!=='touch'){mouse=over=false;sync()}else release(e)
     },opt);
     host.addEventListener('pointerdown',e=>{
       if(e.pointerType==='touch'&&e.isPrimary!==false){touch=e.pointerId;still=true;downX=e.clientX;downY=e.clientY;sync()}
@@ -258,11 +258,14 @@
     canvas.addEventListener('contextrestored',()=>{loop?.destroy();loop=null;if(nearby)hold();sync()},opt);
     for(const type of ['pointerup','pointercancel'])window.addEventListener(type,release,opt);
     window.addEventListener('blur',cancel,opt);
+    // chenyeni.com: back in the window or the tab, a pointer still resting on a
+    // painting plays it again. No pointerenter says so, since it never left.
+    window.addEventListener('focus',()=>{if(over){mouse=true;sync()}},opt);
     host.addEventListener('focus',()=>{focus=host.matches(':focus-visible');sync()},opt);
     host.addEventListener('blur',()=>{focus=false;sync()},opt);
     host.addEventListener('keydown',e=>{if(e.key==='Escape')cancel()},opt);
     document.addEventListener('visibilitychange',()=>{
-      if(document.hidden){mouse=focus=false;touch=null;reset()}else sync()
+      if(document.hidden){mouse=focus=false;touch=null;reset()}else{mouse=over;sync()}
     },opt);
     host.querySelector('.pub__frame img')?.addEventListener('load',()=>{if(nearby||held)hold()},opt);
     reduced.addEventListener('change',()=>{
