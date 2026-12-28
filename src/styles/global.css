@@ -460,6 +460,15 @@ main:focus {
   flex: none;
 }
 
+/* The hollow stroke of arXiv's mark is outlined at 0.2px here. On a screen of
+   ordinary density it fell apart into dots, and what was left looked like a
+   broken slash. In the glyph's own units, about 500 to its height. */
+.meta-links [data-icon='arxiv'] {
+  stroke: currentColor;
+  stroke-width: 10;
+  stroke-linejoin: round;
+}
+
 /* Touch targets. These links are about 26px tall, well under the 44px a thumb
    hits reliably, so on touch screens the hit area is grown with a
    pseudo-element — no layout shift, and the row gap opens up enough that
