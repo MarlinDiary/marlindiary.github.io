@@ -490,6 +490,9 @@ export function mountGaze(
       // syncScheme in index.astro); its 'load' builds again.
       return;
     }
+    // On a touch screen the resting photo is let go of once the open one is in
+    // (data-held in index.astro); its 'load' builds again.
+    if (!rest.complete || rest.parentElement?.querySelector('[data-held]')) return;
     const dark = isDark(rest);
     if (abort.signal.aborted || dark !== isDark(awake)) return;
     const key = keyNow(pixels());

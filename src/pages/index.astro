@@ -213,6 +213,18 @@ const jsonLd = {
                downloads the dark photographs. It also re-evaluates live, so
                switching the system theme swaps the portrait with it. */
             <picture>
+              {/* A touch screen whose eyes are drawn shows the open-eyed
+                  frame below from the first paint, and needs this one only to
+                  blink with. So this one waits, a blank pixel in its place,
+                  until that frame is in (release() in the script). Loaded side
+                  by side, the two held each other up on a slow phone. */}
+              {gazeCalibrated && awakeLight && (
+                <source
+                  media="(any-hover: none) and (prefers-reduced-motion: no-preference)"
+                  srcset={BLANK}
+                  data-held
+                />
+              )}
               {restDark && (
                 <source
                   type="image/avif"
@@ -480,14 +492,15 @@ const jsonLd = {
 
   // The eyes themselves are drawn by src/avatar-gaze.ts where the photos are
   // the ones it was measured on (data-gaze-calibrated, from the build); its
-  // code is fetched after load. Where a pointer can hover, they open and
-  // follow it. On a touch screen they rest open (the open-eyed frame, from
-  // the first paint, until the drawing takes over once drawn; see the
-  // styles), and each blink below sweeps the lids down and up. For photos the
-  // eyes were not measured on, a touch screen falls back to the photo swap:
-  // the open photo over the shut one (data-blink), faded out and in for a
-  // blink (is-blinking). With reduced motion the portrait keeps the plain
-  // swap, with no transition and no blinking.
+  // code is fetched apart, on a touch screen once the portrait shows. Where a
+  // pointer can hover, they open and follow it. On a touch screen they rest
+  // open (the open-eyed frame, from the first paint, until the drawing takes
+  // over once drawn; see the styles), and each blink below sweeps the lids
+  // down and up. For photos the eyes were not measured on, a touch screen
+  // falls back to the photo swap: the open photo over the shut one
+  // (data-blink), faded out and in for a blink (is-blinking). With reduced
+  // motion the portrait keeps the plain swap, with no transition and no
+  // blinking.
   let gaze: Gaze | undefined;
   let gazeFor: HTMLElement | undefined;
   let gazeMode: 'auto' | 'follow' | undefined;
@@ -547,6 +560,7 @@ const jsonLd = {
 
     stop();
     if (!box) return;
+    const released = release(box, mode === 'auto');
     box.toggleAttribute('data-blink', false);
     if (!moving) return;
     if (!mode) {
@@ -556,7 +570,7 @@ const jsonLd = {
 
     gazeFor = box;
     gazeMode = mode;
-    import('../avatar-gaze').then(
+    released.then(() => import('../avatar-gaze')).then(
       ({ mountGaze }) => {
         // Mount once, and only on the page still shown.
         if (gazeFor !== box || gaze) return;
@@ -574,6 +588,17 @@ const jsonLd = {
       },
       () => {}
     );
+  }
+
+  /**
+   * Lets the resting photo load, which the markup holds back on a touch screen
+   * (data-held): once the open-eyed frame is in, or at once where the eyes are
+   * not to be drawn over it.
+   */
+  async function release(box: HTMLElement, wait: boolean) {
+    const open = wait && box.querySelector<HTMLImageElement>('.intro__avatar-awake img');
+    if (open) await open.decode().catch(() => {});
+    box.querySelector('[data-held]')?.remove();
   }
 
   function startBlinking() {
