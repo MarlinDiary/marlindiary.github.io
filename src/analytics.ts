@@ -42,10 +42,18 @@ function noteBlocked(): void {
   }
 }
 
-if (!blockedRecently()) {
+function insert(): void {
   const script = document.createElement('script');
   script.src = BEACON;
   script.dataset.cfBeacon = JSON.stringify({ token: TOKEN });
   script.addEventListener('error', noteBlocked);
   document.head.append(script);
+}
+
+// Only once the page has loaded: it is another 10KB, and on a slow phone it
+// shared the line with the fonts and the portrait. The times it reports are
+// the browser's own records, which wait for it.
+if (!blockedRecently()) {
+  if (document.readyState === 'complete') insert();
+  else addEventListener('load', insert, { once: true });
 }

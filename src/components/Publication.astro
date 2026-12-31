@@ -321,17 +321,25 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
   declare const __LIVE_VERSIONS__: Record<string, string>;
   // Astro bundles this initializer once, even on pages with several publications.
   if (!document.querySelector('script[data-chenye-engine]')) {
-    const versions = __LIVE_VERSIONS__;
-    const engine = document.createElement('script');
-    engine.dataset.chenyeEngine = '';
-    engine.dataset.versions = JSON.stringify(versions);
-    engine.src = `/live/engine.js?v=${versions['engine.js']}`;
-    engine.onload = () => {
-      const hover = document.createElement('script');
-      hover.src = `/live/hover.js?v=${versions['hover.js']}`;
-      document.head.appendChild(hover);
+    const start = () => {
+      const versions = __LIVE_VERSIONS__;
+      const engine = document.createElement('script');
+      engine.dataset.chenyeEngine = '';
+      engine.dataset.versions = JSON.stringify(versions);
+      engine.src = `/live/engine.js?v=${versions['engine.js']}`;
+      engine.onload = () => {
+        const hover = document.createElement('script');
+        hover.src = `/live/hover.js?v=${versions['hover.js']}`;
+        document.head.appendChild(hover);
+      };
+      document.head.appendChild(engine);
     };
-    document.head.appendChild(engine);
+    // On a touch screen a painting plays only while a finger holds it, so there
+    // the code waits until the page has loaded: on a slow phone the fonts and
+    // the portrait need the line first.
+    if (matchMedia('(any-hover: none)').matches && document.readyState !== 'complete') {
+      addEventListener('load', start, { once: true });
+    } else start();
   }
   // Holding a thumbnail on a touch screen shows its second frame (imageHover).
   // A paper with a live painting is hover.js's instead, which plays it on a
