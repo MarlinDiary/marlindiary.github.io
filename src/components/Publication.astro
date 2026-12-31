@@ -59,7 +59,8 @@ const shortTitle = title.split(':')[0].trim();
  *
  *   .wrap  content is 954px, with 27px of padding either side (20px on a phone)
  *   < 768  the thumbnail is the full content column   -> 100vw - 40px
- *   768–999 it is a fixed 13rem square (see the CSS)  -> 234px
+ *   768–879 it is a fixed 14rem square (see the CSS)  -> 252px
+ *   880–999 it is a fixed 13rem square                -> 234px
  *   >= 1000 it is `flex: 0 0 20%` of that column      -> (100vw - 54px) * 0.2,
  *          settling at 191px once the column stops growing at 1008px
  *
@@ -68,7 +69,7 @@ const shortTitle = title.split(':')[0].trim();
  * root size and not the 18px this site sets at the browser's default.
  */
 const THUMB_SIZES =
-  '(max-width: 767px) calc(100vw - 40px), (max-width: 999px) 234px, (max-width: 1008px) calc((100vw - 54px) * 0.2), 191px';
+  '(max-width: 767px) calc(100vw - 40px), (max-width: 879px) 252px, (max-width: 999px) 234px, (max-width: 1008px) calc((100vw - 54px) * 0.2), 191px';
 
 /*
  * A fixed 382px was enough for the 191px desktop slot at 2x and nothing else.
@@ -263,8 +264,7 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
   </div>
 
   <div class="pub__body">
-    {/* The tooltip carries the whole title where the line ends in an ellipsis. */}
-    <h3 title={title}>
+    <h3>
       {titleHref ? <a class="pub__title" href={titleHref} {...linkAttrs(titleHref)}><Title text={title} /></a> : <Title text={title} />}
     </h3>
 
@@ -426,10 +426,10 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
 <style>
   /*
    * Every entry is exactly as tall as its square thumbnail, with the text
-   * centred against it. The thumbnail is sized to hold the text beside it (the
-   * title on one line, as today's all are, and a larger square between 768 and
-   * 999px), so the entries come out the same height and the thumbnail never ends
-   * short of its text, as it once did, floating beside a taller column. Not the
+   * centred against it. The thumbnail is sized to hold the text beside it (a
+   * larger square below 1000px, where the text takes more lines), so the
+   * entries come out the same height and the thumbnail never ends short of its
+   * text, as it once did, floating beside a taller column. Not the
    * default `stretch`: that would pull the thumbnail out of square whenever
    * the text ran taller.
    */
@@ -471,62 +471,52 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
     background: var(--fill);
   }
 
-  @media screen and (min-width: 768px) and (max-width: 879px) {
-    /* Beside the larger square a title keeps to one line and ends in an
-       ellipsis when it runs out of room; the h3's tooltip has it whole, and on
-       a phone, stacked, it wraps in full. Two lines made an entry taller than
-       its thumbnail, and often left one word alone on the second. From 880px
-       up every title so far fits on one line, unless the reader has set larger
-       text: then it takes a second, since the end of a title cut off there
-       could be read only with a mouse. */
-    .pub h3 {
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-      /* Room for the keyboard focus ring, 2px drawn 3px out, which the
-         clipping would otherwise cut off; the margin takes it back out of
-         the layout. */
-      padding: 5px;
-      margin: -5px;
-    }
-
-    /* The link cuts itself off rather than being cut by the heading, so its
-       focus ring goes round the part that shows: left at full length, the
-       ring's right side fell beyond the heading's edge, clipped away. Top
-       aligned, or the clipped box would sit on the baseline and grow the
-       line. */
-    .pub__title {
-      display: inline-block;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      vertical-align: top;
-    }
-  }
-
   /* Below 1000px, 20% of the column is too small a square for the text beside
      it: with the title on one line, the authors and the blurb still wrap to
      two lines each, and the tallest entry measured 231px at 768px against a
-     154px thumbnail. 13rem (234px) holds it, at every width up to 999px. */
+     154px thumbnail. 13rem (234px) holds it. */
   @media screen and (min-width: 768px) and (max-width: 999px) {
     .pub__thumb {
       /* No more than a third, or with larger text the picture, which grows
          with it, leaves the words no room. */
       flex-basis: min(13rem, 34%);
     }
-  }
 
-  /* In the upper part of that range a title was only a few letters too long,
-     so it is set small enough to show whole: the longest is 30.85em. Measured
-     from its own column (cqi), not the window, which counts the scroll bar:
-     where that takes 17px, a title at 880px needs a little less than 1rem. */
-  @media screen and (min-width: 880px) and (max-width: 999px) {
     .pub__body {
       container-type: inline-size;
     }
+  }
 
+  /* From 880px a title is only a few letters too long for one line, so it is
+     set small enough to show whole: the longest is 30.85em. Measured from its
+     own column (cqi), not the window, which counts the scroll bar: where that
+     takes 17px, a title at 880px needs a little less than 1rem. */
+  @media screen and (min-width: 880px) and (max-width: 999px) {
     .pub h3 {
       font-size: clamp(0.975rem, 100cqi / 31, 1.25rem);
+    }
+  }
+
+  /* Below that, one line would set the title smaller than the authors under
+     it. So every title takes two, as on a phone and divided at the same
+     places. The picture has the size of the portrait above, 14rem (252px), and
+     the same gap beside it, so that the two line up down the page; with the
+     title at 1.125rem the tallest text is just as tall. For a reader with
+     larger text the picture first leaves the words 19.2rem, which the blurbs
+     need to stay at two lines. */
+  @media screen and (min-width: 768px) and (max-width: 879px) {
+    .pub {
+      gap: 2rem;
+    }
+
+    .pub__thumb {
+      flex-basis: min(14rem, max(32%, 100% - 21.2rem));
+    }
+
+    .pub h3 {
+      max-width: 24em;
+      font-size: clamp(1rem, 100cqi / 18, 1.125rem);
+      line-height: 1.3;
     }
   }
 
