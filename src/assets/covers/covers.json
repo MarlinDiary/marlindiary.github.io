@@ -32,6 +32,13 @@
           "psnr": 40.2
         },
         {
+          "w": 252,
+          "avif": "rustbuildeq-252.avif",
+          "webp": "rustbuildeq-252.webp",
+          "quality": 90,
+          "psnr": 40.2
+        },
+        {
           "w": 287,
           "avif": "rustbuildeq-287.avif",
           "webp": "rustbuildeq-287.webp",
@@ -46,11 +53,25 @@
           "psnr": 40.3
         },
         {
+          "w": 315,
+          "avif": "rustbuildeq-315.avif",
+          "webp": "rustbuildeq-315.webp",
+          "quality": 88,
+          "psnr": 40.5
+        },
+        {
           "w": 351,
           "avif": "rustbuildeq-351.avif",
           "webp": "rustbuildeq-351.webp",
           "quality": 87,
           "psnr": 40.3
+        },
+        {
+          "w": 378,
+          "avif": "rustbuildeq-378.avif",
+          "webp": "rustbuildeq-378.webp",
+          "quality": 86,
+          "psnr": 40.1
         },
         {
           "w": 384,
@@ -65,6 +86,13 @@
           "webp": "rustbuildeq-480.webp",
           "quality": 82,
           "psnr": 40.1
+        },
+        {
+          "w": 504,
+          "avif": "rustbuildeq-504.avif",
+          "webp": "rustbuildeq-504.webp",
+          "quality": 80,
+          "psnr": 40
         },
         {
           "w": 576,
@@ -154,6 +182,13 @@
           "psnr": 41
         },
         {
+          "w": 252,
+          "avif": "saner27-rebuild-252.avif",
+          "webp": "saner27-rebuild-252.webp",
+          "quality": 92,
+          "psnr": 41
+        },
+        {
           "w": 287,
           "avif": "saner27-rebuild-287.avif",
           "webp": "saner27-rebuild-287.webp",
@@ -168,11 +203,25 @@
           "psnr": 40.4
         },
         {
+          "w": 315,
+          "avif": "saner27-rebuild-315.avif",
+          "webp": "saner27-rebuild-315.webp",
+          "quality": 91,
+          "psnr": 40.5
+        },
+        {
           "w": 351,
           "avif": "saner27-rebuild-351.avif",
           "webp": "saner27-rebuild-351.webp",
           "quality": 91,
           "psnr": 40.9
+        },
+        {
+          "w": 378,
+          "avif": "saner27-rebuild-378.avif",
+          "webp": "saner27-rebuild-378.webp",
+          "quality": 90,
+          "psnr": 40.1
         },
         {
           "w": 384,
@@ -187,6 +236,13 @@
           "webp": "saner27-rebuild-480.webp",
           "quality": 88,
           "psnr": 40.5
+        },
+        {
+          "w": 504,
+          "avif": "saner27-rebuild-504.avif",
+          "webp": "saner27-rebuild-504.webp",
+          "quality": 87,
+          "psnr": 40.1
         },
         {
           "w": 576,
@@ -276,6 +332,13 @@
           "psnr": 40.2
         },
         {
+          "w": 252,
+          "avif": "playsemble-252.avif",
+          "webp": "playsemble-252.webp",
+          "quality": 74,
+          "psnr": 40
+        },
+        {
           "w": 287,
           "avif": "playsemble-287.avif",
           "webp": "playsemble-287.webp",
@@ -290,10 +353,24 @@
           "psnr": 40.1
         },
         {
+          "w": 315,
+          "avif": "playsemble-315.avif",
+          "webp": "playsemble-315.webp",
+          "quality": 68,
+          "psnr": 40.1
+        },
+        {
           "w": 351,
           "avif": "playsemble-351.avif",
           "webp": "playsemble-351.webp",
           "quality": 68,
+          "psnr": 40.1
+        },
+        {
+          "w": 378,
+          "avif": "playsemble-378.avif",
+          "webp": "playsemble-378.webp",
+          "quality": 67,
           "psnr": 40.1
         },
         {
@@ -308,6 +385,13 @@
           "avif": "playsemble-480.avif",
           "webp": "playsemble-480.webp",
           "quality": 66,
+          "psnr": 40.1
+        },
+        {
+          "w": 504,
+          "avif": "playsemble-504.avif",
+          "webp": "playsemble-504.webp",
+          "quality": 64,
           "psnr": 40.1
         },
         {
@@ -398,6 +482,13 @@
           "psnr": 40.1
         },
         {
+          "w": 252,
+          "avif": "unity-keep-me-updated-252.avif",
+          "webp": "unity-keep-me-updated-252.webp",
+          "quality": 67,
+          "psnr": 40.4
+        },
+        {
           "w": 287,
           "avif": "unity-keep-me-updated-287.avif",
           "webp": "unity-keep-me-updated-287.webp",
@@ -412,11 +503,25 @@
           "psnr": 40.1
         },
         {
+          "w": 315,
+          "avif": "unity-keep-me-updated-315.avif",
+          "webp": "unity-keep-me-updated-315.webp",
+          "quality": 59,
+          "psnr": 40.2
+        },
+        {
           "w": 351,
           "avif": "unity-keep-me-updated-351.avif",
           "webp": "unity-keep-me-updated-351.webp",
           "quality": 58,
           "psnr": 40.3
+        },
+        {
+          "w": 378,
+          "avif": "unity-keep-me-updated-378.avif",
+          "webp": "unity-keep-me-updated-378.webp",
+          "quality": 55,
+          "psnr": 40.2
         },
         {
           "w": 384,
@@ -431,6 +536,13 @@
           "webp": "unity-keep-me-updated-480.webp",
           "quality": 47,
           "psnr": 40.3
+        },
+        {
+          "w": 504,
+          "avif": "unity-keep-me-updated-504.avif",
+          "webp": "unity-keep-me-updated-504.webp",
+          "quality": 45,
+          "psnr": 40.2
         },
         {
           "w": 576,
@@ -520,6 +632,13 @@
           "psnr": 41.4
         },
         {
+          "w": 252,
+          "avif": "lost-in-traversals-252.avif",
+          "webp": "lost-in-traversals-252.webp",
+          "quality": 94,
+          "psnr": 40
+        },
+        {
           "w": 287,
           "avif": "lost-in-traversals-287.avif",
           "webp": "lost-in-traversals-287.webp",
@@ -534,11 +653,25 @@
           "psnr": 40.5
         },
         {
+          "w": 315,
+          "avif": "lost-in-traversals-315.avif",
+          "webp": "lost-in-traversals-315.webp",
+          "quality": 94,
+          "psnr": 40.7
+        },
+        {
           "w": 351,
           "avif": "lost-in-traversals-351.avif",
           "webp": "lost-in-traversals-351.webp",
           "quality": 94,
           "psnr": 41
+        },
+        {
+          "w": 378,
+          "avif": "lost-in-traversals-378.avif",
+          "webp": "lost-in-traversals-378.webp",
+          "quality": 92,
+          "psnr": 40.2
         },
         {
           "w": 384,
@@ -553,6 +686,13 @@
           "webp": "lost-in-traversals-480.webp",
           "quality": 91,
           "psnr": 40.2
+        },
+        {
+          "w": 504,
+          "avif": "lost-in-traversals-504.avif",
+          "webp": "lost-in-traversals-504.webp",
+          "quality": 91,
+          "psnr": 40.3
         },
         {
           "w": 576,
