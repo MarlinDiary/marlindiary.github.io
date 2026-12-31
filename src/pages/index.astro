@@ -348,10 +348,13 @@ const jsonLd = {
             the AVIF the portrait above shows, at the same densities, so the
             browser picks the very file it already has. (As WebP, after the
             portrait went to AVIF, it was a second download on every visit:
-            54KB on a phone.) A browser without AVIF falls back to the WebP. */}
+            54KB on a phone.) A browser without AVIF falls back to the WebP.
+            Lazy until the page has loaded (forPaper() in the script): in dark
+            mode it is one more photo, which only paper shows, and it held up
+            what the screen does show. */}
         {restLight && <img class="intro__avatar-print" src={restLight.avif.src}
           srcset={restLight.avif.srcSet.attribute} alt={site.name}
-          width={252} height={252} data-dark-native
+          width={252} height={252} data-dark-native loading="lazy"
           onerror={`this.onerror=null;this.srcset=${JSON.stringify(restLight.srcSet.attribute)};this.src=${JSON.stringify(restLight.src)}`} />}
       </div>
       {/* The paper covers further down wait for the portrait. Lazy as they
@@ -636,7 +639,14 @@ const jsonLd = {
       .forEach((img) => (img.srcset = img.srcset));
   }
 
+  // The portrait for paper, once the page has loaded (see the markup).
+  function forPaper() {
+    const photo = document.querySelector<HTMLImageElement>('.intro__avatar-print');
+    if (photo) photo.loading = 'eager';
+  }
+
   setup();
+  document.addEventListener('astro:page-load', forPaper);
   // ClientRouter swaps the body, so re-run against the new DOM.
   document.addEventListener('astro:page-load', setup);
   document.addEventListener('astro:page-load', syncScheme);
