@@ -532,8 +532,10 @@ const jsonLd = {
     const box = avatar();
     if (!box) return;
 
-    // Don't blink into a background tab; just wait for the next slot.
-    if (document.visibilityState !== 'visible') {
+    // Don't blink into a background tab, or with the portrait scrolled out of
+    // sight; just wait for the next slot.
+    const { top, bottom } = box.getBoundingClientRect();
+    if (document.visibilityState !== 'visible' || bottom <= 0 || top >= innerHeight) {
       schedule();
       return;
     }
