@@ -61,14 +61,13 @@ const scenes = JSON.parse(readFileSync(join(root, 'src/live-paintings.json'), 'u
 // so where it can, a size is the thumbnail's own size in the screen's pixels
 // and neither is shrunk at all.
 //   Squares, for the thumbnail beside the text (768px and wider): 191px wide
-//   on a laptop, 234px in a narrower window and 252px on an upright tablet; at
-//   1x, 1.25x and 1.5x those exactly (191, 239, 287; 234, 293, 351; 252, 315,
-//   378), and 384, 480, 504, 576 and 768 for 2x and 3x, where shrinking by a
-//   percent or two is not seen.
+//   on a laptop and 252px on a small upright tablet. At 1x and 1.25x those
+//   exactly (191, 239; 252, 315), and at 1.5x 287 and 384; 384, 504, 576 and
+//   768 for 2x and 3x, where shrinking by a percent or two is not seen.
 //   Bands, for a phone's full-width 16:9 thumbnail: 320–727px wide at 2x to
 //   3x. 1104 suits the commonest iPhones (350–362px at 3x) and 1200 the
 //   largest; 1200 is also the most a canvas is drawn at.
-const SQUARES = [191, 234, 239, 252, 287, 293, 315, 351, 378, 384, 480, 504, 576, 768];
+const SQUARES = [191, 239, 252, 287, 315, 384, 504, 576, 768];
 const BANDS = [576, 768, 960, 1104, 1200];
 const FULL = 1254;
 const TARGET = 40; // dB, the least a cover may differ from its frame by.
