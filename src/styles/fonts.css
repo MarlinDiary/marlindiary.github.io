@@ -43,6 +43,15 @@
  * Crimson Pro and Source Sans 3 are variable fonts, one file to every weight.
  * Their 400 and 600 (or 700) rules point at the same file, so it downloads
  * once; each rule still declares its own weight, so text sets as before.
+ *
+ * Crimson Pro's files hold the weights from 400 to 600 and no others, and its
+ * and Cormorant's latin files only the features a browser applies unasked
+ * (kerning, ligatures, marks). Whole, Crimson Pro was the last thing to reach
+ * a slow phone. Every character is there, and so are the glyphs' names, which
+ * look like something to spare: without them a Mac draws the letters 4%
+ * lighter on a screen of ordinary density. Cut with fontTools (varLib.instancer,
+ * then subset); another weight, or figures of equal width, needs the files
+ * from Google Fonts again.
  */
 
 /* Cormorant Garamond 600 — latin-ext */
