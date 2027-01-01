@@ -59,7 +59,8 @@ const shortTitle = title.split(':')[0].trim();
  *
  *   .wrap  content is 954px, with 27px of padding either side (20px on a phone)
  *   < 768px   the thumbnail is the full content column  -> 100vw - 40px
- *   < 50em    it is a fixed 14rem square (see the CSS)  -> 15.75em, or 252px
+ *   < 50em    it is as wide as the portrait (see the CSS), 287px to 300px,
+ *             which is 42.28% of the window less 2.38em
  *   wider     it is a fifth of the column, which grows until the window is
  *             1008px wide and the thumbnail 191px; given as that throughout, or
  *             some browsers would pick a file a little too small for it
@@ -70,7 +71,7 @@ const shortTitle = title.split(':')[0].trim();
  * unless the reader has changed it.
  */
 const THUMB_SIZES =
-  '(max-width: 767px) calc(100vw - 40px), (max-width: 49.99em) 15.75em, 191px';
+  '(max-width: 767px) calc(100vw - 40px), (max-width: 49.99em) calc(42.28vw - 2.38em), 191px';
 
 /*
  * A fixed 382px was enough for the 191px desktop slot at 2x and nothing else.
@@ -665,10 +666,11 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
   /*
    * Narrower still, one line would take type smaller than a phone's. So every
    * title takes two, and every blurb, as on a phone and divided at the same
-   * places. The picture has the size of the portrait above, 14rem (252px), and
-   * the same gap beside it, so that the two line up down the page. For a reader
-   * with larger text it first leaves the words the 22.5rem that the longest
-   * title needs at its full size, until it is down to a fifth itself.
+   * places. The picture has the size of the portrait above (17.25 parts of
+   * 40.8, see index.astro) and the same gap beside it, so that the two line up
+   * down the page. For a reader with larger text, whose window is under 48em, it
+   * first leaves the words the 22.5rem that the longest title needs at its full
+   * size, until it is down to a fifth itself.
    */
   @media screen and (min-width: 768px) and (max-width: 49.99em) {
     .pub {
@@ -686,6 +688,14 @@ const thumbStyle = imageFocus ? `--pub-focus: ${imageFocus}` : undefined;
 
     .pub__blurb {
       max-width: 26em;
+    }
+  }
+
+  @supports (width: 1cqi) {
+    @media screen and (min-width: 48em) and (max-width: 49.99em) {
+      .pub__thumb {
+        flex-basis: calc((100% - 2rem) * 17.25 / 40.8);
+      }
     }
   }
 

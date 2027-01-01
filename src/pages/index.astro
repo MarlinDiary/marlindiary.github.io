@@ -59,18 +59,29 @@ const avatarAwakeDark = pickAvatar('avatar-awake-dark');
 const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 
 /*
- * The box is 14rem (252px) wide at its largest, so 252 is the 1x width and the
- * 2x/3x steps cover retina laptops and phones. Quality is raised above the
- * default: this is a photograph of a face at a size where the eyes are only a
- * few dozen pixels across, and default WebP leaves visible mottling in the skin.
+ * The box is 14rem (252px) wide on a laptop, so 252 is the 1x width and the
+ * 2x/3x steps cover retina laptops and phones; 600 is for a small upright
+ * tablet, where the box is up to 300px (see the styles). Quality is raised above
+ * the default: this is a photograph of a face at a size where the eyes are only
+ * a few dozen pixels across, and default WebP leaves visible mottling in the
+ * skin.
  */
+const AVATAR_WIDTHS = [252, 504, 600, 756];
 const renderAvatar = async (image: ImageMetadata) => {
   const [webp, avif] = await Promise.all([
-    getImage({ src: image, width: 252, densities: [2, 3], format: 'webp', quality: 90 }),
-    getImage({ src: image, width: 252, densities: [2, 3], format: 'avif', quality: AVATAR_AVIF_QUALITY }),
+    getImage({ src: image, width: 252, widths: AVATAR_WIDTHS, format: 'webp', quality: 90 }),
+    getImage({ src: image, width: 252, widths: AVATAR_WIDTHS, format: 'avif', quality: AVATAR_AVIF_QUALITY }),
   ]);
   return { ...webp, avif };
 };
+
+/*
+ * How wide the box is, for the browser to pick a file by: 252px, and up to 300px
+ * on a small upright tablet. In em, which here is the reader's own text size,
+ * 16px unless changed.
+ */
+const LAPTOP_SIZE = '15.75em';
+const AVATAR_SIZES = `(min-width: 48em) and (max-width: 49.99em) 18.75em, ${LAPTOP_SIZE}`;
 
 /*
  * Each frame also as AVIF, offered first; the WebP stays for a browser
@@ -81,10 +92,6 @@ const renderAvatar = async (image: ImageMetadata) => {
  * puts the portrait on screen sooner.
  */
 const AVATAR_AVIF_QUALITY = 75;
-
-// Every density of a rendered frame, 1x included, for a <source>.
-const allDensities = (frame: { src: string; srcSet: { attribute: string } }) =>
-  `${frame.src} 1x, ${frame.srcSet.attribute}`;
 
 const [restLight, restDark, hoverLight, hoverDark, awakeLight, awakeDark] = await Promise.all([
   avatar && renderAvatar(avatar),
@@ -229,7 +236,8 @@ const jsonLd = {
                 <source
                   type="image/avif"
                   media="screen and (prefers-color-scheme: dark)"
-                  srcset={allDensities(restDark.avif)}
+                  srcset={restDark.avif.srcSet.attribute}
+                  sizes={AVATAR_SIZES}
                   width={252}
                   height={252}
                 />
@@ -237,15 +245,17 @@ const jsonLd = {
               {restDark && (
                 <source
                   media="screen and (prefers-color-scheme: dark)"
-                  srcset={allDensities(restDark)}
+                  srcset={restDark.srcSet.attribute}
+                  sizes={AVATAR_SIZES}
                   width={252}
                   height={252}
                 />
               )}
-              <source type="image/avif" srcset={allDensities(restLight.avif)} width={252} height={252} />
+              <source type="image/avif" srcset={restLight.avif.srcSet.attribute} sizes={AVATAR_SIZES} width={252} height={252} />
               <img
                 src={restLight.src}
                 srcset={restLight.srcSet.attribute}
+                sizes={AVATAR_SIZES}
                 alt={site.name}
                 width={252}
                 height={252}
@@ -270,7 +280,8 @@ const jsonLd = {
                 <source
                   type="image/avif"
                   media="screen and (prefers-color-scheme: dark)"
-                  srcset={allDensities(hoverDark.avif)}
+                  srcset={hoverDark.avif.srcSet.attribute}
+                  sizes={AVATAR_SIZES}
                   width={252}
                   height={252}
                 />
@@ -278,12 +289,13 @@ const jsonLd = {
               {hoverDark && (
                 <source
                   media="screen and (prefers-color-scheme: dark)"
-                  srcset={allDensities(hoverDark)}
+                  srcset={hoverDark.srcSet.attribute}
+                  sizes={AVATAR_SIZES}
                   width={252}
                   height={252}
                 />
               )}
-              <source type="image/avif" srcset={allDensities(hoverLight.avif)} width={252} height={252} />
+              <source type="image/avif" srcset={hoverLight.avif.srcSet.attribute} sizes={AVATAR_SIZES} width={252} height={252} />
               {/* Low priority: nothing shows this frame until a hover, the
                   first blink a second after load, or, where the eyes follow
                   the pointer, the pointer coming near. So it waits behind the
@@ -292,6 +304,7 @@ const jsonLd = {
               <img
                 src={hoverLight.src}
                 srcset={hoverLight.srcSet.attribute}
+                sizes={AVATAR_SIZES}
                 alt=""
                 aria-hidden="true"
                 width={252}
@@ -316,7 +329,8 @@ const jsonLd = {
                 <source
                   type="image/avif"
                   media="screen and (prefers-color-scheme: dark)"
-                  srcset={allDensities(awakeDark.avif)}
+                  srcset={awakeDark.avif.srcSet.attribute}
+                  sizes={AVATAR_SIZES}
                   width={252}
                   height={252}
                 />
@@ -324,15 +338,17 @@ const jsonLd = {
               {awakeDark && (
                 <source
                   media="screen and (prefers-color-scheme: dark)"
-                  srcset={allDensities(awakeDark)}
+                  srcset={awakeDark.srcSet.attribute}
+                  sizes={AVATAR_SIZES}
                   width={252}
                   height={252}
                 />
               )}
-              <source type="image/avif" srcset={allDensities(awakeLight.avif)} width={252} height={252} />
+              <source type="image/avif" srcset={awakeLight.avif.srcSet.attribute} sizes={AVATAR_SIZES} width={252} height={252} />
               <img
                 src={awakeLight.src}
                 srcset={awakeLight.srcSet.attribute}
+                sizes={AVATAR_SIZES}
                 alt=""
                 width={252}
                 height={252}
@@ -345,15 +361,15 @@ const jsonLd = {
         }
         {/* Native image loading also makes the paper portrait reliable when
             printing from dark mode. Light-mode visits reuse the same asset:
-            the AVIF the portrait above shows, at the same densities, so the
-            browser picks the very file it already has. (As WebP, after the
+            the AVIF the portrait above shows, at the size it has on a laptop,
+            so the browser picks the very file it already has. (As WebP, after the
             portrait went to AVIF, it was a second download on every visit:
             54KB on a phone.) A browser without AVIF falls back to the WebP.
             Lazy until the page has loaded (forPaper() in the script): in dark
             mode it is one more photo, which only paper shows, and it held up
             what the screen does show. */}
         {restLight && <img class="intro__avatar-print" src={restLight.avif.src}
-          srcset={restLight.avif.srcSet.attribute} alt={site.name}
+          srcset={restLight.avif.srcSet.attribute} sizes={LAPTOP_SIZE} alt={site.name}
           width={252} height={252} data-dark-native loading="lazy"
           onerror={`this.onerror=null;this.srcset=${JSON.stringify(restLight.srcSet.attribute)};this.src=${JSON.stringify(restLight.src)}`} />}
       </div>
@@ -846,6 +862,68 @@ const jsonLd = {
       margin-inline: 0;
     }
   }
+
+  /*
+   * The portrait is as tall as the words beside it: from the top of the h in
+   * the greeting down to the line the last words stand on. How tall the words
+   * are goes by how many lines they take, so that has to hold still. The type
+   * is therefore fitted to the width of the block (cqi), and everything else
+   * here is in em and follows it: below 904px the whole block shrinks as one.
+   *
+   * Each paragraph takes three lines, and needs 30.5em for them. Below 800px
+   * that would take type smaller than the papers' underneath, so there each
+   * takes four, which need 22.9em, beside a larger portrait. The papers'
+   * pictures have its size there (Publication.astro), so that the two line up.
+   *
+   * The widths are in em, 16px each unless the reader has set larger text. A
+   * browser without cqi (Safari before 16) keeps the layout above.
+   */
+  @supports (width: 1cqi) {
+    @media screen and (min-width: 48em) {
+      .intro {
+        container-type: inline-size;
+      }
+
+      .intro__avatar,
+      .intro__text {
+        font-size: clamp(0.85rem, (100cqi - 2rem) / 45.2, 1rem);
+      }
+
+      .intro__avatar {
+        flex-basis: 14em;
+        width: 14em;
+      }
+
+      /* The box reaches past its letters at either end. That much is taken back,
+         so that the portrait is centred on what is seen. */
+      .intro__text {
+        margin-block: -0.32em -0.5em;
+      }
+
+      .intro__text h1 {
+        margin-bottom: 0.59em;
+        font-size: 2.25em;
+        line-height: 1.111;
+      }
+
+      .intro__text p {
+        margin-bottom: 1.25em;
+      }
+    }
+
+    @media screen and (min-width: 48em) and (max-width: 49.99em) {
+      .intro__avatar,
+      .intro__text {
+        font-size: calc((100cqi - 2rem) / 40.8);
+      }
+
+      .intro__avatar {
+        flex-basis: 17.25em;
+        width: 17.25em;
+      }
+    }
+  }
+
   .intro__avatar :global(.intro__avatar-print) {
     display: none;
   }

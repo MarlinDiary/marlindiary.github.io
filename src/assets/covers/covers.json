@@ -25,13 +25,6 @@
           "psnr": 40.2
         },
         {
-          "w": 252,
-          "avif": "rustbuildeq-252.avif",
-          "webp": "rustbuildeq-252.webp",
-          "quality": 90,
-          "psnr": 40.2
-        },
-        {
           "w": 287,
           "avif": "rustbuildeq-287.avif",
           "webp": "rustbuildeq-287.webp",
@@ -136,13 +129,6 @@
           "w": 239,
           "avif": "saner27-rebuild-239.avif",
           "webp": "saner27-rebuild-239.webp",
-          "quality": 92,
-          "psnr": 41
-        },
-        {
-          "w": 252,
-          "avif": "saner27-rebuild-252.avif",
-          "webp": "saner27-rebuild-252.webp",
           "quality": 92,
           "psnr": 41
         },
@@ -255,13 +241,6 @@
           "psnr": 40.2
         },
         {
-          "w": 252,
-          "avif": "playsemble-252.avif",
-          "webp": "playsemble-252.webp",
-          "quality": 74,
-          "psnr": 40
-        },
-        {
           "w": 287,
           "avif": "playsemble-287.avif",
           "webp": "playsemble-287.webp",
@@ -370,13 +349,6 @@
           "psnr": 40.1
         },
         {
-          "w": 252,
-          "avif": "unity-keep-me-updated-252.avif",
-          "webp": "unity-keep-me-updated-252.webp",
-          "quality": 67,
-          "psnr": 40.4
-        },
-        {
           "w": 287,
           "avif": "unity-keep-me-updated-287.avif",
           "webp": "unity-keep-me-updated-287.webp",
@@ -483,13 +455,6 @@
           "webp": "lost-in-traversals-239.webp",
           "quality": 95,
           "psnr": 41.4
-        },
-        {
-          "w": 252,
-          "avif": "lost-in-traversals-252.avif",
-          "webp": "lost-in-traversals-252.webp",
-          "quality": 94,
-          "psnr": 40
         },
         {
           "w": 287,
